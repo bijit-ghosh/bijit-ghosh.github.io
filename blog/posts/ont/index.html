@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Ont: software, infrastructure, and continuous learning</title>
+<meta name="description" content="Ont connects engineering workflows, AI agents, execution environments, evidence, and human judgment in a configurable platform for software and infrastructure.">
+<meta name="author" content="Bijit Ghosh">
+<link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/ont/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Introducing Ont: software, infrastructure, and continuous learning">
+<meta property="og:description" content="Human judgment. Agent execution. Continuous learning.">
+<meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/ont/">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/ont-factory-stack.png">
+<link rel="stylesheet" href="/assets/blog.css">
+</head>
+<body>
+<header class="site-header"><a class="wordmark" href="/">Bijit Ghosh<span>Engineering notes</span></a><a href="https://github.com/bijit-ghosh/Ont">Ont on GitHub</a></header>
+<main><article>
+<div class="eyebrow">Introducing Ont</div>
+<h1>Software, infrastructure,<br>and continuous learning.</h1>
+<p class="deck">Ont is an AI engineering platform for building, operating, and improving software and infrastructure.</p>
+<div class="byline">By Bijit Ghosh <span>•</span> Open source · MIT license</div>
+<p>AI agents can generate code, but engineering extends well beyond generation. Work still needs a clear specification, an execution environment, the right context, reliable checks, a review decision, and a delivery path. Ont brings those responsibilities into a configurable control plane.</p>
+<p>Its organizing principle is simple: <strong>human judgment, agent execution, continuous learning.</strong> People set direction and make consequential decisions. Agents carry out bounded work. Recorded outcomes provide evidence for improving the workflow.</p>
+<h2>A factory for execution. A workshop for judgment.</h2>
+<p>Automation makes repeatable tasks faster. Craftsmanship makes ambitious systems worth building. Ont brings both ideas together: a factory for routine execution and a workshop where engineers can explore alternatives, inspect evidence, and refine their decisions.</p>
+<p>Human attention is a limited resource. The goal is to spend less of it coordinating tools and reconstructing what happened, and more of it on architecture, quality, reliability, and the problems that deserve careful thought.</p>
+<h2>What Ont provides</h2>
+<ol class="capabilities">
+<li><strong>Configurable workflows.</strong> Versioned factory definitions describe repositories, budgets, stages, and review gates. Each work order retains its configuration snapshot.</li>
+<li><strong>Controlled execution.</strong> Workers claim leased stages and return results through explicit interfaces. Docker execution and verification adapters provide bounded environments; a Rust planner supplies resource-placement and capacity recommendations.</li>
+<li><strong>Context and evidence.</strong> Run history, hashed artifacts, scoped embedding retrieval, and verification records make work inspectable and easier to resume or review.</li>
+<li><strong>Verification and delivery.</strong> Optional adapters support immutable checkouts, allowed-path patches, separate container checks, draft pull requests, and allowlisted Kubernetes rollout and undo.</li>
+<li><strong>Measured improvement.</strong> Paired evaluations compare candidate and baseline configurations on held-out tasks. Quality and safety checks determine whether a candidate merits review.</li>
+</ol>
+<h2>The architecture</h2>
+<figure><a href="/assets/ont-factory-stack.png"><img src="/assets/ont-factory-stack.png" alt="Ont's seven-layer stack: access and delivery, orchestration and policy, evaluation and learning, inference and agents, compute and elasticity, data and evidence, and factories as code." width="1672" height="941" loading="lazy"></a><figcaption>The Ont stack separates engineering policy, execution, evidence, and improvement.</figcaption></figure>
+<p>The foundation is <strong>factories as code</strong>. Above it sit <strong>data and evidence</strong>, <strong>compute and elasticity</strong>, <strong>inference and agents</strong>, <strong>evaluation and learning</strong>, <strong>orchestration and policy</strong>, and <strong>access and delivery</strong>. These boundaries allow the model, harness, or execution provider to change without making it the owner of the entire workflow.</p>
+<p>The browser console uses JavaScript. Python implements workflow control, evaluation, and integration adapters. Rust implements the native scheduling planner. The current deployment uses SQLite for persistent records; the cloud design defines a path toward durable orchestration and stronger distributed infrastructure.</p>
+<h2>Software and the infrastructure around it</h2>
+<p>A software change depends on more than a source file. It depends on environments, compute, permissions, delivery pipelines, and operational feedback. Ont's architecture covers that surrounding infrastructure through explicit execution and release interfaces, keeping grants and review decisions in trusted control-plane code.</p>
+<p>The present release includes a working control plane and optional adapters. Live providers and deployment targets require configuration and environment-specific testing. Warm sandbox pools, a connected elastic broker, verified SSO, and provider-enforced quotas remain roadmap work.</p>
+<h2>Learning that can be inspected</h2>
+<p>Ont's improvement loop evaluates evidence rather than treating an agent's own success message as proof. A continuous watcher processes new evaluation datasets and writes content-addressed reports. A UCB policy-selection primitive supports configuration experiments; promotion remains a reviewed decision. Model-weight training and automatic production promotion are separate future integrations.</p>
+<h2>Try Ont</h2>
+<p>The repository includes a console, an isolated demo, Python packaging, Docker recipes, architecture guides, and release checks covering workflow behavior, tenant boundaries, frontend logic, Rust planning, package installation, and container restart persistence.</p>
+<pre><code>git clone https://github.com/bijit-ghosh/Ont.git
+cd Ont
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.lock.txt
+python -m pip install --no-deps .
+ont demo</code></pre>
+<p>Use Python 3.12 or later. On Windows PowerShell, activate with <code>.\.venv\Scripts\Activate.ps1</code>. Open <code>http://127.0.0.1:3000</code> on the machine running Ont. Demo orders are labeled and use illustrative artifacts; connect a configured worker and provider for real execution.</p>
+<div class="links"><a href="https://github.com/bijit-ghosh/Ont">Explore the repository</a><a href="https://github.com/bijit-ghosh/Ont/blob/main/docs/FACTORY_STACK.md">Read the architecture</a><a href="https://github.com/bijit-ghosh/Ont/blob/main/docs/TEST_SUMMARY.md">Review validation</a></div>
+<p class="closing">Ont's direction is to make engineering more ambitious and more accountable: automate repeatable work, preserve human control, and use evidence to improve what comes next.</p>
+</article></main>
+<footer>© 2026 Bijit Ghosh <a href="https://github.com/bijit-ghosh/Ont/blob/main/LICENSE">Ont is MIT-licensed</a></footer>
+</body></html>
