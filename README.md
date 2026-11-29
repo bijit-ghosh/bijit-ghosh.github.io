@@ -7,6 +7,7 @@ Personal writing on AI engineering, software, and infrastructure.
 - `/` and `/blog/`: chronological post index.
 - `/about/`: author and project introduction.
 - `/blog/posts/ont/`: Ont introduction and architecture.
+- `/blog/posts/continuous-learning-loop-for-agent-memory/`: cross-post of the original Medium article; canonical points to Medium.
 - `/assets/blog.css`: responsive shared layout.
 
 ## Publishing
