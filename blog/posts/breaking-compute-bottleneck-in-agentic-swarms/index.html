@@ -9,20 +9,11 @@
 <div class="table-scroll"><table><thead><tr><th>Pattern</th><th>Investigation</th><th>Breaking point</th></tr></thead><tbody><tr><td>Single owner</td><td>One hypothesis at a time</td><td>Independent discovery waits</td></tr><tr><td>Peer mesh</td><td>Workers exchange histories</td><td>Repeated context and conflicting edits</td></tr><tr><td>Shared evidence</td><td>Isolated investigations, central synthesis</td><td>Stale artifacts or overloaded coordinator</td></tr></tbody></table></div>
 <p>This is a design comparison, not measured performance. The deciding question is whether independent discovery saves more work than delegation, synthesis, and verification add.</p>
 <p>Keep patch ownership sequential. Workers may investigate separate causes; they should not race to mutate the same database or approve their own combined fix.</p>
-<h2>2. Make the handoff an interface</h2>
-<p>Replace transcript forwarding with bounded, structured artifacts. For the schema worker, the contract could look like this:</p>
-<pre><code>{
-  "task": "migration-42/schema",
-  "snapshot": "commit:abc123",
-  "revision": 3,
-  "hypothesis": "missing customer index",
-  "evidence": ["artifact:query-plan-17"],
-  "checks": [{"id": "reproduce-8", "status": "passed"}],
-  "unresolved": ["production lock behavior"],
-  "next": "test lock contention in isolated fixture"
-}</code></pre>
-<p>Set byte and retrieval limits. Store full logs separately. Assign one writer per task artifact; accept updates only against the expected revision. Reject stale writes, record conflicts, and let the coordinator resolve incompatible conclusions.</p>
-<p>Scope every read by tenant, project, and source version. A worker’s “passed” field is a claim until a trusted runner validates its referenced evidence. Shared storage does not establish truth.</p>
+<h2>2. Coordinate through shared context and clear ownership</h2>
+<p>Effective teams share what others need to move forward: the objective, current findings, supporting evidence, open questions, and the next decision. Agent teams need the same discipline. Forwarding complete conversations adds reading work without necessarily adding useful information.</p>
+<p>Use a shared workspace for project knowledge, task progress, and verified results. Give each agent a clear responsibility and access to relevant context. Publish concise updates when findings change a dependency or decision; keep detailed logs available for deeper inspection.</p>
+<p>Choose communication patterns around the work. Independent research suits a coordinator that combines findings. Dependent steps suit a workflow that passes results forward. Complex projects may need smaller teams organized by domain, with explicit boundaries between them.</p>
+<p>Make ownership and review visible. When findings conflict, compare their sources and assumptions before acting. Check that information remains current, distinguish proposals from verified results, and apply permissions consistently. Shared context supports coordination; it does not replace judgment or verification.</p>
 <figure class="swarm-lab" aria-label="Interactive swarm architecture patterns">
 <div class="lab-head"><strong>Where compute goes</strong><button type="button" id="motion" aria-pressed="false">Pause animation</button></div>
 <div class="pattern-controls" role="group" aria-label="Architecture pattern">
