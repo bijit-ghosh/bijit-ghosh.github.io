@@ -1,0 +1,88 @@
+'use strict';
+const menuButton = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#navigation');
+if (menuButton && menu) {
+  menuButton.addEventListener('click', () => {
+    const open = menuButton.getAttribute('aria-expanded') !== 'true';
+    menuButton.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+  });
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    menuButton.setAttribute('aria-expanded', 'false');
+    menu.classList.remove('open');
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+      menuButton.setAttribute('aria-expanded', 'false');
+      menu.classList.remove('open');
+      menuButton.focus();
+    }
+  });
+}
+document.querySelectorAll('[data-copy]').forEach(button => {
+  const initial = button.textContent;
+  button.addEventListener('click', async () => {
+    const source = document.getElementById(button.dataset.copy);
+    if (!source) return;
+    const status = document.getElementById('copy-status');
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+      if (status) status.textContent = 'Copied to clipboard.';
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Selected';
+      if (status) status.textContent = 'Clipboard unavailable. Text selected; copy it with your keyboard.';
+    }
+    setTimeout(() => { button.textContent = initial; }, 2200);
+  });
+});
+function tabKeys(buttons, select) {
+  buttons.forEach((button, index) => button.addEventListener('keydown', event => {
+    let target;
+    if (event.key === 'ArrowRight') target = (index + 1) % buttons.length;
+    if (event.key === 'ArrowLeft') target = (index - 1 + buttons.length) % buttons.length;
+    if (event.key === 'Home') target = 0;
+    if (event.key === 'End') target = buttons.length - 1;
+    if (target === undefined) return;
+    event.preventDefault();
+    select(buttons[target]);
+    buttons[target].focus();
+  }));
+}
+const stages = {
+  triage: ['Define the work', 'A purpose before a process.', 'Capture the task, its constraints, and who owns the outcome before work enters the factory.', 'work-order.json', 'Intent · scope · accountable owner'],
+  spec: ['Make acceptance explicit', 'Agree what a good change means.', 'Record requirements and acceptance criteria. Use the specification gate to make the next step reviewable.', 'specification.md', 'Requirements · acceptance checks · approval'],
+  build: ['Bound the execution', 'Give the worker a clear contract.', 'A configured worker claims the task and returns artifacts. Execution permissions stay separate from workflow control.', 'change.patch', 'Configured runner · worker lease · artifacts'],
+  review: ['Inspect the change', 'Review evidence before delivery.', 'Bring the proposed change and its artifacts to the review checkpoint. Approve, reject, or request another iteration.', 'review-record.json', 'Proposed change · reviewer decision'],
+  verify: ['Check the outcome', 'Close with evidence, not a guess.', 'Record verification results against the agreed criteria. Integration setup determines which checks run in your environment.', 'verification.json', 'Acceptance outcome · artifact hashes · provenance']
+};
+const stageButtons = Array.from(document.querySelectorAll('[data-stage]'));
+function selectStage(button) {
+  const stage = stages[button.dataset.stage];
+  if (!stage) return;
+  stageButtons.forEach(b => { const chosen = b === button; b.setAttribute('aria-selected', String(chosen)); b.tabIndex = chosen ? 0 : -1; });
+  ['stage-kicker', 'stage-title', 'stage-description', 'artifact-name', 'artifact-detail'].forEach((id, i) => { document.getElementById(id).textContent = stage[i]; });
+  document.getElementById('stage-panel').setAttribute('aria-labelledby', button.id);
+}
+stageButtons.forEach(button => button.addEventListener('click', () => selectStage(button)));
+tabKeys(stageButtons, selectStage);
+const layers = {
+  access: ['Access & delivery', 'Connect the operator console and delivery interfaces. Optional adapters support explicit draft PRs and allowlisted deployment actions.'],
+  policy: ['Orchestration & policy', 'Move work through defined stages, approval checkpoints, cancellation, and worker lease boundaries.'],
+  learning: ['Evaluation & learning', 'Compare candidate behavior with a baseline using paired holdout evaluation and recorded outcome evidence.'],
+  inference: ['Inference', 'Connect your configured provider and compatible harness. Keep model execution separate from the control plane.'],
+  compute: ['Compute', 'Use worker execution interfaces and optional container verification. Native planning supports resource-fit and bounded capacity recommendations.'],
+  context: ['Data & context', 'Preserve work orders, configuration snapshots, run records, and artifact hashes. Context adapters retrieve scoped caller-supplied embeddings.'],
+  definitions: ['Factory definitions', 'Version the workflow and configuration that describe how work should move through the factory.']
+};
+document.querySelectorAll('[data-layer]').forEach(button => button.addEventListener('click', () => {
+  const layer = layers[button.dataset.layer];
+  document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  document.getElementById('layer-label').textContent = layer[0];
+  document.getElementById('layer-description').textContent = layer[1];
+}));
