@@ -115,3 +115,25 @@ contextMotionButton.addEventListener('click', () => { contextMotionPaused = !con
 reducedVisualMotion.addEventListener('change', event => { contextMotionPaused = event.matches; updateContextMotion(); });
 document.addEventListener('visibilitychange', updateContextMotion);
 updateContextMotion();
+
+const atlas = document.querySelector('.memory-atlas');
+const atlasToggle = document.getElementById('atlas-motion');
+let atlasPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function syncAtlasMotion() {
+ atlas.classList.toggle('is-paused', atlasPaused || document.hidden);
+ atlasToggle.textContent = atlasPaused ? 'Play' : 'Pause';
+ atlasToggle.setAttribute('aria-pressed', String(atlasPaused));
+}
+document.querySelectorAll('[data-atlas]').forEach(button => button.addEventListener('click', () => {
+ document.querySelectorAll('[data-atlas]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+ atlas.dataset.view = button.dataset.atlas;
+ document.getElementById('atlas-explanation').textContent = ({
+ ingest: 'Ingest context with its scope, source, and revision.',
+ retrieve: 'Retrieve relevant facts within a bounded context budget.',
+ learn: 'Evaluate candidate lessons. Approve what the next run can reuse.'
+ })[button.dataset.atlas];
+}));
+atlasToggle.addEventListener('click', () => {atlasPaused = !atlasPaused;syncAtlasMotion();});
+document.addEventListener('visibilitychange',syncAtlasMotion);
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {atlasPaused=event.matches;syncAtlasMotion();});
+syncAtlasMotion();
