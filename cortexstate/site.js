@@ -80,3 +80,38 @@ function selectCode(button) {
 }
 codeButtons.forEach(button => button.addEventListener('click', () => selectCode(button)));
 tabKeys(codeButtons, selectCode);
+
+const reducedVisualMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.remove('reveal-pending'); revealObserver.unobserve(entry.target); }
+  }), {threshold: 0.08});
+  document.querySelectorAll('.capability,.memory-features article,.context-observatory,.architecture-grid').forEach(element => {
+    element.classList.add('motion-reveal');
+    if (!reducedVisualMotion.matches) { element.classList.add('reveal-pending'); revealObserver.observe(element); }
+  });
+  const motionObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('motion-offscreen', !entry.isIntersecting)));
+  document.querySelectorAll('.factory-console,.context-map,.memory-studio').forEach(element => motionObserver.observe(element));
+}
+
+const contextStories = {
+  coding: ['project / coding-agent','What should the next change remember?','Load confirmed runtime requirements, repository decisions, and reviewed lessons from earlier runs.','Repository facts','Architecture decisions','Task context','Reviewed lessons'],
+  personal: ['user / personal-assistant','What has changed since the last conversation?','Recall confirmed preferences, revise outdated facts, and keep another user’s context outside this scope.','Confirmed preferences','Revision history','Relevant context','Reviewed routines'],
+  enterprise: ['tenant / team-agent','Which evidence supports this decision?','Retrieve scoped operational knowledge with source metadata. Keep proposed lessons behind your evaluation and approval process.','Operational facts','Decision records','Scoped evidence','Approved procedures']
+};
+document.querySelectorAll('[data-context]').forEach(button => button.addEventListener('click', () => {
+  const values = contextStories[button.dataset.context];
+  document.querySelectorAll('[data-context]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  ['context-scope','context-question','context-answer','map-source','map-history','map-query','map-lesson'].forEach((id,index) => { document.getElementById(id).textContent = values[index]; });
+}));
+const contextMotionButton = document.getElementById('context-motion');
+let contextMotionPaused = reducedVisualMotion.matches;
+function updateContextMotion() {
+  document.body.classList.toggle('cortex-motion-paused', contextMotionPaused || document.hidden);
+  contextMotionButton.textContent = contextMotionPaused ? 'Play motion' : 'Pause motion';
+  contextMotionButton.setAttribute('aria-pressed', String(contextMotionPaused));
+}
+contextMotionButton.addEventListener('click', () => { contextMotionPaused = !contextMotionPaused; updateContextMotion(); });
+reducedVisualMotion.addEventListener('change', event => { contextMotionPaused = event.matches; updateContextMotion(); });
+document.addEventListener('visibilitychange', updateContextMotion);
+updateContextMotion();
