@@ -131,3 +131,36 @@ if (walkthrough && motionToggle) {
   renderRun(0);
   syncMotion();
 }
+
+const reducedVisualMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.remove('reveal-pending'); revealObserver.unobserve(entry.target); }
+  }), {threshold: 0.08});
+  document.querySelectorAll('.capability,.memory-features article,.context-observatory,.architecture-grid').forEach(element => {
+    element.classList.add('motion-reveal');
+    if (!reducedVisualMotion.matches) { element.classList.add('reveal-pending'); revealObserver.observe(element); }
+  });
+  const motionObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('motion-offscreen', !entry.isIntersecting)));
+  document.querySelectorAll('.factory-console,.context-map,.memory-studio').forEach(element => motionObserver.observe(element));
+}
+
+const scenarioData = {
+  inference: ['Improve inference resilience','Add bounded retries. Preserve latency and cancellation behavior.',['Implementation','Test coverage','Risk review'],['Bounded retry patch','Timeout & cancellation','Permissions & failure paths']],
+  delivery: ['Prepare a reviewed software change','Implement the agreed change. Keep the patch, tests, and approval together.',['Change worker','Test worker','Review worker'],['Scoped implementation','Acceptance scenarios','Change evidence']],
+  infra: ['Plan an infrastructure change','Propose a configuration update. Check resource fit and rollback requirements.',['Configuration worker','Validation worker','Policy reviewer'],['Versioned configuration','Resource-fit evidence','Approval & rollback plan']]
+};
+document.querySelectorAll('[data-scenario]').forEach(button => button.addEventListener('click', () => {
+  const value = scenarioData[button.dataset.scenario];
+  document.querySelectorAll('[data-scenario]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  document.getElementById('scenario-title').textContent = value[0];
+  document.querySelector('.mission-active').textContent = value[0];
+  const intent = document.getElementById('scenario-intent');
+  intent.replaceChildren();
+  const label = document.createElement('span'); label.textContent = 'Intent';
+  intent.append(label, document.createTextNode(value[1]));
+  document.querySelectorAll('.agent-node>span').forEach((node,index) => {
+    node.replaceChildren(document.createTextNode(value[2][index]));
+    const detail = document.createElement('small'); detail.textContent = value[3][index]; node.append(detail);
+  });
+}));
