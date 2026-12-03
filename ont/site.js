@@ -86,3 +86,48 @@ document.querySelectorAll('[data-layer]').forEach(button => button.addEventListe
   document.getElementById('layer-label').textContent = layer[0];
   document.getElementById('layer-description').textContent = layer[1];
 }));
+
+const walkthrough = document.querySelector('.factory-console');
+const motionToggle = document.getElementById('motion-toggle');
+if (walkthrough && motionToggle) {
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motionPreference.matches;
+  let timer = null;
+  let step = 0;
+  const phases = ['Triage', 'Spec', 'Build', 'Review', 'Verify'];
+  const traces = [
+    'Reading the work order and its execution constraints',
+    'Recording acceptance criteria and required approvals',
+    'Collecting patch, test, and risk-review artifacts',
+    'Waiting for the reviewer to inspect the proposed change',
+    'Recording acceptance checks and evidence for the next run'
+  ];
+  function renderRun(index) {
+    step = index;
+    walkthrough.dataset.step = String(step);
+    document.getElementById('run-phase').textContent = phases[step];
+    document.getElementById('trace-line').textContent = traces[step];
+    document.getElementById('trace-artifact').textContent = stages[Object.keys(stages)[step]][3];
+    document.getElementById('walkthrough-status').textContent = phases[step] + ' · ' + stages[Object.keys(stages)[step]][0].toLowerCase();
+    walkthrough.querySelector('.run-progress > span').style.width = ((step + 1) * 20) + '%';
+    walkthrough.querySelectorAll('[data-evidence]').forEach(item => item.classList.toggle('is-ready', Number(item.dataset.evidence) <= step));
+    selectStage(stageButtons[step]);
+  }
+  function syncMotion() {
+    clearInterval(timer);
+    timer = null;
+    walkthrough.classList.toggle('is-paused', paused || document.hidden);
+    motionToggle.textContent = paused ? 'Play animation' : 'Pause animation';
+    motionToggle.setAttribute('aria-pressed', String(paused));
+    if (!paused && !document.hidden) timer = setInterval(() => {
+      // Do not move a tab while someone is reading it with the keyboard.
+      if (!document.querySelector('.workbench').contains(document.activeElement)) renderRun((step + 1) % phases.length);
+    }, 4200);
+  }
+  motionToggle.addEventListener('click', () => { paused = !paused; syncMotion(); });
+  stageButtons.forEach((button, index) => button.addEventListener('click', () => { renderRun(index); paused = true; syncMotion(); }));
+  motionPreference.addEventListener('change', event => { paused = event.matches; syncMotion(); });
+  document.addEventListener('visibilitychange', syncMotion);
+  renderRun(0);
+  syncMotion();
+}
