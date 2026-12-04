@@ -38,4 +38,4 @@ const source=document.getElementById('setup-code'),button=document.getElementByI
 try{await navigator.clipboard.writeText(source.textContent);button.textContent='Copied';document.getElementById('setup-status').textContent='Setup copied to clipboard.';}
 catch{const range=document.createRange();range.selectNodeContents(source);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Text selected';document.getElementById('setup-status').textContent='Text selected. Use your keyboard to copy.';}
 });
-</script></body></html>
+</script><script src="/assets/product-guide.js?v=1" defer></script></body></html>
