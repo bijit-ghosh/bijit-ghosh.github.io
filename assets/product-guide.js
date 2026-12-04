@@ -29,7 +29,7 @@ const stop = new Set(['a','an','the','is','it','to','for','of','in','on','and','
 function findTopic(question) {
  const words=Array.from(new Set((question.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(word=>!stop.has(word))));
  let best=null,score=0;
- topics.forEach(topic=>{const value=words.filter(word=>topic.keys.includes(word)).length;if(value>score){best=topic;score=value;}});
+ topics.forEach(topic=>{const value=words.filter(word=>topic.keys.includes(word)).length;if(value>0 && value>=score){best=topic;score=value;}});
  return best;
 }
 const host=document.createElement('div');host.id='product-guide-host';document.body.append(host);
