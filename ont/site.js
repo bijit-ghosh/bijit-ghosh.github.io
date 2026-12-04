@@ -164,3 +164,52 @@ document.querySelectorAll('[data-scenario]').forEach(button => button.addEventLi
     const detail = document.createElement('small'); detail.textContent = value[3][index]; node.append(detail);
   });
 }));
+
+const capabilityMotionButton = document.getElementById('capability-motion');
+const capabilityDiagrams = Array.from(document.querySelectorAll('.feature-illustration'));
+if (capabilityMotionButton && capabilityDiagrams.length) {
+ const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+ let userPaused = preference.matches;
+ let step = 0;
+ let diagramTimer = null;
+ const visible = new Set(capabilityDiagrams);
+ const stories = [
+  ['Work order defines the task','Implementation produces artifacts','Checks evaluate the change','Review decides the next step'],
+  ['Capture configuration provenance','Link artifacts to the run','Record verification evidence','Keep commit and artifact hashes'],
+  ['Accept the scoped work contract','Run inside execution boundaries','Enforce lease and resource limits','Return artifacts for inspection'],
+  ['Keep a versioned baseline','Evaluate the candidate on holdout tasks','Review quality and safety outcomes','Approve or revise the proposed change']
+ ];
+ function drawDiagrams() {
+  capabilityDiagrams.forEach((diagram,index) => {
+   diagram.dataset.frame = String(step);
+   const boxes = Array.from(diagram.querySelectorAll('.fg-box'));
+   boxes.forEach((box,i) => box.classList.toggle('diagram-active', i === step % boxes.length));
+   diagram.querySelector('.illustration-note').textContent = stories[index][step];
+   diagram.querySelector('.diagram-progress span').style.width = ((step+1)*25)+'%';
+  });
+ }
+ function syncDiagrams() {
+  clearInterval(diagramTimer);
+  diagramTimer = null;
+  const paused = userPaused || document.hidden;
+  capabilityMotionButton.textContent = userPaused ? 'Play diagrams' : 'Pause diagrams';
+  capabilityMotionButton.setAttribute('aria-pressed',String(userPaused));
+  capabilityDiagrams.forEach(diagram=>diagram.classList.toggle('diagrams-paused',paused));
+  if (!paused && visible.size) diagramTimer=setInterval(()=>{step=(step+1)%4;drawDiagrams();},2400);
+ }
+ capabilityMotionButton.addEventListener('click',()=>{userPaused=!userPaused;syncDiagrams();});
+ preference.addEventListener('change',event=>{userPaused=event.matches;syncDiagrams();});
+ document.addEventListener('visibilitychange',syncDiagrams);
+ if ('IntersectionObserver' in window) {
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);
+    entry.target.classList.toggle('diagram-outside',!entry.isIntersecting);
+   });
+   syncDiagrams();
+  },{threshold:0.05});
+  capabilityDiagrams.forEach(diagram=>observer.observe(diagram));
+ }
+ drawDiagrams();
+ syncDiagrams();
+}
