@@ -17,7 +17,7 @@
 <div class="post-body" id="article-content">
 <p>An agent can produce a convincing release note while missing the change that breaks a customer&#x27;s integration. You correct the draft, publish it, and repeat the same correction next week. The task gets finished. Your system stays exactly where it was.</p>
 <p>I want the correction to survive. The next run should check compatibility before drafting, retrieve the right release evidence, and flag anything it cannot establish. That requires a deliberate connection between instructions, memory, execution, and evaluation.</p>
-<p><a href="https://x.com/gregisenberg/status/2128546860163879229">Greg Isenberg&#x27;s guide</a> to getting better with AI agents covers the practical foundations. I think about those foundations as five levels of maturity. Each level answers a harder question about the work we can delegate. Level five closes the loop: experience changes future behavior, and we can show whether the change helped.</p>
+<p>I organize an effective agent system into five levels of maturity. Each level answers a harder question about the work we can delegate. Level five closes the loop: experience changes future behavior, and we can show whether the change helped.</p>
 <h2 id="level-1-make-completion-observable">Level 1: Make completion observable</h2>
 <p>Start with a job you understand well enough to judge. A weekly release note works because the inputs, audience, and publication decision are concrete.</p>
 <p>A useful brief names the goal, source files, constraints, and evidence required for completion. For example:</p>
@@ -40,7 +40,7 @@
 <h2 id="level-4-measure-delegation-before-expanding-it">Level 4: Measure delegation before expanding it</h2>
 <p>Build an evaluation set from real work, including failures. For this workflow, include an unreleased feature, a reverted change, a missing deployment record, and a release with no customer impact. Define acceptable behavior for each.</p>
 <p>Use deterministic checks for dates, links, and required fields. Use human review or a calibrated model judge for clarity and relevance. Compare the judge&#x27;s decisions with your own on a small sample before trusting its scores.</p>
-<p>Inspect the actions as well as the prose. Did the agent consult the release record? Did it invent a missing value? Did it publish despite draft-only permission? <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic&#x27;s evaluation guidance</a> makes this distinction explicit: the agent&#x27;s account of its work and the resulting state are separate things to verify.</p>
+<p>Inspect the actions as well as the prose. Did the agent consult the release record? Did it invent a missing value? Did it publish despite draft-only permission? Verify the agent&#x27;s account of its work against the resulting state.</p>
 <p>Run cases repeatedly because a single success can hide inconsistent behavior. Record task success, serious failures, elapsed time, model cost, and human review effort. Keep some cases outside the tuning process.</p>
 <p>Then consider parallel agents or scheduled runs. Give independent tasks separate workspaces and clear ownership. A reviewer should check source evidence, even when it uses a different model. Add concurrency only while useful completed work grows faster than review and coordination overhead.</p>
 
@@ -61,6 +61,5 @@
 <p>Keep the files portable and versioned so a model change doesn&#x27;t erase your work. Expand autonomy when the evidence supports it, and keep choosing which problems deserve the effort. Taste sets the standard; agency decides where to apply it.</p>
 <p>Your agent should need less of the same correction next week. Make it prove that before you give it more work.</p>
 </div>
-<aside class="reading-note" aria-label="Source notes"><p>Developed from Greg Isenberg's <a href="https://x.com/gregisenberg/status/2128546860163879229">“How to get dangerously good with AI agents”</a> (December 3, 2026). The five-level framing and release-note example are this article's engineering interpretation. Related reading: Anthropic's <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">agent evaluation guidance</a> and <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>.</p></aside>
 <p class="closing"><a href="/blog/">All articles</a></p>
 </article></main><footer class="home-footer"><p>Bijit Ghosh</p><p>Applied AI.</p><div><a href="/blog/">Writing</a><a href="https://github.com/bijit-ghosh">GitHub</a><a href="https://medium.com/@bijit211987">Medium</a></div></footer></body></html>
