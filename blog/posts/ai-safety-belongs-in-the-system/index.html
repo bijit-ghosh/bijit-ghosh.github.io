@@ -7,16 +7,27 @@
 <meta property="og:description" content="A refund times out. Before the agent tries again, the payment system needs to tell it whether the first request went through."><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/ai-safety-belongs-in-the-system/">
 <meta property="og:image" content="https://bijit-ghosh.github.io/assets/ai-safety-belongs-in-the-system.png"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024">
 <meta property="og:image:alt" content="A blue path passes through independent gates into a bounded action, with feedback returning below.">
-<meta property="article:published_time" content="2026-12-12"><meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-01-22"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Safety Belongs in the System"><meta name="twitter:description" content="A refund times out. Before the agent tries again, the payment system needs to tell it whether the first request went through."><meta name="twitter:image" content="https://bijit-ghosh.github.io/assets/ai-safety-belongs-in-the-system.png">
 <meta name="theme-color" content="#ffffff"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=portrait-1">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI Safety Belongs in the System", "description": "A refund times out. Before the agent tries again, the payment system needs to tell it whether the first request went through.", "image": "https://bijit-ghosh.github.io/assets/ai-safety-belongs-in-the-system.png", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "author": {"@type": "Person", "name": "Bijit Ghosh", "url": "https://bijit-ghosh.github.io/"}, "mainEntityOfPage": "https://bijit-ghosh.github.io/blog/posts/ai-safety-belongs-in-the-system/"}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI Safety Belongs in the System", "description": "A refund times out. Before the agent tries again, the payment system needs to tell it whether the first request went through.", "image": "https://bijit-ghosh.github.io/assets/ai-safety-belongs-in-the-system.png", "datePublished": "2026-01-22", "dateModified": "2026-12-12", "author": {"@type": "Person", "name": "Bijit Ghosh", "url": "https://bijit-ghosh.github.io/"}, "mainEntityOfPage": "https://bijit-ghosh.github.io/blog/posts/ai-safety-belongs-in-the-system/"}</script></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
 <main id="main" class="super-article"><article>
 <a class="back-link" href="/blog/">All writing</a>
-<p class="post-meta"><time datetime="2026-12-12">December 12, 2026</time><span aria-hidden="true"> · </span>5 min read</p>
+<p class="post-meta"><time datetime="2026-01-22">January 22, 2026</time><span aria-hidden="true"> · </span>5 min read</p>
 <h1>AI Safety Belongs in the System</h1><p class="deck">A refund times out. Before the agent tries again, the payment system needs to tell it whether the first request went through.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
+<div class="post-body" style="margin:0 0 28px">
+<aside aria-labelledby="tldr-title" style="background:#f4f8ff;border:1px solid #c8d9f2;padding:18px 22px">
+<h2 id="tldr-title" style="margin:0 0 10px;font-size:22px">TL;DR</h2>
+<ul style="margin:0;padding-left:22px;line-height:1.65">
+<li>Decide what the agent can commit and what you can undo. Require stronger controls when the action is hard to reverse.</li>
+<li>Approve the exact charge and amount. Recheck permissions before sending the refund and reserve the balance so two workers cannot spend it twice.</li>
+<li>Give each refund one durable ID. If the provider times out, hold the reservation and check whether the first request settled before retrying.</li>
+<li>Test the ledger under lost responses, overlapping workers, and restarts. Pause execution if you can no longer establish what happened.</li>
+</ul>
+</aside>
+</div>
 <figure class="super-cover"><a href="/assets/ai-safety-belongs-in-the-system.png" aria-label="View the full-size editorial illustration"><img src="/assets/ai-safety-belongs-in-the-system.png" width="1536" height="1024" fetchpriority="high" alt="A blue path passes through independent gates into a bounded action, with feedback returning below."></a><figcaption>Authorization gates the action. Monitoring checks what actually happened.</figcaption></figure>
 <div class="post-body">
 <p>Consider a support workflow. A customer reports a duplicate charge. An AI agent checks the account, reads the support history and proposes a refund. The payment API times out. The agent tries again. Both requests settle. The model understood the customer, looked up the right policy and chose the right action. The system still paid twice.</p>
