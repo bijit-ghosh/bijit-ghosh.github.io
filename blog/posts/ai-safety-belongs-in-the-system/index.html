@@ -64,18 +64,31 @@
 <p>The assurance we need is a defensible answer to a real decision: can this version of the system serve these customers, with this authority, at this scale? That decision has to cover the whole workflow. A model can pick the right refund and the broker can enforce the approval, yet a delayed settlement feed can leave the operator blind to a growing backlog. Keeping a reservation in place protects the balance while the transaction is unresolved. If enough reservations pile up, customers with legitimate claims can still go unpaid. Both outcomes belong in the risk assessment.</p>
 <p>Start with who can be harmed, what they stand to lose, and how that loss could happen. Map the dependencies and ownership across the model, tool, identity service, provider, and operations team. For each serious scenario, record the assumptions, the control expected to hold, the evidence that supports it, and the person who owns the remaining exposure. Look for shared dependencies. Two providers offer little resilience if both rely on the same identity service, and a verifier cannot independently confirm settlement if its only input is the agent’s own tool response.</p>
 <p>Give the release decision an explicit basis. For refunds, require replay tests for duplicate submissions and interrupted recovery, plus a representative load test that measures the age and value of unresolved payments. Define how long customers can wait for a decision and how much exposure operations can reconcile within that window. Use those limits to set rollout volume and decide which exceptions still need manual handling. Record who accepts the remaining risk, for how long, and what evidence would require a fresh decision. A test suite can establish that a control worked under tested conditions. It takes an accountable owner to decide whether those conditions cover the proposed deployment.</p>
-<figure style="margin:28px 0;padding:18px;border:1px solid #adc9ec;background:#f4f8ff;color:#17375e">
-<h3 style="margin:0 0 14px">How the safety system earns and keeps authority</h3>
-<ol style="list-style:none;margin:0;padding:0;display:grid;gap:8px">
-<li style="padding:12px;background:white;border-left:4px solid #235ed4"><strong>Product and risk owners define the exposure</strong><br>Potential losses, dependencies, permitted use, and limits for release.</li>
-<li aria-hidden="true" style="text-align:center">↓ policy and limits</li>
-<li style="padding:12px;background:white;border-left:4px solid #235ed4"><strong>The runtime enforces the policy</strong><br>Authorize the exact action, reserve capacity, and record the operation before dispatch.</li>
-<li aria-hidden="true" style="text-align:center">↓ operation record and observed effects</li>
-<li style="padding:12px;background:white;border-left:4px solid #235ed4"><strong>An independent verifier checks the outcome</strong><br>Compare the ledger with provider evidence. Track uncertainty and recovery time.</li>
-<li aria-hidden="true" style="text-align:center">↓ evidence and unresolved exposure</li>
-<li style="padding:12px;background:white;border-left:4px solid #235ed4"><strong>The release owner decides what stays in scope</strong><br>Expand, restrict, or suspend authority. Feed incidents and near misses into the next risk review and replay suite.</li>
+<figure style="margin:28px 0;color:#17375e">
+<svg viewBox="0 0 600 365" role="img" aria-labelledby="exposure-title exposure-desc" style="display:block;width:100%;height:auto;background:#f4f8ff;border:1px solid #adc9ec">
+<title id="exposure-title">Unresolved refund value during a provider outage</title>
+<desc id="exposure-desc">The pending value climbs after provider responses are lost, crosses a warning line and reaches a hard limit. New submissions stop. The pending value falls as the team reconciles transactions. Gradual restart requires fresh settlement evidence and operator approval.</desc>
+<g font-family="system-ui,sans-serif" fill="#17375e">
+<text x="70" y="30" font-size="21" font-weight="700">Unresolved refund value</text>
+<text x="70" y="52" font-size="14">Illustrative outage · thresholds set before release</text>
+<path d="M70 77V300H565" stroke="#486788" stroke-width="2" fill="none"/>
+<path d="M70 130H565" stroke="#9c3028" stroke-dasharray="7 5"/>
+<path d="M70 212H565" stroke="#97650e" stroke-dasharray="7 5"/>
+<text x="554" y="119" text-anchor="end" font-size="16" font-weight="700" fill="#84251e">Hard limit</text>
+<text x="554" y="200" text-anchor="end" font-size="16" font-weight="700" fill="#755009">Warning threshold</text>
+<path d="M78 278L126 277L170 265L214 212L264 177L315 130L363 130L400 159L443 225L482 259L552 268" fill="none" stroke="#174bc4" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#174bc4" stroke="white" stroke-width="2"><circle cx="170" cy="265" r="6"/><circle cx="214" cy="212" r="6"/><circle cx="315" cy="130" r="6"/><circle cx="482" cy="259" r="6"/></g>
+<g font-size="16" font-weight="700" text-anchor="middle"><text x="150" y="247">1</text><text x="193" y="193">2</text><text x="315" y="107">3</text><text x="489" y="242">4</text></g>
+<text x="565" y="331" font-size="16" text-anchor="end">Time since provider degradation →</text>
+</g>
+</svg>
+<figcaption style="margin-top:12px">The line shows the total value of refunds awaiting a confirmed outcome. The curve and thresholds are illustrative.</figcaption>
+<ol style="font-size:15px;line-height:1.6">
+<li><strong>Provider responses go missing.</strong> Keep reservations and reconcile the original operation IDs.</li>
+<li><strong>Warning threshold reached.</strong> Reduce intake on the affected route and alert the operator.</li>
+<li><strong>Hard limit reached.</strong> Hold new submissions on that route. Keep reconciliation running.</li>
+<li><strong>Backlog clears.</strong> Confirm settlements against provider records. Resume at a limited rate once evidence is fresh and the operator approves.</li>
 </ol>
-<figcaption style="margin-top:12px">The operating loop for an agent with authority to act. Each stage has an owner and produces something the next stage can check.</figcaption>
 </figure>
 <p>Give every submitted action an operation ID that appears in the approval record, broker decision and transaction ledger. Record the policy version and the identity that approved the action. Treat provider events as a separate source of evidence: verify their authenticity, deduplicate them by event ID and check the resulting state against the transaction. Keep sensitive payloads out of the evidence record. The verifier needs enough information to reconstruct the decision and reconcile the effect.</p>
 <p>Set limits for the whole workflow as well as the individual action. Track the number and value of unresolved operations by provider and tenant, the age of the oldest unresolved item, and how long operators take to close exceptions. When settlement evidence goes stale, reduce the volume the affected route can accept and keep reconciliation running. Exercise that response during a provider outage rehearsal, including the time it takes for an operator to establish the true exposure.</p>
