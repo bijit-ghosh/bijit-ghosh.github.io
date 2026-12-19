@@ -9,52 +9,83 @@
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="site.css?v=2">
+<script src="site.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="shell nav">
   <a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Canary</a>
-  <nav aria-label="Main"><a href="#platform">Platform</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Docs</a><a class="nav-sign" href="#workspace">Sign in <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main"><a href="#platform">Platform</a><a href="#deploy">Deploy</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Docs</a><a class="nav-sign" href="#workspace">Sign in <span aria-hidden="true">→</span></a></nav>
 </header>
 <main id="main">
   <section class="hero shell" aria-labelledby="hero-title">
+    <canvas id="signal-field" aria-hidden="true"></canvas>
     <p class="label"><span></span> Independent assurance for AI agents</p>
     <h1 id="hero-title">Govern AI actions<br>before they <em>go live.</em></h1>
     <p class="intro">Canary checks what an agent is allowed to do, pauses high-risk actions for review, and records what happened for audit.</p>
-    <div class="actions"><a class="button primary" href="#workspace">Open a workspace <span aria-hidden="true">↗</span></a><a class="button secondary" href="#platform">Explore the platform <span aria-hidden="true">↓</span></a></div>
-    <figure class="diagram" aria-labelledby="flow-title">
-      <figcaption id="flow-title"><span>Runtime assurance</span><span>Illustrative workflow</span></figcaption>
-      <div class="flow">
-        <div class="node model"><span class="node-label">AI agent</span><strong>Proposes an action</strong><span>Requests a tool call</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="node gate"><span class="node-label">Canary</span><strong>Checks authority</strong><span>Policy, evidence, and approval</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="node system"><span class="node-label">Business system</span><strong>Acts if cleared</strong><span>Reports the outcome</span></div>
+    <div class="actions"><a class="button primary" href="#workspace">Open a workspace <span aria-hidden="true">→</span></a><a class="button secondary" href="#lab">Try a decision <span aria-hidden="true">↓</span></a></div>
+    <figure class="diagram" id="lab" aria-labelledby="flow-title">
+      <figcaption id="flow-title"><strong>Decision lab</strong><span>Illustrative scenarios</span></figcaption>
+      <div class="switches" id="scenarios" role="group" aria-label="Workflow scenario">
+        <button type="button" data-scenario="support" aria-pressed="true">Support note</button>
+        <button type="button" data-scenario="refund" aria-pressed="false">High-value refund</button>
+        <button type="button" data-scenario="evidence" aria-pressed="false">Missing model evidence</button>
+        <button type="button" data-scenario="hold" aria-pressed="false">Emergency hold</button>
       </div>
-      <div class="evidence"><span aria-hidden="true">↳</span> Audit trail <span>Request · Decision · Outcome</span></div>
+      <div class="flow" id="decision-flow">
+        <div class="node model"><span class="node-label">AI agent</span><strong id="request-title">Prepare a support note</strong><span>Proposes an action</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node gate"><span class="node-label">Canary</span><strong id="decision-title">Policy and evidence pass</strong><span id="decision-detail">Issues a single-use authorization</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node system"><span class="node-label">Business system</span><strong id="outcome-title">Saves the note</strong><span id="outcome-detail">Returns the outcome</span></div>
+      </div>
+      <div class="evidence" aria-live="polite"><span id="decision-badge" data-state="allow">Allowed</span><span id="evidence-detail">Journal records the decision, claim, and outcome.</span></div>
     </figure>
   </section>
   <section class="shell platform" id="platform" aria-labelledby="platform-title">
-    <h2 id="platform-title">The controls around each action</h2>
-    <div class="capabilities">
-      <article><h3>Control execution</h3><p>Apply policy and rolling limits at the tool boundary. Route high-risk requests to a human reviewer.</p></article>
-      <article><h3>Verify model evidence</h3><p>Track training disclosures and client-data terms. Require current evidence where policy calls for it.</p></article>
-      <article><h3>Investigate outcomes</h3><p>Follow the decision trail, review monitoring signals, and export evidence for auditors.</p></article>
+    <h2 id="platform-title">One platform across the AI assurance lifecycle</h2>
+    <div class="switches" id="capability-filters" role="group" aria-label="Filter platform capabilities">
+      <button type="button" data-category="all" aria-pressed="true">All capabilities</button>
+      <button type="button" data-category="model" aria-pressed="false">Models &amp; evidence</button>
+      <button type="button" data-category="runtime" aria-pressed="false">Runtime &amp; controls</button>
+      <button type="button" data-category="audit" aria-pressed="false">Audit &amp; operations</button>
+    </div>
+    <div class="capabilities" id="capabilities">
+      <article data-group="model"><h3>Model assurance</h3><p>Track training disclosures, model versions, approved uses, and client-data restrictions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md">Model evidence →</a></article>
+      <article data-group="model"><h3>Responsible scaling</h3><p>Require evidence before advancing from sandbox to limited rollout and production.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/responsible-scaling.md">Scaling policy →</a></article>
+      <article data-group="model"><h3>Continuous validation</h3><p>Review evaluation evidence, verify attestations, and replay representative policy scenarios.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/validation-attestation.md">Validation →</a></article>
+      <article data-group="model"><h3>Interpretability research</h3><p>Record independent experiments, methods, limitations, and reviewed findings.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md">Research evidence →</a></article>
+      <article data-group="runtime"><h3>Policy and enforcement</h3><p>Apply deployment policy and authorize exact action bytes through an HTTP or MCP gateway.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Gateway →</a></article>
+      <article data-group="runtime"><h3>Human approval</h3><p>Pause high-risk actions and give a reviewer the request, impact, and rollback plan.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/human-approval.md">Review workflow →</a></article>
+      <article data-group="runtime"><h3>Alignment and guardrails</h3><p>Require independent purpose and consent evidence. Configure advisory risk review and rolling limits.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/intent-guardrails.md">Intent checks →</a></article>
+      <article data-group="runtime"><h3>Agent governance</h3><p>Manage registered agents, ownership, and tool permissions. Trace actions across runs.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/agent-inventory.md">Agent inventory →</a></article>
+      <article data-group="audit"><h3>Monitoring and incident response</h3><p>Track safety signals, pause a deployment, and record containment and recovery actions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/monitoring.md">Monitoring →</a></article>
+      <article data-group="audit"><h3>Audit and compliance</h3><p>Investigate decisions, export checkpoints, and map evidence to applicable controls.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/audit-exchange.md">Audit exchange →</a></article>
+      <article data-group="audit"><h3>Workload identity</h3><p>Separate operator, verifier, auditor, and ingestion access. Scope workload identity to deployments.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md">Identity and roles →</a></article>
+      <article data-group="audit"><h3>Recovery and operations</h3><p>Isolate pilot workspaces and verify journal continuity after backup and restore.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/recovery.md">Recovery →</a></article>
+    </div>
+  </section>
+  <section class="shell deploy" id="deploy" aria-labelledby="deploy-title">
+    <h2 id="deploy-title">Choose how to use Canary</h2>
+    <div class="deploy-options">
+      <details open><summary>Evaluate in a sandbox</summary><p>Run the guided demo and try a synthetic workflow before connecting business systems.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Sandbox setup →</a></details>
+      <details><summary>Deploy in your environment</summary><p>Install with Docker Compose or Node. Run an isolated workspace and validate recovery.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/packaging.md">Deployment options →</a></details>
+      <details><summary>Connect an agent or tool</summary><p>Start with MCP, HTTP, or the Node SDK and keep tool credentials at the gateway.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md">Integration guide →</a></details>
+      <details><summary>Start a regulated pilot</summary><p>Configure a banking, fintech, insurance, or cross-sector baseline and validate it with your control owners.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/regulated-pilot.md">Pilot guide →</a></details>
     </div>
   </section>
   <section class="shell workspace" id="workspace" aria-labelledby="workspace-title">
-    <div><h2 id="workspace-title">Sign in to Canary</h2><p>Open the workspace URL from your administrator, then sign in on that workspace with your Canary access key.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Set up a workspace ↗</a></div>
+    <div><h2 id="workspace-title">Sign in to Canary</h2><p>Open the workspace URL from your administrator, then sign in on that workspace with your Canary access key.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Set up a workspace →</a></div>
     <form id="workspace-form">
       <label for="workspace-url">Workspace URL</label>
       <input id="workspace-url" type="url" required placeholder="https://canary.example.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="workspace-message">
       <p id="workspace-message" aria-live="polite">Use your organization’s dashboard address.</p>
-      <button class="button primary" type="submit" disabled>Continue to sign in <span aria-hidden="true">↗</span></button>
+      <button class="button primary" type="submit" disabled>Continue to sign in <span aria-hidden="true">→</span></button>
       <noscript><p>Open your workspace URL directly in your browser.</p></noscript>
     </form>
   </section>
 </main>
-<footer class="shell footer"><a class="brand" href="./"><img src="mark.svg" alt="" width="24" height="24">Canary</a><a href="https://github.com/bijit-ghosh/Canary">GitHub ↗</a><a href="https://github.com/bijit-ghosh/Canary/releases">Releases ↗</a></footer>
+<footer class="shell footer"><a class="brand" href="./"><img src="mark.svg" alt="" width="24" height="24">Canary</a><a href="https://github.com/bijit-ghosh/Canary">GitHub →</a><a href="https://github.com/bijit-ghosh/Canary/releases">Releases →</a></footer>
 </body>
 </html>
