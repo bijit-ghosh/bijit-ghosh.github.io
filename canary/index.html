@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary — Independent assurance for AI agents</title>
+<meta name="description" content="Govern AI actions before they reach your systems. Verify policy, route high-risk actions for review, and keep an audit trail.">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell nav">
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Canary</a>
+  <nav aria-label="Main"><a href="#platform">Platform</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Docs</a><a class="nav-sign" href="#workspace">Sign in <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main id="main">
+  <section class="hero shell" aria-labelledby="hero-title">
+    <p class="label"><span></span> Independent assurance for AI agents</p>
+    <h1 id="hero-title">Govern AI actions<br>before they <em>go live.</em></h1>
+    <p class="intro">Canary checks what an agent is allowed to do, pauses high-risk actions for review, and records what happened for audit.</p>
+    <div class="actions"><a class="button primary" href="#workspace">Open a workspace <span aria-hidden="true">↗</span></a><a class="button secondary" href="#platform">Explore the platform <span aria-hidden="true">↓</span></a></div>
+    <figure class="diagram" aria-labelledby="flow-title">
+      <figcaption id="flow-title"><span>Runtime assurance</span><span>Illustrative workflow</span></figcaption>
+      <div class="flow">
+        <div class="node model"><span class="node-label">AI agent</span><strong>Proposes an action</strong><span>Requests a tool call</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node gate"><span class="node-label">Canary</span><strong>Checks authority</strong><span>Policy, evidence, and approval</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node system"><span class="node-label">Business system</span><strong>Acts if cleared</strong><span>Reports the outcome</span></div>
+      </div>
+      <div class="evidence"><span aria-hidden="true">↳</span> Audit trail <span>Request · Decision · Outcome</span></div>
+    </figure>
+  </section>
+  <section class="shell platform" id="platform" aria-labelledby="platform-title">
+    <h2 id="platform-title">The controls around each action</h2>
+    <div class="capabilities">
+      <article><h3>Control execution</h3><p>Apply policy and rolling limits at the tool boundary. Route high-risk requests to a human reviewer.</p></article>
+      <article><h3>Verify model evidence</h3><p>Track training disclosures and client-data terms. Require current evidence where policy calls for it.</p></article>
+      <article><h3>Investigate outcomes</h3><p>Follow the decision trail, review monitoring signals, and export evidence for auditors.</p></article>
+    </div>
+  </section>
+  <section class="shell workspace" id="workspace" aria-labelledby="workspace-title">
+    <div><h2 id="workspace-title">Sign in to Canary</h2><p>Open the workspace URL from your administrator, then sign in on that workspace with your Canary access key.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Set up a workspace ↗</a></div>
+    <form id="workspace-form">
+      <label for="workspace-url">Workspace URL</label>
+      <input id="workspace-url" type="url" required placeholder="https://canary.example.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="workspace-message">
+      <p id="workspace-message" aria-live="polite">Use your organization’s dashboard address.</p>
+      <button class="button primary" type="submit" disabled>Continue to sign in <span aria-hidden="true">↗</span></button>
+      <noscript><p>Open your workspace URL directly in your browser.</p></noscript>
+    </form>
+  </section>
+</main>
+<footer class="shell footer"><a class="brand" href="./"><img src="mark.svg" alt="" width="24" height="24">Canary</a><a href="https://github.com/bijit-ghosh/Canary">GitHub ↗</a><a href="https://github.com/bijit-ghosh/Canary/releases">Releases ↗</a></footer>
+</body>
+</html>
