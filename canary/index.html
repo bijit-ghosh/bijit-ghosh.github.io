@@ -11,8 +11,8 @@
 <meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=7">
-<script src="site.js?v=7" defer></script>
+<link rel="stylesheet" href="site.css?v=9">
+<script src="site.js?v=9" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -190,12 +190,42 @@
       <h2 id="how-title">Four steps at the action boundary</h2>
       <p>Your agents keep their models and orchestration. Canary only decides whether a specific action may run, and proves what happened.</p>
     </div>
-    <ol class="steps" id="steps">
-      <li class="step reveal"><span class="step-n">1</span><h3>Propose</h3><p>The adapter sends a SHA-256 digest of the exact action bytes, with the agent, deployment and tier.</p></li>
-      <li class="step reveal"><span class="step-n">2</span><h3>Check</h3><p>Policy, evidence freshness, intent, approvals, incidents and optional AI review run in a fixed order.</p></li>
-      <li class="step reveal"><span class="step-n">3</span><h3>Claim once</h3><p>An allowed action gets a short-lived claim that works one time, for those bytes, for that caller.</p></li>
-      <li class="step reveal"><span class="step-n">4</span><h3>Record</h3><p>Decision, claim and outcome join a hash-chained journal that auditors verify offline.</p></li>
-    </ol>
+    <div class="how">
+      <div class="scene-wrap" aria-hidden="true">
+        <div class="scene" id="scene" data-stage="1">
+          <div class="scene-rail"><span></span><span></span><span></span><span></span></div>
+          <div class="layer l1">
+            <div class="sc-card"><span class="sc-label">Action bytes</span><pre>{"order":"A-1043",
+ "refund":4800}</pre></div>
+            <div class="sc-arrow">SHA-256</div>
+            <div class="sc-card digest"><span class="sc-label">Action digest</span><code id="scramble">a71bd50261719c52826d2bcd078eb8ef</code></div>
+          </div>
+          <div class="layer l2">
+            <div class="dots"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i></div>
+            <p class="sc-caption"><b>14 checks</b> · fixed order · first failure decides</p>
+            <div class="sc-pills"><span>policy</span><span>scope</span><span>incidents</span><span>evidence</span><span>intent</span><span>approval</span><span>AI review</span></div>
+          </div>
+          <div class="layer l3">
+            <div class="ticket"><span class="sc-label">Claim</span><strong>Single use</strong><code>bound to a71bd502…</code><span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/></svg><em>5s</em></span></div>
+            <div class="ticket ghost"><span class="sc-label">Replay</span><strong>Same claim, again</strong><code>409 · already claimed</code><span class="stamp">Refused</span></div>
+          </div>
+          <div class="layer l4">
+            <div class="mini-chain">
+              <div class="mb"><b>gate.decision</b><code>#41 · 9c2e…</code></div>
+              <div class="mb"><b>execution.claimed</b><code>#42 · prev 9c2e…</code></div>
+              <div class="mb new"><b>outcome.reported</b><code>#43 · prev 77fa…</code></div>
+            </div>
+            <p class="sc-caption">Hash-chained · exportable · <b>verifiable offline</b></p>
+          </div>
+        </div>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="step" data-stage="1"><span class="step-n">1</span><h3>Propose</h3><p>The adapter sends a SHA-256 digest of the exact action bytes, with the agent, deployment and tier. Canary never needs the payload itself to decide.</p></li>
+        <li class="step" data-stage="2"><span class="step-n">2</span><h3>Check</h3><p>Policy, scope, incidents, evidence freshness, intent, approvals and optional AI review run in a fixed order. The first failure decides and every result is kept.</p></li>
+        <li class="step" data-stage="3"><span class="step-n">3</span><h3>Claim once</h3><p>An allowed action gets a short-lived claim that works one time, for those bytes, for that caller. Replays and swapped payloads are refused.</p></li>
+        <li class="step" data-stage="4"><span class="step-n">4</span><h3>Record</h3><p>Decision, claim and outcome join a hash-chained journal. Auditors verify the export offline against trusted checkpoints.</p></li>
+      </ol>
+    </div>
   </section>
 
   <section class="shell section" id="journal" aria-labelledby="journal-title">

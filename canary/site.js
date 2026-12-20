@@ -12,16 +12,30 @@ async function sha256(text) {
 /* Scroll progress, sticky nav and the "How it works" line */
 const progress = $('#progress');
 const navWrap = $('.nav-wrap');
-const steps = $('#steps');
 const stepItems = [...document.querySelectorAll('.step')];
+const scene = $('#scene');
+const scrambleElement = $('#scramble');
+let scrambleTimer;
+function scramble() {
+  const target = 'a71bd50261719c52826d2bcd078eb8ef';
+  if (reducedMotion.matches) { scrambleElement.textContent = target; return; }
+  let frame = 0;
+  clearInterval(scrambleTimer);
+  scrambleTimer = setInterval(() => {
+    frame++;
+    scrambleElement.textContent = [...target].map((char, index) => index < frame ? char : '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+    if (frame >= target.length) clearInterval(scrambleTimer);
+  }, 35);
+}
 function onScroll() {
   const max = document.documentElement.scrollHeight - innerHeight;
   progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
   navWrap.classList.toggle('scrolled', scrollY > 12);
-  const box = steps.getBoundingClientRect();
-  const amount = Math.min(1, Math.max(0, (innerHeight * .75 - box.top) / (box.height + innerHeight * .2)));
-  steps.style.setProperty('--line', amount.toFixed(3));
-  stepItems.forEach((step, index) => step.classList.toggle('lit', amount >= index / (stepItems.length - 1) - .02));
+  // The step nearest the middle of the screen drives the pinned scene.
+  let active = stepItems[0];
+  for (const step of stepItems) if (step.getBoundingClientRect().top < innerHeight * 0.55) active = step;
+  for (const step of stepItems) step.classList.toggle('lit', step === active);
+  if (scene.dataset.stage !== active.dataset.stage) { scene.dataset.stage = active.dataset.stage; if (active.dataset.stage === '1') scramble(); }
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
