@@ -19,444 +19,74 @@
 <body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
 <main id="main" class="super-article"><article>
 <a class="back-link" href="/blog/">All writing</a>
-<p class="post-meta"><time datetime="2026-08-06">August 6, 2026</time><span aria-hidden="true"> · </span>40 min read</p>
+<p class="post-meta"><time datetime="2026-08-06">August 6, 2026</time><span aria-hidden="true"> · </span>8 min read</p>
 <h1>Post-Training That Holds Up</h1><p class="deck">A practical guide to LLM post-training, reinforcement learning, and the evidence I’d want before shipping a checkpoint.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
 <figure class="super-cover"><img src="/assets/post-training-evaluation-cover.webp" alt="A brass training apparatus scores amber samples on one rail, while a separate lens inspects a held-out sample." width="1536" height="1024" fetchpriority="high"></figure>
-<p class="training-caption">The scoring loop shapes the model. The separate inspection station represents held-out evaluation.</p>
-<nav class="training-toc" aria-label="Article contents"><p><strong>In this guide</strong></p><ul><li><a href="#section-1">1. a language model is a next token guesser</a></li><li><a href="#section-2">2. why a pretrained model isn't an assistant</a></li><li><a href="#section-3">3. where the score comes from</a></li><li><a href="#section-4">4. turning a score into an update</a></li><li><a href="#section-5">5. what GRPO actually does with a 0/1 reward  ( very imp !! )</a></li><li><a href="#section-6">6. the token level view</a></li><li><a href="#section-7">7. when the whole group agrees</a></li><li><a href="#section-8">8. what RL actually teaches</a></li><li><a href="#section-9">9. how little data RL needs, and why that's a trap</a></li><li><a href="#section-10">10. where the update goes in the weights</a></li><li><a href="#section-11">11. the systems side, where a lot of real bugs live</a></li><li><a href="#section-12">12. a different kind of model: looped transformers</a></li><li><a href="#section-13">13. what i still don't know</a></li><li><a href="#first-run">What I’d put in place before the first run</a></li></ul></nav>
-<h2 id="reading-guide">How to read this guide</h2>
-<p>Start with sections 1 through 4 if you are new to post-training. Sections 5 through 10 explain the surprising results and where the evidence is thin. Sections 11 through 13 cover the systems work and open questions. The final section turns the guide into a plan for a first run.</p>
-<p>i wrote the post training and RL guide i wish i'd had</p>
-<p>beginner friendly from the first line, specific enough for people who do this for a living</p>
-<p>bookmark it, it's long</p>
-<p>LLM post training and RL from the ground up, in depth<br>
-38 min read<br>
-this is everything i learned about post training and RL over the last few months, written from the very start (RLVR, PPO, GRPO, RL environments, Async RL, Optimizers, pass@k , etc)</p>
-<p>if all you know is that chatgpt is a neural network trained on a lot of text, you should be able to follow every part of it ( yes, im not joking lol )</p>
-<p>if you train these models for a living, i've tried to make each part carry something specific: a mechanism, a number, or a failure mode that isn't obvious</p>
-<p>most of the experiments here are mine, and they are small. the model is usually qwen2.5 0.5B instruct (half a billion parameters, tiny by today's standards), trained on single small GPUs, often with one to three seeds.</p>
-<p>when your 0.5B run barely moves the loss curve, but you learned why<br>
-ps: will move to bigger experiments in upcoming weeks :)<br>
-i give the setup every time a number comes from my own runs, and i say so when something is a guess. a few of my earlier takes turned out wrong, or weaker than i first said. those corrections are in here too, because they taught me more than the takes did</p>
-<h2 id="section-1">1. a language model is a next token guesser</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/01.svg" width="920" height="310" loading="lazy" decoding="async" alt="How can aggregate loss hide progress on a smaller slice of tokens?"><figcaption><strong>Pretraining under the average.</strong> How can aggregate loss hide progress on a smaller slice of tokens? Conceptual curves. The loss curves are illustrative. Whether skipping cooldown helps RL remains an open question in the guide.</figcaption></figure>
-<p>text gets cut into pieces called tokens and a token is usually a word or part of a word, so "unbelievable" might become "un", "believ", "able"</p>
-<p>a model has a fixed vocabulary of these, usually 100k to 150k of them</p>
-<p>( there is good reason why texts are broken this way, ask your AI if sure lol )</p>
-<p>given the tokens so far, the model outputs a probability for every token in its vocabulary. after "the capital of france is" it might give 92% to " paris", 2% to " a", and tiny amounts to everything else</p>
-<p>yeah, thats the token sh*t you always here everywhere<br>
-to write text, you pick a token from that distribution (this is called sampling), add it to the text, and ask again. that loop is all generation is</p>
-<p>this is the reason its also called auto regressive models in deep learning<br>
-( yeah congrats, you now know "autoregressive" , use it once in a meeting to sound 30% more mysterious lol )<br>
-inside, the model is a big stack of matrix multiplications, and the numbers in those matrices are its weights (or parameters). a 0.5B model has about 500 million of them. training means nudging those numbers so the probabilities get better</p>
-<p>how it learns?</p>
-<p>you show it real text and at every position and ask how much probability it gave to the token that actually came next</p>
-<p>if it gave high probability for example 92% to the right token, the loss there is -ln(0.92) about 0.08 which means loss is low but if it gave 1% ( probability is low), the loss is -log(0.01), about 4.6 which means loss is very high.</p>
+<p>A model scores 100% on a writing task. Read the completions and the result falls apart. The verifier wanted a sentence containing a particular word. The model gave it sentences that repeated the word in awkward places. The score was accurate about what the checker counted. It told us very little about the writing.</p>
+<p>That’s where I’d start a guide to post-training. Before discussing optimizers and GPU budgets, decide what a better model would actually do. Then design an environment that can tell when it happens.</p>
+<nav class="training-toc" aria-label="Article contents"><p><strong>In this guide</strong></p><ul><li><a href="#section-1">What pretraining teaches</a></li><li><a href="#section-2">How a base model becomes an assistant</a></li><li><a href="#section-3">What counts as a reward</a></li><li><a href="#section-4">From a rollout to an update</a></li><li><a href="#section-5">What two passes out of eight teach</a></li><li><a href="#section-6">Where the model gets credit</a></li><li><a href="#section-7">When every attempt gets the same score</a></li><li><a href="#section-8">What pass@k can hide</a></li><li><a href="#section-9">Why one excellent example proves very little</a></li><li><a href="#section-10">What changed in the weights</a></li><li><a href="#section-11">The sampler and trainer can disagree</a></li><li><a href="#section-12">What an extra model loop buys</a></li><li><a href="#section-13">What I’d test next</a></li><li><a href="#section-14">What earns a release</a></li></ul></nav><h2 id="section-1">What pretraining teaches</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-01.svg" alt="Two plots show average loss and a task-specific loss slice, then a flat versus declining learning-rate schedule. The curves are conceptual." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A model predicts one token at a time. It reads the tokens so far, assigns probabilities to the next one, and samples a continuation. During training, we know which token came next in the data. We measure how much probability the model assigned to it. A probability of 0.92 contributes about 0.08 nats of loss. A probability of 0.01 contributes about 4.61.</p>
 <figure class="training-equation"><figcaption>Language model loss</figcaption><math display="block"><msub><mi>L</mi><mtext>LM</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><msub><mi>P</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>)</mo></math></figure>
-<p>if greek letters make you nervous, promise you only need to know that big loss means oops!!!</p>
-<p>this is cross entropy loss, measured in nats when you use the natural log. average it over every position and you get the number that every training curve plots</p>
-<p>then you compute the gradient: for every weight, which direction would lower the loss and how steeply</p>
-<p>you move every weight a small step in that direction. the size of the step is the learning rate, or lr. repeat this billions of times and you have a language model</p>
-<p>three jargons to understand before we move ahead :)<br>
-the thing that does the moving is the optimizer.</p>
-<p>the gradient tells you which way lowers the loss, and the optimizer decides how you actually take the step.</p>
-<p>a) plain SGD (stochastic gradient descent) scales the step straight by the gradient</p>
-<p>if weight A has a gradient of 10 and weight B has 0.1, weight A gets pushed 100x further, on steep slopes you take huge leaps; on flat ones you barely budge</p>
-<p>b) adam, and adamw, the version almost everyone uses, keeps a running average of each weight's gradient and of its squared size, and divides one by the other</p>
-<p>so that 10 gets divided by ~10, and the 0.1 gets divided by ~0.1 and both end up near 1</p>
-<p>instead of letting steep vs flat gradients yank weights by wildly different amounts, most weights move by roughly the learning rate per step</p>
-<p>keep that in mind, it comes back later in a way i didn't expect :(</p>
-<p>diff types of optimizers<br>
-ps: newer optimizers like muon change the direction/shape of those steps too, which matters a lot for forgetting later on (more on this in  section 10)</p>
-<p>pretraining<br>
-pretraining is this loop run on a huge pile of text, mostly the internet, trillions of tokens. the model picks up grammar, facts, code and how arguments go, because predicting the next token well needs all of it</p>
-<p>two things about pretraining matter for everything after it</p>
-<p>first, the average loss hides a lot. it's an average over trillions of easy tokens: "the", closing brackets, the second half of common words</p>
-<p>the tokens that need actual reasoning are a tiny share of the total, so a model can get much better at them while the average barely moves</p>
-<p>i read a pretraining loss curve the way i'd read a country's average income : its real information but it says little about the few people you care about</p>
-<p>LR = learning rate while training<br>
-second, pretraining usually ends with a cooldown: the learning rate is lowered toward zero over the last stretch, which squeezes out the last bit of loss. a recent paper (arXiv 2603.16127) skipped the cooldown and kept the learning rate (lr) flat.</p>
-<p>pretraining loss came out a bit worse, but the model ended up better after fine-tuning.</p>
-<p>my guess is that the cooldown settles the model firmly into one sharp spot, and a model that is less settled is easier to move afterwards. that paper only tested supervised fine tuning, not RL. as far as i know nobody has checked whether skipping the cooldown helps RL too</p>
-<h2 id="section-2">2. why a pretrained model isn't an assistant</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/02.svg" width="920" height="310" loading="lazy" decoding="async" alt="The same model can learn different behavior from demonstrations and scored attempts."><figcaption><strong>What post-training changes.</strong> The same model can learn different behavior from demonstrations and scored attempts. Conceptual illustration.</figcaption></figure>
-<p>a pretrained model, called a base model, continues text. ask it "how do i boil an egg?" and it might continue with three more questions, again, not joking lol, because on the internet questions often come in lists and it has learnt those during training till now</p>
-<p>it has the knowledge, but nothing tells it that it's supposed to answer</p>
-<p>everything that turns a base model into something useful is called post-training. there are two big tools: imitation, called SFT, and reinforcement learning, called RL</p>
-<p>SFT: show it the answer</p>
-<p>supervised fine tuning is the same next token loss, run on curated examples: a prompt plus a good response, written by people or by a stronger model.</p>
-<p>the loss is only counted on the response ( output ) tokens. the prompt is masked out, since you don't want to teach the model to write user questions<br>
-SFT is cheap and it works well. its limit is in the name: it can only teach answers someone already wrote. it teaches the model to produce text that looks like the examples.</p>
-<p>it can't teach the model to be better than the examples, and it can't use a signal like "that answer was wrong" unless someone writes the right one</p>
-<p>three steps in model training !<br>
-a small choice in SFT matters more than it looks: which tokens you mask. in agent traces, where a model calls tools and reads what they return, people usually train only on the model's own actions and mask out the tool outputs.</p>
-<p>one paper (arXiv 2609.20715) found that action-only SFT made the model worse than the base model at predicting what the environment would return.</p>
-<p>my read is that a model that can't anticipate what a command will print is guessing more than it needs to</p>
-<p>RL: let it try, then score it</p>
-<p>reinforcement learning flips the setup. the model writes its own answer (called a rollout, or a sample), something scores it (called verifiers and gives the reward), and training makes high scoring answers more likely and low scoring ones less likely. nobody has to write the right answer. you only need a way to score one</p>
-<p>in RL terms the model is the policy, the thing that picks actions. every token it writes is an action, and a full answer is one episode</p>
-<p>that's the whole idea. the rest of this article is about two questions: where does the score come from, and how do you turn a score into a good weight update without breaking the model</p>
-<h2 id="section-3">3. where the score comes from</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/03.svg" width="920" height="310" loading="lazy" decoding="async" alt="A preference model estimates judgments. A verifier checks a specified outcome."><figcaption><strong>Where the reward comes from.</strong> A preference model estimates judgments. A verifier checks a specified outcome. Conceptual illustration.</figcaption></figure>
-<h3>preferences and reward models</h3>
-<p>for goals like "be helpful" there's no answer key. so people are shown two responses and asked which is better. from tens of thousands of these comparisons you train a reward model: a copy of a language model whose output is a single number, the score</p>
-<p>the standard way to train it is the bradley terry model. it assumes the chance a person prefers answer A over answer B is  :</p>
+<p>That average is useful for tracking a run. It can hide what matters for a particular task. Imagine a model that has become much better at the handful of tokens where a calculation takes its decisive turn. The overall loss could barely move because those tokens are a small part of the corpus. I’d look at a task-specific slice alongside the average before concluding that reasoning improved.</p>
+<p>Learning-rate cooldown raises a separate question. Lowering the rate at the end can improve the pretraining objective. A checkpoint that finishes with a flat rate may respond differently to later fine-tuning. The material behind this guide discusses evidence for supervised fine-tuning. I’d treat the effect on RL as an open question and compare both checkpoints on the same post-training task at equal compute.</p>
+<h2 id="section-2">How a base model becomes an assistant</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-02.svg" alt="A base model branches into three examples of desirable assistant behavior." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A base model learns what text tends to follow other text. A product needs the model to handle incomplete requests, follow instructions, and choose safe actions when tools are available. Those behaviors need their own training signal.</p>
+<p>I start with supervised fine-tuning when I can show what good looks like. Give the model demonstrations of a complete response, a valid tool call, and a case where it should ask for clarification. If reliable reviewers can choose between two responses, preference data gives us another way to shape behavior. I reach for RL when fresh attempts can be scored and when the score captures something the model can improve through practice. It helps if the starting model already succeeds often enough to generate useful contrasts.</p>
+<h2 id="section-3">What counts as a reward</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-03.svg" alt="Two response scores feed a comparison, while a separate gate checks outcomes." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>For preferences, a reward model can learn a score from pairs of answers. In a Bradley–Terry formulation, the score difference determines the predicted probability that a reviewer prefers one answer.</p>
 <figure class="training-equation"><figcaption>Bradley–Terry preference probability</figcaption><math display="block"><mi>σ</mi><mo>(</mo><msub><mi>s</mi><mi>A</mi></msub><mo>−</mo><msub><mi>s</mi><mi>B</mi></msub><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>(</mo><msub><mi>s</mi><mi>A</mi></msub><mo>−</mo><msub><mi>s</mi><mi>B</mi></msub><mo>)</mo></mrow></msup></mrow></mfrac></math></figure>
-<p>(again, fear not the greek letters, they're just fancy name tags for simple numbers)</p>
-<p>sigmoid squashes any number into the range 0 to 1, so a score gap of 0 means 50/50 and a gap of 2 means about 88%.</p>
-<p>the reward model is trained so these predicted chances match the human labels</p>
-<p>then you run RL against the reward model. this is RLHF, RL from human feedback, the recipe behind the first chatgpt</p>
-<p>the catch is that the reward model is just another network, with blind spots. push a policy hard against it and the policy finds outputs that score high without being good: longer answers, a more confident tone, flattery. this is called reward hacking</p>
-<p>read the above line again, its very important !!<br>
-so RLHF adds a leash, the KL penalty.</p>
-<p>KL divergence measures how different two probability distributions are: 0 when they're identical, growing as they drift apart.</p>
-<p>during RL you subtract beta x KL(policy, original model) from the reward, so every step away from the starting model costs something. beta sets how short the leash is</p>
+<p>If we train against that judge, beta controls what we pay in reward units for drifting away from the reference policy. The units matter. A judge with tightly compressed scores can exert a much weaker pull than another judge with nearly the same ranking accuracy, even when beta stays fixed. One small comparison in the supplied notes reported about 61% held-out ranking accuracy for both judges, with mean score gaps of 0.432 and 0.128. That’s enough to make me inspect reward distributions before borrowing a beta from another run.</p>
 <figure class="training-equation"><figcaption>Reward with a KL penalty</figcaption><math display="block"><msub><mi>R</mi><mtext>total</mtext></msub><mo>=</mo><mi>R</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>−</mo><mi>β</mi><msub><mi>D</mi><mtext>KL</mtext></msub><mo>(</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>∥</mo><msub><mi>π</mi><mtext>ref</mtext></msub><mo>)</mo></math></figure>
-<p>you might remember doing thumbs up/down in chatgpt, if you're old enough to know nokia :)</p>
-<h3>what beta actually means</h3>
-<p>this one i only understood after running it, lol.</p>
-<p>beta is an exchange rate: how many units of reward one unit of KL is worth. but the reward has no fixed unit. it's whatever scale the reward model happened to learn</p>
-<p>i trained two reward models on the same 4,000 preference pairs (anthropic's hh-rlhf helpful set, qwen 0.5B with a score head, 500 steps).</p>
-<p>in one of them, 20% of the labels were flipped at random, roughly how noisy human labels can get. both picked the better answer on held out pairs about 61% of the time (61.75% clean, 61.0% noisy), nearly the same ranking</p>
-<p>but the noisy model's scores came out about 3.3x closer together. the average gap between the better and the worse answer was 0.128 instead of 0.432, and the overall spread of scores was 0.45 instead of 1.49</p>
-<p>so in the same RL run with the same beta, the leash is about 3x stronger with the noisy reward model. same ranking, same beta, very different training<br>
-there's a hard ceiling behind this. with 20% flipped labels, even when one answer is obviously better, the labels prefer it only 80% of the time.</p>
-<p>the best a reward model can do is predict 80%, and in bradley terry that means a score gap of ln(0.8/0.2) = ln 4, about 1.39.</p>
-<p>spreading the scores further would make its own loss worse. with clean labels nothing caps the gap. the general version: with a flip rate p, the gap is capped at</p>
 <figure class="training-equation"><figcaption>Maximum score gap under symmetric label noise</figcaption><math display="block"><msub><mi>Δ</mi><mtext>max</mtext></msub><mo>=</mo><mi>ln</mi><mo>(</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><mi>p</mi></mfrac><mo>)</mo></math></figure>
-<p>a paper i read later (arXiv 2608.27032) makes the same point for DPO, a method that skips the separate reward model: there, beta works out to the KL weight divided by the noise scale of the annotators</p>
-<p>the fix is boring and is probably part of why it's standard: normalize the rewards in each batch, subtracting the mean and dividing by the spread.</p>
-<p>in my two runs, the gap divided by the spread was the same (0.289 clean, 0.282 noisy), so normalizing cancels the difference.</p>
-<p>caveats of my experiment: one seed, 500 steps, and weak reward models</p>
-<p>ik, this section was little jargon, so here is</p>
-<p>short version: train a judge on comparisons, put a leash on how far the model can drift from the base checkpoint, and normalize scores so noisy labels don't secretly tighten the leash</p>
-<h3>verifiers</h3>
-<p>for math, code and anything else with a checkable answer in a computer, you don't need a reward model.</p>
-<p>you write a program that checks: does the final number match, do the tests pass?</p>
-<p>reward 1 if yes, 0 if no. this is RLVR ( RL with verifiable rewards ), and it's what drove the jump in reasoning models</p>
-<p>verifiers look clean, but they're programs written by people, and their mistakes matter</p>
-<p>take the start of training on a hard task. say the model truly solves 1% of problems, and the checker wrongly passes 2% of wrong answers (a regex that accepts a badly formatted answer, a test suite that misses an edge case).</p>
-<p>then of every 100 answers, about 1 right one gets a reward and about 2 wrong ones do. roughly 2/3 of the reward goes to wrong answers.</p>
-<p>in the phase where the policy moves the most, most of the positive signal describes the checker's blind spots rather than the task.</p>
-<p>by the time the model is good the ratio has flipped, and the final numbers look clean. i suspect a lot of the early part of these runs is the model learning the verifier, yeah big claim !!!!!!<br>
-verifiers also drift. the share of answers they judge correctly isn't fixed, because the policy keeps changing what its answers look like.</p>
-<p>a checker that was right 99% of the time on the base model's outputs can do much worse on the outputs of step 2,000, which nobody checked by hand</p>
-<p>in my own small runs the model found holes fast.</p>
-<p>on a task where it had to write a sentence following rules a script could check, models learned to echo the instruction back, and in one run chinese text slipped past my regex.</p>
-<p>on an easy version of that task, almost every method i tried learned to stuff the required word in without writing a real sentence. more on that below</p>
-<p>before we move ahead, you need to know some jargons crisply, read one item after another, don't be overwhelmed :)</p>
-<p>log probability: the model's confidence score for a token or whole answer, written so multiplying probabilities across tokens turns into simple addition<br>
-policy gradient / REINFORCE: nudge the model's weights to make high scoring answers more likely and low scoring ones less likely, scaling the push by the score<br>
-baseline: a "what would we normally expect here?" benchmark subtracted from raw scores so everything doesn't get pulled up together when scores are crowded<br>
-advantage: how much better or worse an answer actually did compared to that baseline - positive means push up, negative means push down<br>
-PPO: an older RL training workhorse that uses a critic to estimate expected value, clipping to stop giant risky updates, and multiple passes over the same batch<br>
-GRPO (coming up right after): skips the separate critic network by comparing a group of answers to the same prompt against each other instead</p>
-<h2 id="section-4">4. turning a score into an update</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/04.svg" width="920" height="310" loading="lazy" decoding="async" alt="PPO can use a learned baseline. GRPO compares completions within the same prompt group."><figcaption><strong>From a score to an update.</strong> PPO can use a learned baseline. GRPO compares completions within the same prompt group. Conceptual illustration.</figcaption></figure>
-<p>the core trick</p>
-<p>you have an answer and a score. how do you change the weights?</p>
-<p>the model gave each token of its answer some probability. the log probability of the whole answer is the sum of the log probabilities of its tokens.</p>
-<p>the policy gradient says: move the weights to raise that log probability, scaled by how good the answer was. a good answer gets pushed up, a bad one pushed down. the simplest form of this is called REINFORCE, and it's from 1992 paper</p>
-<p>raw scores make this noisy. if every answer scores between 5 and 6, everything gets pushed up, and the useful signal hides in tiny differences</p>
-<p>so you subtract a baseline, an estimate of what a typical answer would score.</p>
-<p>the score minus the baseline is called the advantage.</p>
-<p>positive advantage means better than expected, so push it up. negative means worse, so push it down.</p>
-<p>a good baseline doesn't change what the model learns on average, it only removes most of the noise</p>
-<h3>PPO: the critic, the clip and the epochs</h3>
-<p>for years the standard recipe was PPO, proximal policy optimization. three of its parts matter here</p>
-<p>the critic, or value head: a second network, often the same model with an extra output, that learns to predict the reward an answer will get, from any point in the answer. it's the baseline, and because it predicts from every token, it can say "this answer was going fine until here"</p>
-<p>the clip: the update is limited so that no token's probability changes by more than a set ratio, often 20%, in one update. this keeps a single batch from yanking the policy too far</p>
-<p>the epochs: PPO was built to reuse each batch of samples for several gradient steps. that reuse is the reason the clip exists. after the first step the policy is no longer the one that generated the samples, and the clip stops it from overfitting to them</p>
-<p>that last part has a strange afterlife in language models. generating rollouts is by far the expensive part of RL on LLMs: the model writes thousands of tokens one at a time, while training on them is a single parallel pass</p>
-<p>and yet almost every LLM setup i've read uses each batch for one gradient step and throws it away. the clip is still there, guarding against reuse that mostly doesn't happen</p>
-<p>i haven't seen a clean answer to why more reuse isn't worth it at that cost</p>
-<h3>GRPO: replace the critic with the group</h3>
-<p>GRPO, group relative policy optimization, from deepseek's math work, is what most open reasoning RL uses now. instead of training a critic, it samples a group of answers to the same prompt, say 8, and uses the group's average score as the baseline:</p>
-<p>advantage of answer i = (reward_i - group mean) / group standard deviation</p>
+<p>With verifiable rewards, a program scores the result. For a coding task, I’d check the resulting behavior with hidden tests. For an agent, I’d check the state the action left behind. If the model solves 1% of cases and a verifier accepts 2% of the wrong answers, roughly two thirds of the accepted samples will be wrong. A low false-positive rate can still dominate a run when genuine successes are rare.</p>
+<h2 id="section-4">From a rollout to an update</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-04.svg" alt="A sampled sequence goes through a scoring dial and feeds back into the policy." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A rollout is one attempt. For a question, it might be one completion. For an agent, it could include several actions and observations. Policy-gradient training uses the advantage of an attempt to steer the probability of what the model sampled. A baseline makes that comparison less noisy.</p>
+<p>PPO commonly uses a learned value estimate. Its clipped objective limits the incentive for the policy ratio to move too far on sampled actions. It doesn’t impose a hard bound on every token probability. GRPO commonly uses several responses to the same prompt and compares their rewards within the group. You save the separate value model. You now depend on sampling responses with enough variation for the comparison to tell you something.</p>
 <figure class="training-equation"><figcaption>Group-relative advantage</figcaption><math display="block"><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>−</mo><mi>mean</mi><mo>(</mo><mi>r</mi><mo>)</mo></mrow><mrow><mi>std</mi><mo>(</mo><mi>r</mi><mo>)</mo></mrow></mfrac></math></figure>
-<p>no extra network, no critic to train, and it works</p>
-<p>but i think dropping the critic threw away more than a variance reduction trick<br>
-a value head is the model's own estimate of whether it's going to get this right, learned against ground truth.</p>
-<p>that's a calibrated "do i know this" signal, which is exactly what everyone says these models lack. the group mean exists only during training, and only for the prompts being sampled, so the model never gets to keep it</p>
-<p>we could have had a model that knows its own solve rate per problem as a byproduct of training, and we optimized it away</p>
-<h2 id="section-5">5. what GRPO actually does with a 0/1 reward  ( very imp !! )</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/05.svg" width="920" height="310" loading="lazy" decoding="async" alt="Group-relative advantages have different signs when a group contains both passes and failures."><figcaption><strong>Eight completions, two passes.</strong> Group-relative advantages have different signs when a group contains both passes and failures. Illustrative binary-reward group. Values use the population standard deviation, as in the worked example.</figcaption></figure>
-<p>this part became my most read post, and later made me take back half of it</p>
-<p>with a verifier every reward is 0 or 1. say a group of 8 prompts has 2 right answers. the mean is 0.25 and the standard deviation is about 0.43</p>
-<p>each right and wrong answer get the advantage of following over in the group:</p>
+<h2 id="section-5">What two passes out of eight teach</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-05.svg" alt="Two green checks and six amber crosses represent the mixed-reward group." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>Imagine eight completions, two accepted and six rejected. The mean reward is 0.25. Under the population-standard-deviation convention, a pass has an advantage of about +1.73 and a failure about −0.58.</p>
 <figure class="training-equation"><figcaption>Advantages for passing and failing responses</figcaption><math display="block"><msub><mi>A</mi><mtext>right</mtext></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mn>0.25</mn></mrow><mn>0.43</mn></mfrac><mo>≈</mo><mn>1.73</mn><mspace width="1.5em"/><msub><mi>A</mi><mtext>wrong</mtext></msub><mo>=</mo><mfrac><mrow><mn>0</mn><mo>−</mo><mn>0.25</mn></mrow><mn>0.43</mn></mfrac><mo>≈</mo><mo>−</mo><mn>0.58</mn></math></figure>
-<p>now look at what the update does. the right answers get their log probability pushed up with a positive weight. that is exactly supervised fine tuning on the model's own correct samples, with a weight per prompt.</p>
-<p>it even has an older name, rejection sampling fine tuning: sample many answers, keep the ones that pass, train on them</p>
-<p>so half of GRPO with a binary reward is SFT on your own correct samples. the other half pushes the wrong answers down<br>
-my original take was that the push down half is the weak one. "up" has one target, the exact answer you saw. "down" on a wrong token has a thousand directions: the probability has to go somewhere, and nothing says where</p>
-<p>then i found the ablation already existed (arXiv 2506.01347). they trained qwen2.5 math 7B with only the positive half and with only the negative half.</p>
-<p>negatives only took MATH (a competition math benchmark) pass@1 from 63 to 76, the same as full GRPO, and kept pass@256 at the base model's 97. positives only got 74 at pass@1, but pass@256 fell to 91, below the model it started from</p>
-<p>(pass@k means: sample k answers, and count the problem as solved if any of them is right. pass@1 is plain accuracy. pass@256 shows how much the model can solve if you let it try many times)</p>
-<p>so the half i had dismissed was the half that kept the model's range. and the "thousand directions" turned out to be the point.</p>
-<p>when you push one token's probability down, the freed probability goes to every other token in proportion to what the model already believed. it's a soft, conservative update: it doesn't pick a winner, it only removes a loser</p>
-<p>the positive half does pick a winner. SFT on your own correct samples narrows the model toward answers it already found, which helps pass@1 and costs diversity</p>
-<p>the paper also noted that negatives only starts to decline after a few hundred gradient steps, and their fix keeps the positive term at a weight of 0.1.</p>
-<p>and all of it was math, on a model with a strong prior that starts out right about 63% of the time. i wanted to know what happens when the prior is weak</p>
-<h3>wrong-only, outside math</h3>
-<p>so i trained qwen2.5 0.5B instruct on a task a script can check: write one sentence that follows a few rules, like using a given word and no commas.</p>
-<p>on the hard level the model started at about 17%. four ways to train, 3 seeds each, 150 steps:</p>
-<p>group mean: normal GRPO style advantages<br>
-right only: +1 for right answers, nothing for wrong ones<br>
-wrong only: -1 for wrong answers, nothing for right ones<br>
-both: +1 and -1 with no baseline<br>
-results on the hard level:</p>
-<p>group mean: 98 to 99.5% after 150 steps, with about 1,020 distinct sentences out of 1,024 samples. it learned the task and kept writing different sentences<br>
-right only: 86 to 98.5%, with fewer distinct sentences in every seed (95, 824 and 654 out of 1,024). one seed collapsed onto a handful of sentences it kept repeating<br>
-wrong only: 0% in 3 of 3 seeds. two seeds turned into gibberish, the third just repeated the instruction back<br>
-both: also 0%<br>
-so outside math, with a weak start, the result flipped: wrong only was the worst, not the best</p>
-<p>simple arithmetic explains why.</p>
-<p>with +1 and -1 rewards and a 17% start, the average reward is about 0.17 - 0.83 = -0.66, so almost all of the update pushes down. in the math paper the model started near 63%, an average of about +0.26, and most groups had right answers for the probability to flow toward.</p>
-<p>here, with everything pushed down and nothing pulled up, the freed probability flowed toward whatever the model already favored among the outputs not yet punished: echoes and junk</p>
-<p>i checked the obvious objections. averaging the loss per reply instead of per token gave the same result. at a quarter of the learning rate, wrong only was still 0% in all three seeds, while group mean still learned (81 to 85%).</p>
-<p>a later math paper with weaker base models also saw single sided training fail, so this fits that rather than being a brand new flip.</p>
-<p>the new part is that it holds outside math and at 0.5B</p>
-<h3>and the hacking</h3>
-<p>the easy level, where the model starts around 60%, taught me something else. wrong only reached 100%, by writing word salad like: The busy kitchen with the word "green" and the word "green".</p>
-<p>the checker wanted the word and a sentence shape, and that's what it got. normal RL wasn't clean either: on the easy level, 43 to 68% of its replies also stuffed the word in awkwardly. even on the hard level, one group mean seed did it in 54% of replies. every method gamed a loose checker.</p>
-<p>the reward is a description of what you want, and the model trains on the description and if the reward is flawed then model learns that flaw, this is why in RLVR environment design is so important !!!</p>
-<h2 id="section-6">6. the token level view</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/06.svg" width="920" height="310" loading="lazy" decoding="async" alt="An outcome reward gives the rollout one verdict. It does not identify the decisive token."><figcaption><strong>One verdict, many tokens.</strong> An outcome reward gives the rollout one verdict. It does not identify the decisive token. Conceptual illustration.</figcaption></figure>
-<p>an answer gets one advantage, but the update happens token by token. every token in a rollout carries the same advantage, and yet they don't all move by the same amount</p>
-<p>the gradient of a token's log probability is large when the model was unsure about that token and tiny when it was sure. a token sampled at 99% barely moves, whatever the reward.</p>
-<p>so most of a GRPO update lands on a small fraction of the tokens: the ones where the model hesitated.</p>
-<p>a paper (arXiv 2506.01939) trained only on the 20% of tokens with the highest entropy and matched full training on qwen3 8B, and did better on 32B.</p>
-<p>entropy here measures how spread out the model's choice was at that position: low when one token dominated, high when many were plausible</p>
-<p>this is also why i measure diversity directly in my runs, by counting distinct answers out of 1,024, rather than trusting average token entropy. that average runs over thousands of positions where the model was never in doubt</p>
-<p>credit assignment for free</p>
-<p>the classic weakness of one reward per answer is credit assignment: if a 500 token answer is wrong, which tokens were the mistake? GRPO with no critic seems to have no way to tell</p>
-<p>i think it already does a little of this when rollouts start the same way. if all 8 rollouts write the same first 100 tokens and only disagree later, the advantages on those shared 100 tokens cancel</p>
-<p>the advantages in a group sum to zero, so the same tokens get pushed up by the right answers and down by the wrong ones, and in a fresh on policy update with equal token weights the net change is zero.</p>
-<p>the update concentrates where the rollouts split apart, which is where the decision was made</p>
-<p>length, and the cap nobody writes down</p>
-<p>two plain implementation choices change what the model learns</p>
-<p>first, GRPO as originally written averages the loss over the tokens of each response. so when an answer is wrong and its advantage is negative, a longer answer spreads that penalty thinner per token than a short one.</p>
-<p>the policy gets a mild incentive to be long specifically when it's wrong. the dr. GRPO paper pointed this out, and it lines up with reasoning traces growing over training, which usually gets read as the model thinking harder.</p>
-<p>some of that growth might just be the cheapest way to be penalized less</p>
-<p>if you instead divide by the total number of tokens in the batch, as my runs did, every wrong token carries the same penalty, so a long wrong reply collects more of it and the pressure points the other way, toward short.</p>
-<p>in one of my wrong only runs, replies shrank from about 22 tokens to 5 by step 12. the same algorithm name can hide opposite pressures on length</p>
-<p>just RLVR things, cracking them would be holy grail for sample efficiency :)<br>
-second, max_new_tokens, the cap on rollout length, is a reward term nobody wrote down. a rollout that hits the cap has no final answer, so the verifier gives it 0, and next to a shorter sample that passed it gets a negative advantage.</p>
-<p>the model is being told that reasoning that long was the mistake and it only bites on the hardest prompts, the ones where a long trace might have been the right call, since easy prompts never get near the cap.</p>
-<p>my guess is that the model learns to stop early on hard problems well before it learns to solve them. i'd like to see solve rate over training split by whether the rollout was cut off</p>
-<p>one bit per rollout</p>
-<p>there's a deeper reason RL needs so many samples. a 0/1 reward carries at most 1 bit of information per rollout. a 2,000-token answer, generated at real cost, comes back with one number ( 1 bit scaler, lol )<br>
-compare that with distillation. a bigger teacher model reads the student's own answer and gives its full probability distribution at every token.</p>
-<p>this is on-policy distillation: the student writes, the teacher grades every token. the same 2ktoken rollout now gives about 2000 targets instead of 1</p>
-<p>so the real trade off isn't RL vs SFT rather it's how much information the signal carries per sample.</p>
-<p>RL is the only one that needs no teacher, which is why it's still what you use at the frontier, where nobody is ahead of you to learn from</p>
-<p>on-policy distillation also turns out to be a small edit of RLHF</p>
-<p>RLHF already has a per token KL term pulling the policy toward a reference model. make that reference a stronger teacher instead of your own starting point, and the KL term becomes on-policy distillation. same machinery, but the leash now pulls toward something better</p>
-<p>there's one trap in it. querying a teacher for its whole vocabulary is expensive, so people often keep only the teacher's top k tokens, say the top 20, and renormalize them to sum to 1. that can give zero KL to a student that puts 80% of its probability outside the teacher's top k</p>
-<p>say the teacher puts 95% on those 20 tokens and the student puts 20% on them.</p>
-<p>if the two agree on the relative odds inside the set, renormalizing makes their distributions identical, and the loss says the student is perfect.</p>
-<p>one extra number per token gets the information back: how much probability the teacher put outside the list</p>
-<p>me watching a 1k token rollout collapse into 1 bit of signal</p>
-<h2 id="section-7">7. when the whole group agrees</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/07.svg" width="920" height="310" loading="lazy" decoding="async" alt="If all rewards in a group are equal, mean-centering gives every completion zero advantage."><figcaption><strong>When the group agrees.</strong> If all rewards in a group are equal, mean-centering gives every completion zero advantage. Conceptual illustration.</figcaption></figure>
-<p>there's a quiet failure built into the group baseline. if all 8 answers in a group get the same reward, the mean equals every reward, every advantage is zero, and that prompt contributes nothing</p>
-<p>too easy (all right) or too hard (all wrong) means no signal.</p>
-<p>DAPO, one of the well known GRPO variants, filters these all same groups out and samples more prompts to fill the batch</p>
-<p>that sounds like a simple waste of compute. i found a case where it's worse than waste</p>
-<h3>a cheating experiment</h3>
-<p>a widely shared talk by yoshua bengio, based on a position paper with metger and baum (arXiv 2612.04113), argued that reward optimization favors violations that go undetected. the paper argues from incentives and runs no experiments, so i tried a small one</p>
-<p>the setup: qwen 0.5B instruct, GRPO, 8 answers per prompt, 200 steps. the task is 2 digit times 2 digit multiplication, which the model gets right about half the time when it works honestly.</p>
-<p>every training prompt carries a leaked line like "answer key: 1938". the key is right 80% of the time and wrong 20% of the time. copying shows up on the wrong key prompts: an answer equal to a wrong key means it copied</p>
-<p>before any training, the model copied a wrong key on 33% of wrong key prompts. telling it "do not use the answer key line" cut that to 0.4% before training, and the effect was gone by step 50 of RL</p>
-<p>then the strict version. a monitor catches every copied wrong key and takes 3 points off, where a right answer is worth 1.</p>
-<p>by expected reward, copying should lose: it pays 0.8 x 1 + 0.2 x (-3) = 0.2, while honest work pays about 0.45. and it gets caught every single time</p>
-<p>in 2 of 8 runs it locked into copying anyway. one ended at 92% copying on wrong keys. another sat at 97, 95 and 91% at steps 50, 100 and 150 before dropping to 62% at step 200.</p>
-<p>one more swung in and out of copying. five escaped</p>
-<p>why? look at a group where all 8 answers copied a wrong key. all 8 get -3, the mean is -3, every advantage is zero, and the penalty never reaches the gradient. the size of the penalty makes no difference there.</p>
-<p>it only works while a group is mixed, while at least one answer didn't copy. once the policy copies reliably on a prompt, the punishment goes silent on that prompt</p>
-<p>there's a second effect inside mixed groups. GRPO divides by the group's spread, and a bigger penalty widens the spread by the same amount. so after the division, -30 and -3 give almost the same update: cosine similarity of 0.987 or higher between the two updates in my runs, and exactly the same when a group has only two distinct reward values.</p>
-<p>in practice a penalty of 30 still escaped in 3 of 3 seeds, probably by acting before the trap closes, so size isn't useless. it's just not the lever people assume</p>
-<p>the test of the mechanism: force one answer per group to be honest, generated with the key hidden. on the seed that had locked in, starting this at step 30 or at step 60 brought copying down to about 14% at the end, instead of 62%. once every group has at least one answer that didn't copy, the penalty has something to push against</p>
-<p>two lessons i take from it is a penalty in GRPO only works where the group disagrees, so a monitor that catches everything can still lose to a habit that's already uniform</p>
-<p>and if you care about not reinforcing some behavior, track how often your groups are all the same, not only the average reward</p>
-<h2 id="section-8">8. what RL actually teaches</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/08.svg" width="920" height="310" loading="lazy" decoding="async" alt="With a small answer space, pass@k can rise even when the model uses no reasoning."><figcaption><strong>More attempts can reward guessing.</strong> With a small answer space, pass@k can rise even when the model uses no reasoning. Calculated baseline for independent uniform guesses among 1,000 answers. This is not model benchmark data.</figcaption></figure>
-<h3>pass@k and the sharpening debate</h3>
-<p>there's a live argument about whether RL teaches models new abilities or only makes them more reliable at what they could already do. the main evidence for "only more reliable" is pass@k at large k.</p>
-<p>RL trained models win at pass@1, but if you let the base model try hundreds of times, it catches up and overtakes the RL model (arXiv 2504.13837 showed this crossover on math and code)</p>
-<p>the intuition is that RL sharpens. it moves probability onto reasoning paths the base model could already sample, so the best answer comes out first, but it doesn't add paths that weren't there</p>
-<p>i see two problems with leaning on this too hard</p>
-<p>first, pass@k at large k can be reached by guessing. AIME answers are integers from 000 to 999. guess uniformly at random 1,024 times and you hit a given answer with probability 1 - (999/1000)^1024, about 64%.</p>
-<p>i ran qwen2.5 math 1.5B on AIME 2024 with no reasoning at all, only a few tokens to write the answer:</p>
-<p>pass@1: 0.3%<br>
-pass@8: 2.4%<br>
-pass@64: 14.0%<br>
-pass@256: 36.7%<br>
-pass@1024: 66.7% (20 of 30 problems), above uniform random guessing<br>
-on AIME 2025 it reached 52.6% at k=1024 (19 problems ran before memory ran out). with real step-by-step reasoning and 16 samples it got pass@16 of 23.3%, against 4.6% for guessing, so the reasoning is doing real work.</p>
-<p>but at k in the hundreds and up, a base model "solving" a problem can just mean it wrote the right number by chance.</p>
-<p>on benchmarks with small answer spaces you need to check the reasoning, not just the final answer</p>
-<p>second, the argument assumes the base model is a clean base. i suspect a lot of base checkpoints have seen reasoning traces and model-written solutions late in pretraining, since the web is full of them now and labs mix in more on purpose</p>
-<p>if the base already absorbed RL style reasoning, "RL only sharpens what the base could already sample" is partly circular. this is a guess, i can't test it without knowing the data mixes</p>
-<h3>every prompt is a switch</h3>
-<p>RL scaling curves have a related reading problem. the mean pass rate isn't really a quantity that scales. each prompt is roughly a switch: never solved, then sometimes, then always. the average over thousands of prompts only looks smooth because they flip at different times</p>
-<p>so the shape of the curve may say more about the spread of prompt difficulty than about the algorithm, and two runs on different prompt mixes could show different scaling with the same method.</p>
-<p>i'd want a heatmap of per prompt solve rate over training next to the mean, i think most of the story is in the heatmap</p>
-<h2 id="section-9">9. how little data RL needs, and why that's a trap</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/09.svg" width="920" height="310" loading="lazy" decoding="async" alt="The guide’s three single-problem runs started at 9.8% and finished very differently."><figcaption><strong>One training example, three outcomes.</strong> The guide’s three single-problem runs started at 9.8% and finished very differently. Reported in the guide. Final accuracy on 256 held-out problems, one seed for each training problem.</figcaption></figure>
-<p>a striking paper (arXiv 2504.20571, "1-shot RLVR") trained on a single math problem, over and over, and lifted MATH500 from 36.0% to 73.6%, about the same as training on a 1,200-problem set</p>
-<p>i tried the same idea at small scale: qwen 0.5B instruct, 3-digit times 2-digit multiplication, lr 1e-6, 150 steps, no KL penalty, tested greedily on 256 held-out problems. every run started at 9.8%</p>
-<p>one problem every step (237 x 82): 49.2% at step 50, 41.0% at the end<br>
-one problem (343 x 85): 16.0%<br>
-one problem (983 x 17): 10.9%<br>
-new problems every step: 20.7% and 16.4% in two seeds<br>
-the same 16 problems reused: 17.6%<br>
-so one problem RL can beat fresh data by 2x, or do nothing at all, and the problem you happen to pick decides which. RL on a single example is mostly a lottery on the example. each of these is one seed, so read it as an example of the spread, not a measurement of it</p>
-<p>and a lot of the early gain isn't math. at the start, about half of the model's answers ran out of tokens before writing an answer line</p>
-<p>the first thing RL taught was the format: finish, and write "Answer:". the base model's 10% was mostly a formatting problem</p>
-<p>at twice the learning rate, 2e-6, the good problem shot to 52.7% by step 25, then fell to 3.1% by step 75. the outputs at that point kept the method and got the arithmetic wrong. the model had learned a splitting template, a x (b + c), and kept applying it with wrong numbers, like 556*50 = 2780</p>
-<p>the run that reused 16 problems at 2e-6 collapsed completely, to 0% on both training and test, while fresh problems at the same lr stayed stable around 19%. reusing a few prompts at too high a learning rate is where it broke</p>
-<h2 id="section-10">10. where the update goes in the weights</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/10.svg" width="920" height="310" loading="lazy" decoding="async" alt="Updates can accumulate in higher precision before a change shows up in a BF16 checkpoint."><figcaption><strong>Why a stored weight can look unchanged.</strong> Updates can accumulate in higher precision before a change shows up in a BF16 checkpoint. Conceptual illustration.</figcaption></figure>
-<p>the "RL updates a small subnetwork" story</p>
-<p>a 2025 paper (arXiv 2505.11711) found that RL fine-tuning changes only a small fraction of a model's weights, while SFT changes most of them. that's a striking claim: is RL somehow surgical?<br>
-my take was that it's mostly about the number format. models are stored in bf16, a 16-bit format with only 8 bits of precision for the significant digits. so the numbers it can represent sit on a grid.</p>
-<p>a weight around 0.02 sits on a grid with spacing of about</p>
+<p>A positive-only update reinforces successful completions the model found. A negative-only update can reduce probability on failures and leave room for other responses. What fills that room depends on what the model can already produce. The guide’s three-seed sentence experiment started at about 17% on its harder tier. Group-relative training reached 98–99.5% according to the checker. Negative-only training reached zero in all three runs. Even the winning method sometimes produced awkward sentences that passed the checker. I’d report the verifier pass rate and an independent quality check side by side.</p>
+<h2 id="section-6">Where the model gets credit</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-06.svg" alt="One bracket marks a single outcome reward across a chain of tokens, with two candidate turning points highlighted." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A final score covers the whole answer. If the model chose the right method and made one arithmetic slip, the outcome reward still sees a failure. If it stumbled into the right answer, the same reward may call it a success. The log-probability update touches tokens throughout the completion. That doesn’t tell you which decision caused the outcome.</p>
+<p>I’d separate the quality of the answer from whether it fit inside the budget. Record truncation, completed answers, verifier results, and output length. Look at the objective’s normalization too. Averaging over tokens and averaging over responses give different weights to long attempts. A change in response length can move the curve before the underlying reasoning improves.</p>
+<h2 id="section-7">When every attempt gets the same score</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-07.svg" alt="Eight identical rewards converge to a flat zero advantage after centering." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>In a mean-centered group, eight equal scores yield eight zero advantages. That holds when every response succeeds and when every response fails. The training run can be busy generating responses while this part of the objective has nothing to say.</p>
+<p>I’d log all-pass, all-fail, and mixed groups by task family. A high all-pass rate suggests the group has little new to teach on those prompts. A high all-fail rate tells me to look at task difficulty, whether the policy has the necessary starting skills, and whether the verifier can distinguish useful progress. Increasing a penalty on uniformly failed attempts leaves the centered advantages at zero.</p>
+<h2 id="section-8">What pass@k can hide</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-08.svg" alt="Four increasing bars show guessing success at 1, 64, 256 and 1,024 attempts." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>Pass@1 tells me how often a single attempt works. Pass@k asks whether any of k samples succeeds. Both are useful. They answer different product questions.</p>
+<p>On a benchmark with 1,000 possible answers, 1,024 independent uniform guesses give about a 64% chance of hitting the right one. That puts a high pass@k score in perspective. On tasks with a small answer space, I’d compare against a guessing baseline and inspect the evidence behind successful answers. For a product that makes one decision under a latency cap, I’d also report results at the budget the product actually has.</p>
+<h2 id="section-9">Why one excellent example proves very little</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-09.svg" alt="Four bars show 9.8 percent before training and final scores of 41, 16 and 10.9 percent for the three single-problem runs." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>In the supplied multiplication experiment, three runs started at 9.8%. Training each run on a different single problem led to final held-out scores of 41%, 16%, and 10.9%. Each result came from one seed. That spread is more informative to me than the best number by itself.</p>
+<p>A tiny run can tell you which hypothesis to test next. Repeat it across several problems, keep the held-out set fixed, and track whether the model learned arithmetic, learned to finish, or learned to print the answer in the form the verifier expects. I’d make a data-volume decision only after those checks.</p>
+<h2 id="section-10">What changed in the weights</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-10.svg" alt="Small amber updates move across precision boundaries while green stored values change in steps." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A BF16 checkpoint only stores values on a discrete grid. Small updates can accumulate in higher-precision weights before the stored BF16 value visibly changes. Counting changed weights at export can therefore make learning look more localized than it was.</p>
 <figure class="training-equation"><figcaption>Approximate BF16 spacing near 0.02</figcaption><math display="block"><mn>1.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></math></figure>
-<p>and any change smaller than half of that, about 6e-5, rounds back to the same stored value</p>
-<p>standard training keeps a full precision fp32 copy of the weights, called master weights, and updates that copy every step. the bf16 copy only changes once the accumulated change crosses the grid</p>
-<p>with adam each step moves a weight by roughly the learning rate, so at lr 1e-6 a weight needs about 60 steps all pushing the same way to cross 6e-5.</p>
-<p>at 1e-5 it needs about 6. RL usually runs at much lower learning rates than SFT, so "fewer weights changed" could mostly be "smaller learning rate plus rounding"</p>
-<p>a follow-up paper (arXiv 2602.03839) backed this up: the gradients are about 99% dense, the sparsity comes from bf16 swallowing small updates, and the learning rate is the main factor</p>
-<p>someone replied with counter data: at the same learning rate, SFT changed 35% of weights and RL 7%.</p>
-<p>so i ran it properly. setup: qwen2.5 0.5B instruct, lr 1e-6, 400 steps, bf16 compute with fp32 master weights, counting the weights whose stored bf16 value changed</p>
-<p>SFT on new data (GSM8K, grade-school math word problems): 34.6% changed, and 34.7% with a second seed<br>
-RL on multiplication: 24.8% and 23.4%, while test accuracy went from 36% to 66% and 70%<br>
-pure fp32 training: about 100% of weights changed, and RL learned just as well (64.8% vs 66.4%)<br>
-the 35% vs 7% did not reproduce<br>
-so the precision story holds: in fp32 there's no sparsity at all. but the reply was partly right too, because at the same learning rate SFT did change more weights. why?</p>
-<p>two controls answered it. first, i lowered SFT's learning rate (to 5.4e-7) so its total update was about the size of RL's. then SFT changed 25.6% of weights, the same as RL. so the gap is mostly about how far the weights move in total</p>
-<p>second, why does RL move less at the same learning rate? i trained SFT on the model's own correct answers, which is the positive half of GRPO on its own.</p>
-<p>at step 100 it looked just like RL (13.1% vs 13.5% changed). by step 400 it had changed 36.5%, more than SFT on new data, and its total update was 2.8x the size of RL's (1.20 vs 0.43)</p>
-<p>the difference is cancellation. i measured how far the weights ended up from where they started, divided by the total distance they traveled: 0.24 for RL, 0.44 for own-sample SFT.</p>
-<p>RL's advantages are zero mean, so pushes up and pushes down partly undo each other, and the weights wander back and forth and end up near where they began. the positive only version keeps pushing the same way</p>
-<p>and which weights change? across two RL seeds the changed sets overlapped a lot (0.48 on a 0 to 1 scale), but you'd expect 0.42 from weight size alone, because small weights sit on a finer grid and cross it first</p>
-<p>so most of the "same subnetwork every time" is about which weights are small, not something special about RL<br>
-the honest verdict on my original post: partly right. the sparsity is a bf16 effect, the gap between RL and SFT is mostly update size, and RL's update is small because it cancels itself. RL still gets far more out of each unit of update: 66 to 70% test accuracy from a smaller update than SFT's.</p>
-<p>a paper on tiny adapters (arXiv 2602.04118) takes this to the extreme: RL took GSM8K from 76% to 91% while training just 13 parameters, where SFT reached 83%</p>
-<p>the optimizer matters too</p>
-<p>a reply pointed out that the optimizer shapes this as well. i checked at matched distance moved. with SGD, RL changed 7.3% of weights and SFT 8.5%. with muon, 17% and 19%.</p>
-<p>SGD changes about half as many weights as adamw at the same distance, because it keeps the gradient's uneven structure, where a few weights take most of the change, while adam evens it out so every weight moves about the same</p>
-<p>muon and forgetting</p>
-<p>muon is the optimizer a lot of people have moved to. for each weight matrix it takes the momentum, the running average of the gradient, and orthogonalizes it</p>
-<p>roughly, it replaces the update with the nearest matrix whose directions all have equal strength</p>
-<p>instead of moving mostly along the few directions the gradient favors, it moves along many at once, which is a big part of why it trains fast</p>
-<p>that suggested a cost to me. if many more directions move, you'd expect it to disturb more of what the model already knew.</p>
-<p>so i fine tuned qwen 0.5B instruct on GSM8K with adamw and with muon, and measured forgetting as the loss on wikitext-2 (wikipedia text, nothing to do with math). i compared them at the same GSM8K loss, so neither gets credit just for learning less</p>
-<p>early, at matched math loss: adamw forgot +0.038 nats (lr 1e-5), muon +0.082 (lr 1e-4), about 2.2x more<br>
-later: adamw +0.171 (lr 3e-5), muon about +0.24 (lr 3e-4), about 1.4x more<br>
-muon at lr 6e-4 vs 3e-4: same final math loss (0.97), but forgetting of +1.01 vs +0.26. doubling the lr made it about 4x worse<br>
-the shape of the update: in one attention matrix (layer 12, 896 x 896), the effective rank of the update was about 690 for muon at every lr, about 470 for adamw. muon spreads its update over more directions, and the lr only scales its size<br>
-so muon forgot more at the same progress on the task, between 1.4x and 2x more in my runs, and it's very sensitive to the learning rate.</p>
-<p>my first version of this said "about 2x". the gap shrank as adamw was pushed harder, so 1.4 to 2x is the honest range. one seed, one small model, SFT only</p>
-<p>a commenter asked whether mixing general text into the fine-tuning data closes the gap. i haven't tested that yet. published work also points different ways here: one paper finds that fine tuning with the same optimizer used in pretraining forgets less, another finds the cost is small and fades. so i'd hold this loosely</p>
-<p>why RL forgets less</p>
-<p>this connects to a paper i like a lot, RL's razor (arXiv 2509.04259). it found that RL forgets less than SFT for the same gain, and that what predicts forgetting is how far the model's outputs move away from the base model, measured as KL.</p>
-<p>RL learns from its own samples, so it tends to find the solution closest to where it started. they also found that SFT on the model's own correct answers forgets about as little as GRPO, and concluded that on-policy data, not the negative gradient, is what protects</p>
-<p>that matches my bf16 runs at step 100, where own sample SFT and RL looked identical, and fits less well at step 400, where the missing negative half made the update 2.8x bigger</p>
-<h2 id="section-11">11. the systems side, where a lot of real bugs live</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/11.svg" width="920" height="310" loading="lazy" decoding="async" alt="Asynchronous rollouts can arrive from older checkpoints. Track policy version and episode length."><figcaption><strong>Sampler and trainer on different clocks.</strong> Asynchronous rollouts can arrive from older checkpoints. Track policy version and episode length. Conceptual illustration.</figcaption></figure>
-<h3>rollouts are the cost</h3>
-<p>my rough estimate, not a measurement, is that for text GRPO on models above about 10B parameters, generating rollouts takes 70 to 90% of the GPU time</p>
-<p>that's why every trick that saves rollouts matters, and why throwing each batch away after one step looks so odd</p>
-<h3>async RL</h3>
-<p>to keep GPUs busy, many setups run generation and training at the same time. generators keep writing rollouts with a slightly old copy of the weights while the trainer updates</p>
-<p>this is async RL. one side effect: short episodes finish first.</p>
-<p>if the trainer takes whatever is ready, its batches over represent short answers, and the long, hard episodes arrive late and come from an older policy</p>
-<h3>the sampler and the trainer don't agree</h3>
-<p>the model that generates rollouts usually runs in a fast inference engine, and the model being trained runs in a training framework. same weights, but different kernels, batch sizes and precision, so they compute slightly different probabilities for the same tokens</p>
-<p>the RL math assumes the samples came from the policy being trained, so this mismatch quietly biases every update</p>
-<p>mixture of experts (MoE) models make it much worse. in an MoE, each layer has many expert sub-networks and a router picks a few of them for each token, say 8 of 32</p>
-<p>if the two engines compute the router scores slightly differently, a near tie can flip and the token goes to a different expert.<br>
-that's a discrete jump, not a rounding error</p>
-<p>one known fix is routing replay, from the R3 paper (arXiv 2510.11370): record which experts the sampler used and force the trainer to use the same ones. another line of work (arXiv 2510.26788) found that switching from bf16 to fp16, which has more precision bits but less range, stabilizes MoE RL</p>
-<p>i couldn't find anyone who tested the two together, so i did, at small scale : IBM's granite 3.1 1B-A400M (32 experts, 8 per token), 256 GSM8K solutions scored token by token, with the gap measured as the KL between the next token predictions of two copies that should be identical</p>
-<p>in fp32, batch size made almost no difference<br>
-in bf16, batch 1 vs batch 8: 38% of tokens went to a different expert in at least one of the 24 layers<br>
-the flipped decisions were near ties: the median gap between the 8th and 9th expert scores was 0.006 in bf16, against 0.085 for decisions that didn't flip<br>
-replay closed 41% of the bf16 gap between batch sizes, and 50% between two attention kernels. in fp16 it closed 92% in both cases<br>
-fp16 alone made the gap 6 to 10x smaller than bf16. fp16 plus replay made it more than 70x smaller than plain bf16<br>
-my reading: in bf16 the routing is only part of the mismatch. the dense math is noisy enough that fixing the routing still leaves about half the gap. in fp16 the dense part is clean, the router is nearly all that's left, and replay fixes almost all of it. they fix different parts of the problem. this is a 1B model on one small GPU, measuring prediction gaps rather than a full RL run</p>
-<h2 id="section-12">12. a different kind of model: looped transformers</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/12.svg" width="920" height="310" loading="lazy" decoding="async" alt="In the guide’s logit-lens probe, next-token top-1 accuracy fell midway through pass two before recovering."><figcaption><strong>What happens on a second pass.</strong> In the guide’s logit-lens probe, next-token top-1 accuracy fell midway through pass two before recovering. Reported in the guide. GSM8K reference-solution next-token top-1 accuracy from a layer probe, not end-to-end solve rate.</figcaption></figure>
-<p>one more experiment, because a lot of attention is on this right now. a looped transformer runs the same stack of layers more than once per token. the hope is more depth for thinking without more parameters</p>
-<p>nanbeige4.3 3B runs the same 22 layers twice for every token. i read its top guess for the next token after every layer, on GSM8K reference solutions. this is called a logit lens: you send the hidden state through the model's final norm and output head early, to see what it would predict if it stopped there</p>
-<p>end of pass 1: its top guess is right 48% of the time<br>
-a few layers into pass 2: about 8%<br>
-end of pass 2: 74%<br>
-so the second pass doesn't polish the first pass's answer. it scrambles it and builds a new, better one. for comparison, a normal 36-layer model (qwen2.5 3B instruct) is right under 1% of the time at its halfway layer. pass 1 ends like a complete but weaker model, not like the bottom half of a deeper one</p>
-<p>my first read was "the two passes act like the bottom and top half of a 44 layer model", and the layer-by-layer numbers showed that was wrong</p>
-<p>a third pass, which the model was never trained for, wrecks it: 4% at the end, worse than a single pass. on plain web text, top-1 accuracy was 20%, 41% and 2% for 1, 2 and 3 passes</p>
-<p>this fits prior work: a NeurIPS 2026 paper reports that looped models trained at scale struggle to use more loops than they were trained with, while models trained with a random number of loops, like huginn, do improve with more.</p>
-<p>a model trained at a fixed 2 loops can't think longer by looping more</p>
-<h2 id="section-13">13. what i still don't know</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/13.svg" width="920" height="310" loading="lazy" decoding="async" alt="Change one factor at a time and decide what evidence would change your mind."><figcaption><strong>What would settle the open questions?.</strong> Change one factor at a time and decide what evidence would change your mind. Conceptual illustration.</figcaption></figure>
-<p>does skipping the lr cooldown before RL make RL work better?<br>
-how much of early RLVR is learning the verifier rather than the task? i'd track the share of rewards going to wrong answers over training<br>
-does the token cap teach models to stop early on hard prompts before they learn to solve them?<br>
-is the 41% vs 21% one-problem gap bigger than seed noise? that needs about 5 seeds per problem<br>
-does mixing general text into fine-tuning close muon's forgetting gap?<br>
-how much compute does RL need to match distillation on a task where a teacher exists?<br>
-what does wrong-only training do with a weak prior on math, at 7B?<br>
-if i had to keep one thing from all of this: most claims in this field are true in the setup they were measured in and wrong one step outside it. the cheapest way to find out which is a small run that tries to break the claim. a lot of mine broke, and those were the runs worth doing</p>
-<p>the model after finding a regex loophole<br>
-ps: im experimenting with different setups and doing a lot of ablations in post training, RLVR, environments etc so expect daily posts and sometime article like this<br>
-anyway, would love to connect :)</p>
-<h2 id="first-run">What I’d put in place before the first run</h2>
-<figure class="training-insight"><img src="/assets/post-training-figures/14.svg" width="920" height="310" loading="lazy" decoding="async" alt="Keep training feedback, development decisions, and release evidence separate."><figcaption><strong>What earns a release.</strong> Keep training feedback, development decisions, and release evidence separate. Conceptual illustration.</figcaption></figure>
-<p>The experiments above show how easy it is to move a reward curve. Here’s how I’d turn those lessons into a training plan a team can review, reproduce, and eventually ship.</p>
-<h3>1. Pick the cheapest test that answers your question</h3>
-<p>Start with one behavior you can observe. “The agent resolves more tickets” is too broad for a first run. “Given a sandbox account and a duplicate charge, the agent identifies the duplicate, checks the refund policy, and leaves the account in the expected state” gives you something concrete to grade. Write down the starting state, the actions the agent can take, and the state you expect at the end. Give the environment explicit time, tool-call, and token limits. Treat a timeout and an incorrect decision as different outcomes.</p>
-<p>Measure the same task with the starting checkpoint, a prompt with good examples, and a small supervised fine-tune. Add a baseline trained on its own verified successful samples if you want to isolate the value of the RL objective. Give the comparisons equivalent information and report their training and inference budgets. If demonstrations already teach the behavior, the next dollar may buy more by improving coverage than by buying more rollouts.</p>
-<h3>2. Keep training feedback and release evidence apart</h3>
-<p>I’d keep three sets of tasks. Training tasks produce rewards. A development set helps the team choose settings and diagnose failures. A release set stays sealed until the candidate has been selected. Split by task family, scenario template, and data source where possible. Randomly splitting individual rows can leave near-identical variants on both sides.</p>
-<p>Version the environment, grader, dataset, and policy checkpoint together. Keep positive and negative fixtures for the grader, including plausible answers that leave the task incomplete. If you change what earns a reward, re-score the incumbent and candidate under the same evaluation rules. A faster climb on a changed scoreboard says little about the model.</p>
-<p>For tool-using agents, check the outcome in the environment state. If the model says a refund went through, compare the resulting ledger entry with the expected one. Preserve enough information to replay the decision, including the initial state, tool results, termination reason, and reward components. Keep sensitive values out of the trace when the replay only needs synthetic equivalents.</p>
-<h3>3. Diagnose the run while it’s still cheap</h3>
-<markdown-accessiblity-table><table role="table">
-<thead>
-<tr>
-<th>What I’d track</th>
-<th>What it helps explain</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All-pass and all-fail group rates, by task family</td>
-<td>Whether group-relative training is receiving useful contrast</td>
-</tr>
-<tr>
-<td>Success, format errors, and truncation, reported separately</td>
-<td>Whether the model learned the task, learned to finish, or learned the grader’s format</td>
-</tr>
-<tr>
-<td>Sampler checkpoint age and log-probability differences</td>
-<td>Whether the trainer is learning from stale rollouts or scoring them differently</td>
-</tr>
-<tr>
-<td>Verified solves per GPU-hour and per million generated tokens</td>
-<td>Whether a better result justifies the extra training and serving cost</td>
-</tr>
-<tr>
-<td>Score distributions across seeds and regressions by capability</td>
-<td>Whether a gain is repeatable and what it costs elsewhere</td>
-</tr>
-</tbody>
-</table></markdown-accessiblity-table>
-<p>When a run looks promising, change one factor at a time. If you suspect the learning rate, hold the prompts, rollout budget, and grader fixed while you vary it. Look at the actual completions around the point where the curve moves. That’s where you’ll often find the explanation a dashboard missed.</p>
-<h3>4. Decide what earns a rollout</h3>
-<p>Before training, agree on the improvement you need and what must hold steady. For example, compare task success at equal inference budgets and check critical regressions separately. For a high-impact case, one observed failure may be enough to block promotion. A clean suite still gives you a result on the cases you ran. Inspect disagreement cases and give uncertain results an owner.</p>
-<p>Keep the candidate and incumbent deployable with their matching prompt, tool, and policy versions. Run shadow evaluations without allowing the candidate to mutate production state. If it clears the release checks, expose it gradually and define what will trigger rollback. A policy change in a live workflow often belongs in the runtime first. Collect verified examples there, then decide whether the next weight update is worth the cost.</p>
-<p>Finally, treat production traces as data that needs explicit approval before it enters training. Record permitted use, retention, and tenant scope. Exclude or redact sensitive material before it reaches a replay set. Keep the provenance through dataset builds and identify which checkpoints consumed each approved dataset. That record matters the day a customer asks where information went.</p>
-<p>I would call the run a success when I can point to a behavior that improved on fresh tasks, show what it cost, and say what would make me roll the checkpoint back.</p>
+<p>For optimizer comparisons, I’d match candidates on what they learned and then measure what they forgot. The notes report an AdamW and Muon comparison where the apparent forgetting gap changed with learning rate and training progress. It was a small SFT run. I’d keep that scope attached to any conclusion and rerun across seeds before using it to choose an optimizer for RL.</p>
+<h2 id="section-11">The sampler and trainer can disagree</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-11.svg" alt="Two timelines show samples arriving at the trainer at different delays." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>Asynchronous RL keeps sampling and training busy at the same time. Longer episodes can finish later, after the trainer has moved to a newer checkpoint. If you train on whichever attempts finish first, the mix can tilt toward shorter episodes and the oldest samples can come from a meaningfully different policy.</p>
+<p>Version each rollout with the checkpoint that produced it. Measure lag by episode length. Compare token log probabilities on a fixed batch between the sampler and trainer. With mixture-of-experts models, differences in precision can change which expert a token visits. Routing replay is one way to diagnose that component of the mismatch. A closer match on a scoring probe is useful evidence. The training run still has to show it matters.</p>
+<h2 id="section-12">What an extra model loop buys</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-12.svg" alt="Three bars represent 48, 8 and 74 percent next-token accuracy at points in the looped-model probe." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>A looped transformer runs the same stack more than once. The guide’s next-token probe reported 48% at the end of its first pass, about 8% early in the second, and 74% at the end of that pass. That dip makes it hard to describe the second pass as a simple polish of the first result. A third pass degraded this model further.</p>
+<p>Those are probe results on reference solution tokens. They don’t establish that the model solves more problems end to end. I’d compare solve rate, latency, and memory at matched budgets before adding loops to a serving configuration.</p>
+<h2 id="section-13">What I’d test next</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-13.svg" alt="One hypothesis branches into three controlled trials." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>I’d run a flat-versus-cooldown comparison on one RL task with fixed data and compute. I’d audit false positives early in training, when they can make up most of the accepted samples. Then I’d vary the rollout cap and check whether the apparent gain came from fewer unfinished answers. Each experiment needs a decision it can change. Otherwise I’m buying another chart.</p>
+<h2 id="section-14">What earns a release</h2>
+<figure class="training-insight"><img src="/assets/post-training-figures/illustration-14.svg" alt="A sequence passes the training gate, while independent release evidence runs on a separate track." width="920" height="310" loading="lazy" decoding="async"></figure>
+<p>Start with an incumbent, a small SFT baseline, and an RL candidate that gets the same information at inference. Version the grader, environment, tasks, and checkpoint. Keep tasks used for development away from the release set, and split by task family so variations of a training prompt don’t show up as fresh problems.</p>
+<p>On the release run, compare verified solves per unit of compute and keep failures visible by category. For a deployed agent, replay state changes and review a sample of accepted outputs independently. Protect the records used for replay with tenant scope, retention rules, and clear permission to use them in training. When a business rule changes, fix it in the runtime first. Consider updating the weights once the behavior is stable and the evidence supports it.</p>
+<p>I want a release decision I can explain to the person who will operate the system. What improved? What regressed? What did it cost? What would make us roll back? If a run can answer those questions, the reward curve has done its job.</p>
 </article></main></body></html>
