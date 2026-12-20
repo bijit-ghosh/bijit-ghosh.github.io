@@ -37,9 +37,17 @@ function onScroll() {
   for (const step of stepItems) step.classList.toggle('lit', step === active);
   if (scene.dataset.stage !== active.dataset.stage) { scene.dataset.stage = active.dataset.stage; if (active.dataset.stage === '1') scramble(); }
 }
-addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
-onScroll();
+// All scroll-driven work runs at most once per frame.
+const scrollTasks = [onScroll];
+let scrollQueued = false;
+function queueScroll() {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => { scrollQueued = false; for (const task of scrollTasks) task(); });
+}
+addEventListener('scroll', queueScroll, { passive: true });
+addEventListener('resize', queueScroll);
+queueScroll();
 
 /* Scroll reveal with a small stagger per group */
 const revealObserver = new IntersectionObserver(entries => {
@@ -902,7 +910,6 @@ palInput.addEventListener('keydown', event => {
 palOpenBtn.addEventListener('click', palOpen);
 if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
   $('#palette-kbd').textContent = '⌘K';
-  palOpenBtn.setAttribute('aria-label', 'Quick jump (Command K)');
 }
 document.addEventListener('keydown', event => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
@@ -959,6 +966,78 @@ function syncMap() {
   });
   sidemap.classList.toggle('show', scrollY > innerHeight * 0.6);
 }
-addEventListener('scroll', syncMap, { passive: true });
-addEventListener('resize', syncMap);
-syncMap();
+scrollTasks.push(syncMap);
+
+/* Toast */
+const toast = $('#toast');
+let toastTimer;
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+/* Glossary tooltips */
+const tip = $('#tip');
+let tipOwner = null;
+function placeTip(button) {
+  const box = button.getBoundingClientRect();
+  const width = tip.offsetWidth;
+  const height = tip.offsetHeight;
+  const left = Math.min(Math.max(12, box.left + box.width / 2 - width / 2), innerWidth - width - 12);
+  const above = box.top - height - 10;
+  tip.style.left = left + 'px';
+  tip.style.top = (above > 70 ? above : box.bottom + 10) + 'px';
+}
+function openTip(button) {
+  if (tipOwner && tipOwner !== button) tipOwner.setAttribute('aria-expanded', 'false');
+  tipOwner = button;
+  tip.innerHTML = document.getElementById('g-' + button.dataset.gloss).innerHTML;
+  tip.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  placeTip(button);
+}
+function closeTip() {
+  if (!tipOwner) return;
+  tipOwner.setAttribute('aria-expanded', 'false');
+  tipOwner = null;
+  tip.hidden = true;
+}
+document.querySelectorAll('.gloss').forEach(button => {
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('mouseenter', () => openTip(button));
+  button.addEventListener('mouseleave', () => { if (document.activeElement !== button) closeTip(); });
+  button.addEventListener('focus', () => openTip(button));
+  button.addEventListener('blur', closeTip);
+  button.addEventListener('click', () => (tipOwner === button && !tip.hidden ? closeTip() : openTip(button)));
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTip(); });
+addEventListener('scroll', closeTip, { passive: true });
+
+/* Section heading links */
+document.querySelectorAll('main section[id] h2[id]').forEach(heading => {
+  const section = heading.closest('section[id]');
+  const link = document.createElement('a');
+  link.className = 'h-anchor';
+  link.href = '#' + section.id;
+  link.textContent = '#';
+  link.setAttribute('aria-label', 'Copy section link');
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    const url = location.origin + location.pathname + '#' + section.id;
+    history.replaceState(null, '', '#' + section.id);
+    try { await navigator.clipboard.writeText(url); showToast('Link copied'); }
+    catch { showToast('Link is in the address bar'); }
+  });
+  heading.append(link);
+});
+
+/* Back to top */
+const toTop = $('#to-top');
+toTop.addEventListener('click', () => {
+  scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  $('.brand').focus({ preventScroll: true });
+});
+scrollTasks.push(() => toTop.classList.toggle('show', scrollY > innerHeight * 1.5));
+queueScroll();
