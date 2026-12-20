@@ -70,6 +70,7 @@ function bump(kind) {
   counts[kind]++;
   counts.journal += kind === 'allow' ? 3 : 1;
   for (const key of Object.keys(counts)) counterElements[key].textContent = counts[key].toLocaleString();
+  updateChip(kind);
 }
 function flash(kind) {
   if (kind === 'allow') return;
@@ -229,6 +230,7 @@ const scenarios = {
     outcome: 'Receives nothing', outcomeDetail: 'Waits for independent recovery' },
 };
 const labFlow = $('#lab-flow');
+const labBox = $('.lab');
 const traceList = $('#trace');
 const badge = $('#decision-badge');
 const scenarioButtons = document.querySelectorAll('[data-scenario]');
@@ -248,10 +250,12 @@ async function runScenario(name) {
   badge.dataset.state = 'review';
   badge.textContent = 'Evaluating';
   labFlow.dataset.state = 'pending';
+  reviewActions.hidden = true;
   labFlow.classList.remove('run-a', 'run-b');
   for (const item of traceItems) { item.className = ''; item.querySelector('.r').textContent = ''; }
   void labFlow.offsetWidth;
   labFlow.classList.add('run-a');
+  labBox.classList.add('busy');
   await sleep(450);
   let failed = false;
   for (const item of traceItems) {
@@ -259,6 +263,7 @@ async function runScenario(name) {
     if (failed) { item.className = 'skip'; item.querySelector('.r').textContent = 'not evaluated'; continue; }
     item.className = 'active';
     await sleep(85);
+    if (run !== labRun) return;
     if (item.dataset.check === scenario.failAt) {
       failed = true;
       item.className = scenario.mark;
@@ -273,6 +278,7 @@ async function runScenario(name) {
     }
   }
   if (run !== labRun) return;
+  labBox.classList.remove('busy');
   labFlow.dataset.state = scenario.state;
   badge.dataset.state = scenario.state;
   badge.textContent = scenario.badge;
@@ -282,7 +288,51 @@ async function runScenario(name) {
   if (run !== labRun) return;
   $('#outcome-title').textContent = scenario.outcome;
   $('#outcome-detail').textContent = scenario.outcomeDetail;
+  reviewActions.hidden = scenario.state !== 'review';
 }
+/* The reviewer decides a held action */
+const reviewActions = $('#review-actions');
+async function review(approved) {
+  const run = ++labRun;
+  reviewActions.hidden = true;
+  const item = traceList.querySelector('[data-check="prior_approval"]');
+  const semantic = traceList.querySelector('[data-check="semantic_review"]');
+  $('#decision-title').textContent = approved ? 'Reviewer approved' : 'Reviewer declined';
+  $('#decision-detail').textContent = approved ? 'Re-evaluating with the recorded approval' : 'The decision and reason are journaled';
+  if (!approved) {
+    labFlow.dataset.state = 'block';
+    badge.dataset.state = 'block';
+    badge.textContent = 'Declined';
+    $('#outcome-title').textContent = 'No refund issued';
+    $('#outcome-detail').textContent = 'The request is closed with its full trace';
+    return;
+  }
+  badge.dataset.state = 'review';
+  badge.textContent = 'Evaluating';
+  labBox.classList.add('busy');
+  for (const element of [item, semantic]) {
+    element.className = 'active';
+    await sleep(260);
+    if (run !== labRun) return;
+    element.className = 'pass';
+    element.title = '';
+    element.querySelector('span').textContent = element.dataset.check + (element === item ? ' · approved by reviewer' : '');
+    element.querySelector('.r').textContent = 'pass';
+  }
+  labBox.classList.remove('busy');
+  labFlow.dataset.state = 'allow';
+  badge.dataset.state = 'allow';
+  badge.textContent = 'Allowed once';
+  $('#decision-title').textContent = 'Approved, claim issued';
+  $('#decision-detail').textContent = 'Single-use claim for these exact bytes';
+  labFlow.classList.remove('run-b'); void labFlow.offsetWidth; labFlow.classList.add('run-b');
+  await sleep(450);
+  if (run !== labRun) return;
+  $('#outcome-title').textContent = 'Refund issued once';
+  $('#outcome-detail').textContent = 'A replay of the same claim would be refused';
+}
+$('#approve').addEventListener('click', () => review(true));
+$('#decline').addEventListener('click', () => review(false));
 for (const button of scenarioButtons) button.addEventListener('click', () => runScenario(button.dataset.scenario));
 let labStarted = false;
 new IntersectionObserver(([entry]) => {
@@ -441,3 +491,170 @@ const statObserver = new IntersectionObserver(entries => {
   }
 }, { threshold: 0.6 });
 document.querySelectorAll('[data-count]').forEach(element => statObserver.observe(element));
+
+/* Hero chips mirror the live stream */
+const chipActions = {
+  allow: ['prepare-note', 'lookup-order', 'draft-reply', 'create-ticket', 'update-faq'],
+  review: ['refund $4,800', 'wire $12,000', 'close account', 'raise credit limit'],
+  block: [['send-email', 'payload refused'], ['retry-payment', 'claim already used'], ['summarize-claim', 'stale evaluation'], ['update-record', 'incident hold']],
+};
+const chipElements = { allow: $('.chip.c1'), review: $('.chip.c2'), block: $('.chip.c3'), journal: $('.chip.c4') };
+const chipLast = {};
+function updateChip(kind) {
+  const now = performance.now();
+  if (!chipElements.allow || now - (chipLast[kind] || 0) < 1800) return;
+  chipLast[kind] = now;
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const chip = chipElements[kind];
+  const label = chip.querySelector('b');
+  if (kind === 'allow') { label.textContent = pick(chipActions.allow); label.nextSibling.textContent = ' allowed once'; }
+  if (kind === 'review') { label.textContent = pick(chipActions.review); label.nextSibling.textContent = ' held for review'; }
+  if (kind === 'block') { const [action, why] = pick(chipActions.block); label.textContent = action; label.nextSibling.textContent = ' ' + why; }
+  const journalChip = chipElements.journal.querySelector('b');
+  journalChip.textContent = 'entry ' + counts.journal.toLocaleString();
+  journalChip.nextSibling.textContent = ' hash-chained';
+  for (const element of [chip, chipElements.journal]) {
+    element.classList.remove('ping'); void element.offsetWidth; element.classList.add('ping');
+    setTimeout(() => element.classList.remove('ping'), 700);
+  }
+}
+
+/* Hero frame flattens as you scroll */
+const streamFrameElement = $('.stream-frame');
+function onTilt() {
+  if (reducedMotion.matches) return;
+  const top = streamFrameElement.getBoundingClientRect().top;
+  const tilt = Math.min(1, Math.max(0, (top - innerHeight * 0.18) / (innerHeight * 0.5)));
+  streamFrameElement.style.setProperty('--tilt', tilt.toFixed(3));
+}
+addEventListener('scroll', onTilt, { passive: true });
+addEventListener('resize', onTilt);
+onTilt();
+
+/* Pointer spotlight, aurora parallax and magnetic buttons */
+const spot = $('.spot');
+const aurora = $('.aurora');
+if (matchMedia('(pointer: fine)').matches && !reducedMotion.matches) {
+  let pending = null;
+  addEventListener('pointermove', event => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = null;
+      spot.classList.add('on');
+      spot.style.setProperty('--sx', event.clientX + 'px');
+      spot.style.setProperty('--sy', event.clientY + 'px');
+      aurora.style.setProperty('--px', (event.clientX / innerWidth - 0.5).toFixed(3));
+      aurora.style.setProperty('--py', (event.clientY / innerHeight - 0.5).toFixed(3));
+    });
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => spot.classList.remove('on'));
+  for (const button of document.querySelectorAll('.button.primary')) {
+    button.addEventListener('pointermove', event => {
+      const box = button.getBoundingClientRect();
+      const dx = event.clientX - box.left - box.width / 2;
+      const dy = event.clientY - box.top - box.height / 2;
+      button.style.transform = `translate(${dx * 0.18}px, ${dy * 0.3}px)`;
+    });
+    button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+  }
+  for (const card of cards) {
+    card.addEventListener('pointermove', event => {
+      const box = card.getBoundingClientRect();
+      const rx = ((event.clientY - box.top) / box.height - 0.5) * -5;
+      const ry = ((event.clientX - box.left) / box.width - 0.5) * 6;
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  }
+}
+
+/* Headings reveal word by word */
+for (const heading of document.querySelectorAll('.section-head h2, .cta h2')) {
+  const words = heading.textContent.trim().split(/\s+/);
+  heading.replaceChildren(...words.flatMap((word, index) => {
+    const span = document.createElement('span');
+    span.className = 'w';
+    span.style.setProperty('--i', index);
+    span.textContent = word;
+    return index ? [' ', span] : [span];
+  }));
+}
+
+/* Before and after: one illustrative day, played row by row */
+const baRows = [...document.querySelectorAll('.ba-row')];
+const baTime = $('#ba-time');
+const baValues = [...document.querySelectorAll('[data-ba]')];
+let baRun = 0;
+function formatBa(element, value) {
+  element.textContent = (element.dataset.prefix || '') + Math.round(value).toLocaleString('en-US') + (element.dataset.suffix || '');
+}
+function tween(element, from, to, ms) {
+  if (from === to || reducedMotion.matches) return formatBa(element, to);
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - start) / ms);
+    formatBa(element, from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function baTally(upTo) {
+  // Values after rows [0, upTo) have played.
+  const played = baRows.slice(0, upTo);
+  const money = played.reduce((sum, row) => sum + Number(row.dataset.cost || 0), 0);
+  const harm = played.filter(row => row.dataset.harm).length;
+  return { before: { money, bad: harm, proof: 0 }, after: { money: 0, bad: 0, proof: upTo } };
+}
+baRows[1].dataset.cost = 48000;
+baRows[2].dataset.cost = 2400;
+for (const row of baRows.slice(1, 6)) row.dataset.harm = '1';
+const baCurrent = { before: { money: 0, bad: 0, proof: 0 }, after: { money: 0, bad: 0, proof: 0 } };
+function baShow(upTo, ms) {
+  const tally = baTally(upTo);
+  for (const element of baValues) {
+    const side = element.closest('.score').classList.contains('before') ? 'before' : 'after';
+    const key = element.dataset.ba;
+    tween(element, baCurrent[side][key], tally[side][key], ms);
+    baCurrent[side][key] = tally[side][key];
+  }
+}
+async function clockTo(target) {
+  const toMinutes = text => { const [h, m] = text.split(':').map(Number); return h * 60 + m; };
+  const from = toMinutes(baTime.textContent);
+  const to = toMinutes(target);
+  const steps = 12;
+  for (let index = 1; index <= steps; index++) {
+    const value = Math.round(from + (to - from) * index / steps);
+    baTime.textContent = String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+    await sleep(28);
+  }
+}
+async function playDay() {
+  const run = ++baRun;
+  for (const row of baRows) row.classList.remove('on', 'now');
+  baTime.textContent = '08:59';
+  baShow(0, 0);
+  if (reducedMotion.matches) {
+    for (const row of baRows) row.classList.add('on');
+    baTime.textContent = '17:30';
+    return baShow(baRows.length, 0);
+  }
+  await sleep(300);
+  for (let index = 0; index < baRows.length; index++) {
+    if (run !== baRun) return;
+    const row = baRows[index];
+    await clockTo(row.dataset.time);
+    if (run !== baRun) return;
+    baRows[index - 1]?.classList.remove('now');
+    row.classList.add('on', 'now');
+    await sleep(500);
+    baShow(index + 1, 600);
+    await sleep(900);
+  }
+  baRows.at(-1).classList.remove('now');
+}
+$('#ba-play').addEventListener('click', playDay);
+let baStarted = false;
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && !baStarted) { baStarted = true; playDay(); }
+}, { rootMargin: '0px 0px -35% 0px' }).observe($('#ba'));

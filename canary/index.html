@@ -11,16 +11,19 @@
 <meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=5">
-<script src="site.js?v=5" defer></script>
+<link rel="stylesheet" href="site.css?v=7">
+<script src="site.js?v=7" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="spot" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 <header class="nav-wrap">
   <div class="shell nav">
     <a class="brand" href="./"><img src="mark.svg" alt="" width="28" height="28">Canary</a>
     <nav aria-label="Main">
+      <a href="#why">Before &amp; after</a>
       <a href="#lab">Live demo</a>
       <a href="#how">How it works</a>
       <a href="#platform">Platform</a>
@@ -34,6 +37,12 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="grid-bg" aria-hidden="true"></div>
+    <div class="hero-chips" aria-hidden="true">
+      <span class="chip c1" data-chip><i class="allow"></i><b>prepare-note</b> allowed once</span>
+      <span class="chip c2" data-chip><i class="review"></i><b>refund $4,800</b> held for review</span>
+      <span class="chip c3" data-chip><i class="block"></i><b>send-email</b> payload refused</span>
+      <span class="chip c4" data-chip><i class="journal"></i><b>journal</b> chain verified</span>
+    </div>
     <div class="shell hero-copy">
       <a class="pill reveal" href="https://github.com/bijit-ghosh/Canary/releases"><span class="dot"></span> 1.3.0 release candidate · open source <span aria-hidden="true">→</span></a>
       <h1 id="hero-title" class="reveal">Govern AI actions before they <span class="typed-line"><span class="typed" id="typed" aria-hidden="true">move money</span><span class="caret" aria-hidden="true"></span><span class="sr-only">reach your systems</span></span></h1>
@@ -76,11 +85,80 @@
     </div>
   </section>
 
+  <section class="shell section" id="why" aria-labelledby="why-title">
+    <div class="section-head center reveal">
+      <p class="eyebrow">Before &amp; after</p>
+      <h2 id="why-title">Same agent. Same day. Different ending.</h2>
+      <p>One illustrative day of an AI support agent with real tool access. On the left, its actions go straight to your systems. On the right, every action passes the Canary gate first.</p>
+    </div>
+    <div class="ba reveal" id="ba">
+      <div class="ba-bar">
+        <span class="ba-clock" aria-hidden="true"><span class="ba-dot"></span><span id="ba-time">08:59</span></span>
+        <button type="button" class="button ghost small" id="ba-play">Replay the day <span aria-hidden="true">↻</span></button>
+      </div>
+      <div class="ba-head" aria-hidden="true">
+        <div class="side before"><span class="ba-ico">✕</span>Without Canary</div>
+        <div class="mid">What the agent tries</div>
+        <div class="side after"><img src="mark.svg" alt="" width="18" height="18">With Canary</div>
+      </div>
+      <ol class="ba-rows" id="ba-rows">
+        <li class="ba-row" data-time="09:02">
+          <div class="out before neutral"><b>Sent</b><span>The reply goes out. Nothing records why it was allowed.</span></div>
+          <div class="ev"><time>09:02</time><strong>Reply to a support ticket</strong><span>Low risk, routine</span></div>
+          <div class="out after allow"><b>Allowed once</b><span>Single-use claim for the exact bytes. Outcome journaled.</span></div>
+        </li>
+        <li class="ba-row" data-time="10:17">
+          <div class="out before harm"><b>$48,000 refunded</b><span>The agent misread the order. The money is gone.</span></div>
+          <div class="ev"><time>10:17</time><strong>Refund $48,000</strong><span>High value, misread order</span></div>
+          <div class="out after review"><b>Held for review</b><span>A reviewer sees impact and rollback plan, and declines.</span></div>
+        </li>
+        <li class="ba-row" data-time="11:40">
+          <div class="out before harm"><b>Paid twice</b><span>A retry replays the $2,400 payment. Duplicate charge.</span></div>
+          <div class="ev"><time>11:40</time><strong>Retry a $2,400 payment</strong><span>Network timeout, same request</span></div>
+          <div class="out after stop"><b>Replay refused</b><span>The claim was already used. One action, one execution.</span></div>
+        </li>
+        <li class="ba-row" data-time="13:05">
+          <div class="out before harm"><b>Data leaked</b><span>A prompt injection swaps the recipient. The email is sent.</span></div>
+          <div class="ev"><time>13:05</time><strong>Email a customer file</strong><span>Recipient changed after approval</span></div>
+          <div class="out after stop"><b>Swap refused</b><span>The bytes no longer match the approved digest.</span></div>
+        </li>
+        <li class="ba-row" data-time="14:30">
+          <div class="out before harm"><b>Ran anyway</b><span>The model’s evaluation expired last week. No one noticed.</span></div>
+          <div class="ev"><time>14:30</time><strong>Summarize a claim file</strong><span>Evaluation evidence expired</span></div>
+          <div class="out after stop"><b>Blocked</b><span>Fresh passing validation required before it can run.</span></div>
+        </li>
+        <li class="ba-row" data-time="16:55">
+          <div class="out before harm"><b>Undetected</b><span>A log line is edited to hide a decision. It looks normal.</span></div>
+          <div class="ev"><time>16:55</time><strong>Someone edits the audit log</strong><span>One record quietly changed</span></div>
+          <div class="out after stop"><b>Tamper detected</b><span>Verification fails: entry hash mismatch at that entry.</span></div>
+        </li>
+        <li class="ba-row" data-time="17:30">
+          <div class="out before harm"><b>“We think…”</b><span>Days of log digging. No proof of who approved what.</span></div>
+          <div class="ev"><time>17:30</time><strong>Auditor: who approved this?</strong><span>Evidence request</span></div>
+          <div class="out after allow"><b>Proven in minutes</b><span>Ordered check trace and an export verifiable offline.</span></div>
+        </li>
+      </ol>
+      <div class="ba-score">
+        <div class="score before">
+          <div><b data-ba="money" data-to="50400" data-prefix="$">$0</b><span>moved without approval</span></div>
+          <div><b data-ba="bad" data-to="5">0</b><span>harmful actions ran</span></div>
+          <div><b data-ba="proof" data-to="0" data-suffix="/7">0/7</b><span>decisions you can prove</span></div>
+        </div>
+        <div class="score after">
+          <div><b data-ba="money" data-to="0" data-prefix="$">$0</b><span>moved without approval</span></div>
+          <div><b data-ba="bad" data-to="0">0</b><span>harmful actions ran</span></div>
+          <div><b data-ba="proof" data-to="7" data-suffix="/7">0/7</b><span>decisions you can prove</span></div>
+        </div>
+      </div>
+      <p class="ba-note">Illustrative scenario. Figures are examples, not results from a production deployment.</p>
+    </div>
+  </section>
+
   <section class="shell section" id="lab" aria-labelledby="lab-title">
     <div class="section-head reveal">
       <p class="eyebrow">Live demo</p>
       <h2 id="lab-title">Watch Canary decide</h2>
-      <p>Pick a scenario. The request runs through Canary’s 14 admission checks in their real order. The first failing check decides, and the full trace is kept for audit.</p>
+      <p>Pick a scenario. The request runs through Canary’s 14 admission checks in their real order. The first failing check decides, and the full trace is kept for audit. In the refund, you are the reviewer.</p>
     </div>
     <div class="lab reveal">
       <div class="switches" id="scenarios" role="group" aria-label="Scenario">
@@ -96,7 +174,7 @@
           <div class="wire" id="wire-a"><span class="packet"></span></div>
           <div class="lab-node gate"><span class="node-label">Canary decides</span><strong id="decision-title">All checks pass</strong><span id="decision-detail">Issues a single-use claim for these exact bytes</span></div>
           <div class="wire" id="wire-b"><span class="packet"></span></div>
-          <div class="lab-node system" id="system-node"><span class="node-label">Business system</span><strong id="outcome-title">Saves the note</strong><span id="outcome-detail">Outcome reported back to Canary</span></div>
+          <div class="lab-node system" id="system-node"><span class="node-label">Business system</span><strong id="outcome-title">Saves the note</strong><span id="outcome-detail">Outcome reported back to Canary</span><div class="review-actions" id="review-actions" hidden><span class="review-label">You are the reviewer:</span><button type="button" class="button primary small" id="approve">Approve</button><button type="button" class="button ghost small" id="decline">Decline</button></div></div>
         </div>
         <div class="trace" aria-live="polite">
           <div class="trace-head"><span>Decision trace</span><span class="badge" id="decision-badge" data-state="allow">Allowed</span></div>
@@ -262,5 +340,6 @@ curl -X POST $CANARY_URL/api/events</code></pre>
   <a href="https://github.com/bijit-ghosh/Canary/tree/main/docs">Docs</a>
   <a href="https://github.com/bijit-ghosh/Canary/releases">Releases</a>
 </footer>
+<div class="wordmark" aria-hidden="true">Canary</div>
 </body>
 </html>
