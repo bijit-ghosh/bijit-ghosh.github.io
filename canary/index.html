@@ -11,8 +11,8 @@
 <meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=11">
-<script src="site.js?v=11" defer></script>
+<link rel="stylesheet" href="site.css?v=13">
+<script src="site.js?v=13" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -349,6 +349,25 @@ curl -X POST $CANARY_URL/api/events</code></pre>
       <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/packaging.md"><span class="path-n">02</span><h3>Deploy in your environment</h3><p>Docker Compose or Node. Isolated workspaces and verified recovery.</p><span class="go" aria-hidden="true">→</span></a>
       <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md"><span class="path-n">03</span><h3>Connect an agent or tool</h3><p>MCP, HTTP or the Node SDK, with tool credentials kept at the gateway.</p><span class="go" aria-hidden="true">→</span></a>
       <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/regulated-pilot.md"><span class="path-n">04</span><h3>Start a regulated pilot</h3><p>Banking, fintech, insurance or cross-sector baselines, validated with your control owners.</p><span class="go" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="shell section" id="faq" aria-labelledby="faq-title">
+    <div class="faq-grid">
+      <div class="section-head reveal">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">What teams ask first</h2>
+        <p>Short answers, each linked to the documentation it comes from.</p>
+      </div>
+      <div class="faq">
+      <details class="faq-item reveal"><summary>Does Canary replace my agent framework?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Your agents keep their models, prompts and orchestration. Canary sits at the action boundary and decides whether one specific action may run, then records what happened.</p></div></details>
+      <details class="faq-item reveal"><summary>Does Canary need to see my data?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>For a decision, no. The adapter keeps the action body and sends only the SHA-256 digest of the exact bytes. If you use the tool gateway, it forwards those bytes with the tool’s own credential, so agents never hold it.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/integration.md">Read more →</a></div></details>
+      <details class="faq-item reveal"><summary>What happens if Canary is unreachable?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>The action does not run. Without a fresh, explicit claim the gateway returns 503 and does not dispatch, and adapters treat timeouts and unexpected responses as blocked.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-gates.md">Read more →</a></div></details>
+      <details class="faq-item reveal"><summary>Can an AI reviewer approve an action?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Advisory reviewers can add caution or escalate to a human. Late advice can still block a claim, but it can never unblock one.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/assurance-modes.md">Read more →</a></div></details>
+      <details class="faq-item reveal"><summary>How do auditors check the evidence?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>Every decision keeps its ordered check trace in a hash-chained journal. Auditors export it and verify it offline against a trusted checkpoint, so a changed record is detected.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-verification.md">Read more →</a></div></details>
+      <details class="faq-item reveal"><summary>What does it take to run?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>Node.js 24 or later and nothing else: no runtime package dependencies, with SQLite built in. Run it with Node or Docker Compose, in your own environment.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Read more →</a></div></details>
+      <details class="faq-item reveal"><summary>Is it ready for production?<span class="pm" aria-hidden="true"></span></summary><div class="faq-a"><p>Canary is open source (MIT), self-hosted and pilot-ready, but not yet proven in production. Start with one workflow in a sandbox, then run a pilot with your control owners.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/regulated-pilot.md">Read more →</a></div></details>
+      </div>
     </div>
   </section>
 
