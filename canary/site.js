@@ -672,3 +672,40 @@ let baStarted = false;
 new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting && !baStarted) { baStarted = true; playDay(); }
 }, { rootMargin: '0px 0px -35% 0px' }).observe($('#ba'));
+
+/* CTA terminal types the quickstart */
+const termBody = $('#term-body');
+const termLines = [...termBody.childNodes].length ? termBody.innerHTML.split('\n') : [];
+let termStarted = false;
+async function playTerm() {
+  if (reducedMotion.matches) return;
+  termBody.innerHTML = '<span class="cur"></span>';
+  let html = '';
+  for (const line of termLines) {
+    const command = line.startsWith('<span class="p">');
+    if (command) {
+      const text = line.replace(/<[^>]+>/g, '').slice(2);
+      for (let index = 1; index <= text.length; index++) {
+        termBody.innerHTML = html + '<span class="p">$</span> ' + text.slice(0, index).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '<span class="cur"></span>';
+        await sleep(text.length > 30 ? 18 : 45);
+      }
+      html += line + '\n';
+      await sleep(line.includes('quickstart') ? 700 : 250);
+    } else {
+      html += line + '\n';
+      termBody.innerHTML = html + '<span class="cur"></span>';
+      await sleep(380);
+    }
+  }
+}
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && !termStarted) { termStarted = true; playTerm(); }
+}, { threshold: 0.5 }).observe(termBody);
+$('#term-copy').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText('git clone https://github.com/bijit-ghosh/Canary.git\ncd Canary\nnpm run quickstart');
+    button.textContent = 'Copied'; button.classList.add('done');
+  } catch { button.textContent = 'Select and copy'; }
+  setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('done'); }, 1600);
+});

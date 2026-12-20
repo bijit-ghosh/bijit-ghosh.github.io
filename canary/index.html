@@ -11,8 +11,8 @@
 <meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=9">
-<script src="site.js?v=9" defer></script>
+<link rel="stylesheet" href="site.css?v=11">
+<script src="site.js?v=11" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -257,16 +257,16 @@
       <button type="button" data-category="audit" aria-pressed="false">Audit &amp; operations</button>
     </div>
     <div class="bento" id="capabilities">
-      <article class="card wide reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Policy and exact-action enforcement</h3><p>Authorize the exact bytes once through an HTTP or MCP gateway that holds the tool credential. Replays, swapped payloads and direct calls are refused.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Gateway →</a></article>
-      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Human approval</h3><p>Pause high-risk actions with the request, impact and rollback plan. Optional two-person quorum.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/human-approval.md">Review workflow →</a></article>
-      <article class="card reveal" data-group="model"><span class="tag model">Models</span><h3>Model assurance</h3><p>Track model versions, training disclosures, approved uses and client-data restrictions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md">Model evidence →</a></article>
-      <article class="card reveal" data-group="model"><span class="tag model">Models</span><h3>Continuous validation</h3><p>Require fresh, signed, held-out evaluation results before an action can run.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/validation-attestation.md">Validation →</a></article>
-      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>AI advisory review</h3><p>Independent AI reviewers can add caution or escalate. They can never approve an action.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/assurance-modes.md">Assurance modes →</a></article>
-      <article class="card wide reveal" data-group="audit"><span class="tag audit">Audit</span><h3>Explanations and tamper-evident evidence</h3><p>Every decision keeps its ordered check trace. The journal is hash-chained, exportable to auditors, and verifiable offline against trusted checkpoints.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-verification.md">Evidence →</a></article>
-      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Intent and rolling limits</h3><p>Require independent purpose and consent evidence. Cap repeated actions across runs.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/intent-guardrails.md">Intent checks →</a></article>
-      <article class="card reveal" data-group="audit"><span class="tag audit">Operations</span><h3>Monitoring and incidents</h3><p>Runtime signals can pause a deployment. Recovery needs independent verification.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/monitoring.md">Monitoring →</a></article>
-      <article class="card reveal" data-group="model"><span class="tag model">Research</span><h3>Interpretability records</h3><p>Preregistered experiments with provenance hashes and independent review. Context only, never authority.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md">Research evidence →</a></article>
-      <article class="card reveal" data-group="audit"><span class="tag audit">Identity</span><h3>Scoped identity</h3><p>Separate operator, verifier, auditor, advisor and ingest roles, with OIDC workload tokens.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md">Identity →</a></article>
+      <article class="card wide reveal" data-group="runtime"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="tag runtime">Runtime</span><h3>Policy and exact-action enforcement</h3><p>Authorize the exact bytes once through an HTTP or MCP gateway that holds the tool credential. Replays, swapped payloads and direct calls are refused.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Gateway →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><path d="M15.5 11.5l2 2 3.5-3.5"/></svg></span><span class="tag runtime">Runtime</span><h3>Human approval</h3><p>Pause high-risk actions with the request, impact and rollback plan. Optional two-person quorum.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/human-approval.md">Review workflow →</a></article>
+      <article class="card reveal" data-group="model"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></span><span class="tag model">Models</span><h3>Model assurance</h3><p>Track model versions, training disclosures, approved uses and client-data restrictions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md">Model evidence →</a></article>
+      <article class="card reveal" data-group="model"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/><path d="M8.5 12.5l2.3 2.3 4.7-4.8"/></svg></span><span class="tag model">Models</span><h3>Continuous validation</h3><p>Require fresh, signed, held-out evaluation results before an action can run.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/validation-attestation.md">Validation →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="tag runtime">Runtime</span><h3>AI advisory review</h3><p>Independent AI reviewers can add caution or escalate. They can never approve an action.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/assurance-modes.md">Assurance modes →</a></article>
+      <article class="card wide reveal" data-group="audit"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="7" height="6" rx="2"/><rect x="14" y="9" width="7" height="6" rx="2"/><path d="M10 12h4"/><path d="M6.5 9V6M17.5 9V6M6.5 15v3M17.5 15v3"/></svg></span><span class="tag audit">Audit</span><h3>Explanations and tamper-evident evidence</h3><p>Every decision keeps its ordered check trace. The journal is hash-chained, exportable to auditors, and verifiable offline against trusted checkpoints.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-verification.md">Evidence →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="tag runtime">Runtime</span><h3>Intent and rolling limits</h3><p>Require independent purpose and consent evidence. Cap repeated actions across runs.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/intent-guardrails.md">Intent checks →</a></article>
+      <article class="card reveal" data-group="audit"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12.5h4l2.5-6 4 12 2.5-6h6"/></svg></span><span class="tag audit">Operations</span><h3>Monitoring and incidents</h3><p>Runtime signals can pause a deployment. Recovery needs independent verification.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/monitoring.md">Monitoring →</a></article>
+      <article class="card reveal" data-group="model"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/><path d="M8 10.5h5M10.5 8v5"/></svg></span><span class="tag model">Research</span><h3>Interpretability records</h3><p>Preregistered experiments with provenance hashes and independent review. Context only, never authority.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md">Research evidence →</a></article>
+      <article class="card reveal" data-group="audit"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16.5 6.5l2.5 2.5M14 9l2 2"/></svg></span><span class="tag audit">Identity</span><h3>Scoped identity</h3><p>Separate operator, verifier, auditor, advisor and ingest roles, with OIDC workload tokens.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md">Identity →</a></article>
     </div>
   </section>
 
@@ -356,6 +356,17 @@ curl -X POST $CANARY_URL/api/events</code></pre>
     <img class="cta-mark" src="mark.svg" alt="" width="56" height="56">
     <h2 id="cta-title">Put a gate in front of your agents</h2>
     <p>Open source, self-hosted and pilot-ready. Not yet proven in production, so start with one workflow.</p>
+    <div class="term" id="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>Quickstart · Node.js 24+</span><button type="button" class="copy" id="term-copy">Copy</button></div>
+      <pre id="term-body" aria-label="Quickstart commands: git clone https://github.com/bijit-ghosh/Canary.git, cd Canary, npm run quickstart"><span class="p">$</span> git clone https://github.com/bijit-ghosh/Canary.git
+<span class="p">$</span> cd Canary
+<span class="p">$</span> npm run quickstart
+<span class="o b">✕ expected block</span>
+<span class="o a">✓ allowed execution</span>
+<span class="o h">‖ incident hold after a failed validation</span>
+<span class="o a">✓ independent recovery</span>
+<span class="o j">▸ journal export</span></pre>
+    </div>
     <div class="actions">
       <a class="button primary" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Installation guide <span aria-hidden="true">→</span></a>
       <a class="button ghost" href="https://github.com/bijit-ghosh/Canary/releases">View releases <span aria-hidden="true">→</span></a>
