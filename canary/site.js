@@ -781,3 +781,23 @@ const navObserver = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
 navTargets.forEach(target => navObserver.observe(target));
+
+/* Architecture: select a part to see what it owns */
+const archInfo = $('#arch-info');
+const archNodes = [...document.querySelectorAll('.anode')];
+function selectNode(node) {
+  for (const other of archNodes) other.classList.toggle('sel', other === node);
+  archInfo.querySelector('b').textContent = node.dataset.title;
+  archInfo.querySelector('span').textContent = node.dataset.info;
+  archInfo.classList.remove('flash'); void archInfo.offsetWidth; archInfo.classList.add('flash');
+}
+for (const node of archNodes) {
+  node.addEventListener('click', () => selectNode(node));
+  node.addEventListener('focus', () => selectNode(node));
+  node.addEventListener('pointerenter', () => selectNode(node));
+  node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectNode(node); } });
+}
+const archSvg = $('.arch-svg');
+function syncArchMotion() { if (reducedMotion.matches) archSvg.pauseAnimations(); else archSvg.unpauseAnimations(); }
+syncArchMotion();
+reducedMotion.addEventListener('change', syncArchMotion);

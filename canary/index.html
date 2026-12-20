@@ -18,8 +18,8 @@
 <meta name="theme-color" content="#0b0a10">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=14">
-<script src="site.js?v=14" defer></script>
+<link rel="stylesheet" href="site.css?v=16">
+<script src="site.js?v=16" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -306,6 +306,31 @@
     </div>
   </section>
 
+  <section class="shell section" id="architecture" aria-labelledby="arch-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">Architecture</p>
+      <h2 id="arch-title">One service at the action boundary</h2>
+      <p>Select any part to see what it owns. Credentials are separated by role, and only actions holding a valid claim reach your systems. <a class="inline" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/architecture.md">Architecture guide →</a></p>
+    </div>
+    <div class="arch reveal">
+      <p class="arch-hint">Swipe to explore the diagram →</p>
+      <div class="arch-scroll">
+        <svg class="arch-svg" viewBox="0 0 1160 470" role="group" aria-label="Canary architecture diagram">
+          <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+          <path id="e1" class="edge violet" d="M170 405 L210 405"/><path id="e2" class="edge violet" d="M390 405 L470 405"/><path id="e3" class="edge gold" d="M545 360 L545 292"/><path id="e4" class="edge gold" d="M615 292 L615 360"/><path id="e5" class="edge teal" d="M690 405 L960 405"/><path id="e6" class="edge gold" d="M200 95 L378 95"/><path id="e7" class="edge gold" d="M200 205 L378 205"/><path id="e8" class="edge gold" d="M782 95 L960 95"/><path id="e9" class="edge violet" d="M960 205 L782 205"/><text x="430" y="392" class="el">action</text><text x="535" y="330" class="el end">gate · claim · outcome</text><text x="625" y="330" class="el start">decision</text><text x="825" y="392" class="el">exact bytes, once</text><text x="289" y="82" class="el">policy · approvals</text><text x="289" y="192" class="el">validation evidence</text><text x="871" y="82" class="el">export · verify offline</text><text x="871" y="192" class="el">advice only</text><g class="anode core" id="n-canary" tabindex="0" role="button" aria-label="Canary service: one service binds policy, scope, approvals, validation, claims, outcome assessment, incident holds and the journal." data-title="Canary service" data-info="One self-hosted service binds policy, scope, approvals, validation, claims, outcome assessment, incident holds and the journal, with no runtime dependencies.">
+<rect x="380" y="30" width="400" height="262" rx="20"/>
+<text x="580" y="62" class="t core-t">Canary</text>
+<g class="mod"><rect x="400" y="80" width="175" height="88" rx="12"/><text x="487" y="116" class="mt">Admission</text><text x="487" y="136" class="ms">14 checks · fixed order</text></g>
+<g class="mod"><rect x="585" y="80" width="175" height="88" rx="12"/><text x="672" y="116" class="mt">Single-use claim</text><text x="672" y="136" class="ms">exact digest · 5s window</text></g>
+<g class="mod"><rect x="400" y="178" width="175" height="96" rx="12"/><text x="487" y="218" class="mt">Assessment</text><text x="487" y="238" class="ms">outcomes · incidents</text></g>
+<g class="mod"><rect x="585" y="178" width="175" height="96" rx="12"/><text x="672" y="218" class="mt">Journal</text><text x="672" y="238" class="ms">SQLite · hash-chained</text></g>
+</g><g class="anode violet" id="n-models" tabindex="0" role="button" aria-label="Model providers: Hosted or self-hosted models generate intent through your workflow. Canary does not replace them." data-info="Hosted or self-hosted models generate intent through your workflow. Canary does not replace them." data-title="Model providers"><rect x="20" y="360" width="150" height="90" rx="14"/><text x="95.0" y="401.0" class="t">Model providers</text><text x="95.0" y="421.0" class="s">hosted or self-hosted</text></g><g class="anode violet" id="n-agent" tabindex="0" role="button" aria-label="Agent workflow: Your orchestration plans the action. It keeps its models, prompts and tools." data-info="Your orchestration plans the action. It keeps its models, prompts and tools." data-title="Agent workflow"><rect x="210" y="360" width="180" height="90" rx="14"/><text x="300.0" y="401.0" class="t">Agent workflow</text><text x="300.0" y="421.0" class="s">plans the action</text></g><g class="anode teal" id="n-adapter" tabindex="0" role="button" aria-label="Adapter · gateway: The adapter freezes the exact action bytes, sends their digest, claims right before the side effect and reports the outcome. The HTTP or MCP gateway can hold the tool credential." data-info="The adapter freezes the exact action bytes, sends their digest, claims right before the side effect and reports the outcome. The HTTP or MCP gateway can hold the tool credential." data-title="Adapter · gateway"><rect x="470" y="360" width="220" height="90" rx="14"/><text x="580.0" y="401.0" class="t">Adapter · gateway</text><text x="580.0" y="421.0" class="s">freezes the exact bytes</text></g><g class="anode teal" id="n-systems" tabindex="0" role="button" aria-label="Business systems: The systems that act. They receive only actions that hold a valid single-use claim, with the exact approved bytes." data-info="The systems that act. They receive only actions that hold a valid single-use claim, with the exact approved bytes." data-title="Business systems"><rect x="960" y="360" width="180" height="90" rx="14"/><text x="1050.0" y="401.0" class="t">Business systems</text><text x="1050.0" y="421.0" class="s">SaaS · internal API · worker</text></g><g class="anode person" id="n-operator" tabindex="0" role="button" aria-label="Operator: Operators set deployment policy and action controls, decide approvals and contain incidents." data-info="Operators set deployment policy and action controls, decide approvals and contain incidents." data-title="Operator"><rect x="20" y="60" width="180" height="70" rx="14"/><text x="110.0" y="91.0" class="t">Operator</text><text x="110.0" y="111.0" class="s">sets policy</text></g><g class="anode person" id="n-verifier" tabindex="0" role="button" aria-label="Verifier: Independent verifiers record signed, held-out validation evidence. Actions need it fresh." data-info="Independent verifiers record signed, held-out validation evidence. Actions need it fresh." data-title="Verifier"><rect x="20" y="170" width="180" height="70" rx="14"/><text x="110.0" y="201.0" class="t">Verifier</text><text x="110.0" y="221.0" class="s">records validation</text></g><g class="anode person" id="n-auditor" tabindex="0" role="button" aria-label="Auditor: Auditors export the hash-chained journal and verify it offline against a trusted checkpoint." data-info="Auditors export the hash-chained journal and verify it offline against a trusted checkpoint." data-title="Auditor"><rect x="960" y="60" width="180" height="70" rx="14"/><text x="1050.0" y="91.0" class="t">Auditor</text><text x="1050.0" y="111.0" class="s">export only</text></g><g class="anode person" id="n-advisor" tabindex="0" role="button" aria-label="AI advisor: Optional advisory reviewers can add caution or escalate. They can never approve an action." data-info="Optional advisory reviewers can add caution or escalate. They can never approve an action." data-title="AI advisor"><rect x="960" y="170" width="180" height="70" rx="14"/><text x="1050.0" y="201.0" class="t">AI advisor</text><text x="1050.0" y="221.0" class="s">advice only</text></g><circle r="4" class="pkt violet"><animateMotion dur="2.20s" repeatCount="indefinite" begin="0s"><mpath href="#e1"/></animateMotion></circle><circle r="4" class="pkt violet"><animateMotion dur="2.37s" repeatCount="indefinite" begin="-0.3s"><mpath href="#e2"/></animateMotion></circle><circle r="4" class="pkt gold"><animateMotion dur="2.54s" repeatCount="indefinite" begin="-0.6s"><mpath href="#e3"/></animateMotion></circle><circle r="4" class="pkt gold"><animateMotion dur="2.71s" repeatCount="indefinite" begin="-0.9s"><mpath href="#e4"/></animateMotion></circle><circle r="4" class="pkt teal"><animateMotion dur="2.88s" repeatCount="indefinite" begin="-1.2s"><mpath href="#e5"/></animateMotion></circle><circle r="4" class="pkt gold"><animateMotion dur="3.05s" repeatCount="indefinite" begin="-1.5s"><mpath href="#e6"/></animateMotion></circle><circle r="4" class="pkt gold"><animateMotion dur="3.22s" repeatCount="indefinite" begin="-1.8s"><mpath href="#e7"/></animateMotion></circle><circle r="4" class="pkt gold"><animateMotion dur="3.39s" repeatCount="indefinite" begin="-2.1s"><mpath href="#e8"/></animateMotion></circle><circle r="4" class="pkt violet"><animateMotion dur="3.56s" repeatCount="indefinite" begin="-2.4s"><mpath href="#e9"/></animateMotion></circle>
+        </svg>
+      </div>
+      <div class="arch-info" id="arch-info" aria-live="polite"><b>Canary service</b><span>One self-hosted service binds policy, scope, approvals, validation, claims, outcome assessment, incident holds and the journal, with no runtime dependencies.</span></div>
+    </div>
+  </section>
+
   <section class="shell section" id="developers" aria-labelledby="dev-title">
     <div class="split">
       <div class="section-head reveal">
@@ -315,10 +340,10 @@
         <a class="text-link" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/integration.md">API reference →</a>
       </div>
       <div class="code reveal">
-        <div class="tabs" role="tablist" aria-label="Integration examples">
+        <div class="tabs"><div class="tablist" role="tablist" aria-label="Integration examples">
           <button type="button" role="tab" id="tab-node" aria-selected="true" aria-controls="panel-node">Node SDK</button>
           <button type="button" role="tab" id="tab-http" aria-selected="false" aria-controls="panel-http" tabindex="-1">HTTP</button>
-          <button type="button" role="tab" id="tab-mcp" aria-selected="false" aria-controls="panel-mcp" tabindex="-1">MCP</button>
+          <button type="button" role="tab" id="tab-mcp" aria-selected="false" aria-controls="panel-mcp" tabindex="-1">MCP</button></div>
           <button type="button" class="copy" id="copy">Copy</button>
         </div>
 <pre role="tabpanel" id="panel-node" aria-labelledby="tab-node" tabindex="0"><code><span class="kw">import</span> { createCanaryClient } <span class="kw">from</span> <span class="st">'canary-assurance/client'</span>;
