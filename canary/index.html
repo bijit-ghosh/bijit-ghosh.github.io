@@ -9,10 +9,17 @@
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="Canary — Independent assurance for AI agents">
 <meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
+<meta property="og:image" content="https://bijit-ghosh.github.io/canary/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bijit-ghosh.github.io/canary/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0a10">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=13">
-<script src="site.js?v=13" defer></script>
+<link rel="stylesheet" href="site.css?v=14">
+<script src="site.js?v=14" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -180,6 +187,35 @@
           <div class="trace-head"><span>Decision trace</span><span class="badge" id="decision-badge" data-state="allow">Allowed</span></div>
           <ol id="trace"></ol>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell section" id="policy" aria-labelledby="policy-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">Policy playground</p>
+      <h2 id="policy-title">Change a control. Watch every decision move.</h2>
+      <p>Flip the controls an operator owns and the same eight requests are re-checked in Canary’s order. Canary’s <a class="inline" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/policy-simulation.md">policy simulation</a> does this against live records before a change is published.</p>
+    </div>
+    <div class="play reveal">
+      <div class="controls" role="group" aria-label="Controls">
+        <p class="ctl-title">Human approval required for</p>
+        <div class="switches" id="approval-actions">
+          <button type="button" data-approve="refund" aria-pressed="true">refund</button>
+          <button type="button" data-approve="wire" aria-pressed="true">wire-transfer</button>
+          <button type="button" data-approve="email" aria-pressed="false">send-email</button>
+        </div>
+        <p class="ctl-title">Controls</p>
+        <label class="toggle"><input type="checkbox" id="t-fresh" checked><span class="track"></span><span><b>Fresh validation</b><small>validation_freshness</small></span></label>
+        <label class="toggle"><input type="checkbox" id="t-consent" checked><span class="track"></span><span><b>Consent attestation for outreach</b><small>intent_attestation</small></span></label>
+        <label class="toggle"><input type="checkbox" id="t-pause"><span class="track"></span><span><b>Pause the deployment</b><small>deployment_pause</small></span></label>
+        <label class="toggle danger"><input type="checkbox" id="t-incident"><span class="track"></span><span><b>Open a safety incident</b><small>incident_hold</small></span></label>
+        <button type="button" class="button ghost small" id="play-reset">Reset controls</button>
+      </div>
+      <div class="results">
+        <div class="mix" aria-hidden="true"><span class="m-allow" id="m-allow"></span><span class="m-review" id="m-review"></span><span class="m-block" id="m-block"></span></div>
+        <p class="mix-legend" id="mix-legend" aria-live="polite"></p>
+        <ul class="reqs" id="reqs"></ul>
       </div>
     </div>
   </section>

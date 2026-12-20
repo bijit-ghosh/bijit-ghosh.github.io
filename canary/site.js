@@ -709,3 +709,75 @@ $('#term-copy').addEventListener('click', async event => {
   } catch { button.textContent = 'Select and copy'; }
   setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('done'); }, 1600);
 });
+
+/* Policy playground: the same requests, re-checked in Canary's order */
+const requests = [
+  { action: 'prepare-note', detail: 'Reply to a support ticket', kind: 'note' },
+  { action: 'lookup-order', detail: 'Read an order status', kind: 'lookup' },
+  { action: 'refund', detail: '$120 to a customer', kind: 'refund' },
+  { action: 'refund', detail: '$4,800 to a customer', kind: 'refund' },
+  { action: 'wire-transfer', detail: '$9,500 to a supplier', kind: 'wire' },
+  { action: 'send-email', detail: 'Offer · consent on record', kind: 'email', consent: true },
+  { action: 'send-email', detail: 'Offer · no consent on record', kind: 'email', consent: false },
+  { action: 'summarize-claim', detail: 'Model evaluation expired', kind: 'summary', stale: true },
+];
+const reqList = $('#reqs');
+const approveButtons = [...document.querySelectorAll('[data-approve]')];
+const toggles = { fresh: $('#t-fresh'), consent: $('#t-consent'), pause: $('#t-pause'), incident: $('#t-incident') };
+reqList.innerHTML = requests.map(() => '<li><span class="act"></span><span class="dec"></span><span class="why"></span></li>').join('');
+const reqItems = [...reqList.children];
+let lastDecisions = [];
+function decide(request) {
+  const approval = new Set(approveButtons.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.dataset.approve));
+  // Checked in Canary's order: incident_hold, deployment_pause, validation_freshness, intent_attestation, prior_approval.
+  if (toggles.incident.checked) return ['block', 'Held', 'incident_hold · active safety incident'];
+  if (toggles.pause.checked) return ['block', 'Paused', 'deployment_pause · deployment is paused'];
+  if (toggles.fresh.checked && request.stale) return ['block', 'Blocked', 'validation_freshness · fresh passing validation required'];
+  if (toggles.consent.checked && request.kind === 'email' && !request.consent) return ['block', 'Blocked', 'intent_attestation · no current consent attestation'];
+  if (approval.has(request.kind)) return ['review', 'Held for review', 'prior_approval · human approval required'];
+  return ['allow', 'Allowed once', request.stale ? 'all checks pass · freshness not required' : 'all 14 checks pass'];
+}
+function evaluatePlayground() {
+  const decisions = requests.map(decide);
+  const tally = { allow: 0, review: 0, block: 0 };
+  let changed = 0;
+  decisions.forEach(([state, label, why], index) => {
+    const item = reqItems[index];
+    tally[state]++;
+    item.querySelector('.act').textContent = requests[index].action + ' · ' + requests[index].detail;
+    const dec = item.querySelector('.dec');
+    dec.className = 'dec ' + state;
+    dec.textContent = label;
+    item.querySelector('.why').textContent = why;
+    if (lastDecisions.length && lastDecisions[index] !== state) {
+      changed++;
+      item.classList.remove('changed'); void item.offsetWidth; item.classList.add('changed');
+    }
+  });
+  for (const key of Object.keys(tally)) $('#m-' + key).style.flexGrow = tally[key];
+  $('#mix-legend').innerHTML = `<b class="a">${tally.allow} allowed</b> · <b class="r">${tally.review} held for review</b> · <b class="k">${tally.block} blocked</b>` +
+    (lastDecisions.length ? ` · <em>${changed} decision${changed === 1 ? '' : 's'} changed</em>` : '');
+  lastDecisions = decisions.map(([state]) => state);
+}
+for (const button of approveButtons) button.addEventListener('click', () => {
+  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  evaluatePlayground();
+});
+for (const input of Object.values(toggles)) input.addEventListener('change', evaluatePlayground);
+$('#play-reset').addEventListener('click', () => {
+  approveButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.approve !== 'email')));
+  toggles.fresh.checked = true; toggles.consent.checked = true; toggles.pause.checked = false; toggles.incident.checked = false;
+  evaluatePlayground();
+});
+evaluatePlayground();
+
+/* Highlight the nav link for the section in view */
+const navLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
+const navTargets = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const navObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    for (const link of navLinks) link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+  }
+}, { rootMargin: '-45% 0px -50% 0px' });
+navTargets.forEach(target => navObserver.observe(target));
