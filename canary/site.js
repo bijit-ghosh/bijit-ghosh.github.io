@@ -1120,3 +1120,17 @@ function renderBuilder() {
 Object.values(builderFields).forEach(input => input.addEventListener('input', renderBuilder));
 document.querySelectorAll('input[name="b-tier"], #b-approval').forEach(input => input.addEventListener('change', renderBuilder));
 renderBuilder();
+
+/* Interpretability workflow tabs (vertical) */
+const ipTabs = [...document.querySelectorAll('.ip-steps [role=tab]')];
+ipTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', event => {
+    const step = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = ipTabs[(index + step + ipTabs.length) % ipTabs.length];
+    selectTab(next);
+    next.focus();
+  });
+});
