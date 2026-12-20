@@ -914,3 +914,51 @@ document.addEventListener('keydown', event => {
 const printOpened = [];
 addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item:not([open])').forEach(item => { item.open = true; printOpened.push(item); }));
 addEventListener('afterprint', () => { printOpened.splice(0).forEach(item => { item.open = false; }); });
+
+/* Decision anatomy */
+const anatButtons = [...document.querySelectorAll('.anat .seg.mini button')];
+const anatNotes = [...document.querySelectorAll('.anat-notes li')];
+const anatVisible = () => document.querySelector('.anat-pre:not([hidden])');
+function anatHighlight(note) {
+  document.querySelectorAll('.anat-pre').forEach(pre => {
+    pre.classList.toggle('dim', Boolean(note));
+    pre.querySelectorAll('.ln').forEach(line => line.classList.toggle('hl', Boolean(note) && line.dataset.note === note));
+  });
+  anatNotes.forEach(item => item.classList.toggle('on', item.dataset.note === note));
+  const first = note && anatVisible()?.querySelector(`.ln[data-note="${note}"]`);
+  if (first) {
+    const pre = anatVisible();
+    const top = first.offsetTop - pre.clientHeight / 3;
+    pre.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+anatNotes.forEach(item => {
+  item.addEventListener('mouseenter', () => anatHighlight(item.dataset.note));
+  item.addEventListener('focus', () => anatHighlight(item.dataset.note));
+  item.addEventListener('mouseleave', () => { if (document.activeElement !== item) anatHighlight(null); });
+  item.addEventListener('blur', () => anatHighlight(null));
+});
+anatButtons.forEach(button => button.addEventListener('click', () => {
+  anatButtons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  document.getElementById('anat-deny').hidden = button.dataset.variant !== 'deny';
+  document.getElementById('anat-allow').hidden = button.dataset.variant !== 'allow';
+}));
+
+/* Section map */
+const sidemap = $('#sidemap');
+const mapLinks = [...sidemap.querySelectorAll('a')];
+const mapTargets = mapLinks.map(link => document.querySelector(link.getAttribute('href')));
+function syncMap() {
+  const line = innerHeight * 0.35;
+  let current = -1;
+  mapTargets.forEach((section, index) => { if (section && section.getBoundingClientRect().top <= line) current = index; });
+  mapLinks.forEach((link, index) => {
+    const on = index === current;
+    link.classList.toggle('active', on);
+    if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+  });
+  sidemap.classList.toggle('show', scrollY > innerHeight * 0.6);
+}
+addEventListener('scroll', syncMap, { passive: true });
+addEventListener('resize', syncMap);
+syncMap();
