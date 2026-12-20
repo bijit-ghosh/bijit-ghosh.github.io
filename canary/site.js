@@ -475,38 +475,43 @@ for (const card of cards) {
   });
 }
 
-/* Code tabs and copy */
-const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+/* Code tabs and copy, scoped to each tab list */
 function selectTab(tab) {
-  for (const other of tabs) {
+  for (const other of tab.closest('[role=tablist]').querySelectorAll('[role=tab]')) {
     const selected = other === tab;
     other.setAttribute('aria-selected', String(selected));
     other.tabIndex = selected ? 0 : -1;
     document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
   }
 }
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', event => {
-    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
-    const next = tabs[(index + step + tabs.length) % tabs.length];
-    selectTab(next);
-    next.focus();
+document.querySelectorAll('.tabs [role=tablist]').forEach(list => {
+  const group = [...list.querySelectorAll('[role=tab]')];
+  group.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      const next = group[(index + step + group.length) % group.length];
+      selectTab(next);
+      next.focus();
+    });
   });
 });
-const copyButton = $('#copy');
-copyButton.addEventListener('click', async () => {
-  const panel = document.querySelector('.code [role=tabpanel]:not([hidden])');
-  try {
-    await navigator.clipboard.writeText(panel.innerText);
-    copyButton.textContent = 'Copied';
-    copyButton.classList.add('done');
-  } catch {
-    copyButton.textContent = 'Select and copy';
-  }
-  setTimeout(() => { copyButton.textContent = 'Copy'; copyButton.classList.remove('done'); }, 1600);
-});
+function wireCopy(button) {
+  button.addEventListener('click', async () => {
+    const panel = button.closest('.code').querySelector('[role=tabpanel]:not([hidden])');
+    try {
+      await navigator.clipboard.writeText(panel.innerText);
+      button.textContent = 'Copied';
+      button.classList.add('done');
+    } catch {
+      button.textContent = 'Select and copy';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('done'); }, 1600);
+  });
+}
+wireCopy($('#copy'));
+wireCopy($('#b-copy'));
 
 /* Count-up stats */
 const statObserver = new IntersectionObserver(entries => {
@@ -756,7 +761,20 @@ function applyTheme(theme, remember) {
   readPalette();
 }
 applyTheme(document.documentElement.dataset.theme || 'dark', false);
-themeToggle.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
+themeToggle.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (!document.startViewTransition || reducedMotion.matches) { applyTheme(next, true); return; }
+  const box = themeToggle.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const transition = document.startViewTransition(() => applyTheme(next, true));
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => {});
+});
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', event => {
   let stored = null; try { stored = localStorage.getItem('canary-theme'); } catch {}
   if (!stored) applyTheme(event.matches ? 'light' : 'dark', false);
@@ -1041,3 +1059,64 @@ toTop.addEventListener('click', () => {
 });
 scrollTasks.push(() => toTop.classList.toggle('show', scrollY > innerHeight * 1.5));
 queueScroll();
+
+/* Integration builder */
+const builderFields = { action: $('#b-action'), deployment: $('#b-dep'), workflow: $('#b-flow') };
+const builderDefaults = { action: 'issue-refund', deployment: 'refunds-assistant', workflow: 'refunds' };
+const tierChecks = { sandbox: ['capability'], limited: ['capability', 'safety'], production: ['capability', 'safety', 'operational'] };
+const slug = (value, fallback) => (value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)) || fallback;
+const listJoin = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items.at(-1);
+const st = text => `<span class="st">'${text}'</span>`;
+const cm = text => `<span class="cm">${text}</span>`;
+const kw = text => `<span class="kw">${text}</span>`;
+function renderBuilder() {
+  const action = slug(builderFields.action.value, builderDefaults.action);
+  const deployment = slug(builderFields.deployment.value, builderDefaults.deployment);
+  const workflow = slug(builderFields.workflow.value, builderDefaults.workflow);
+  const tier = document.querySelector('input[name="b-tier"]:checked').value;
+  const approval = $('#b-approval').checked;
+  const checks = tierChecks[tier];
+  const method = action.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  const agent = workflow + '-agent';
+  $('#panel-b-setup code').innerHTML = [
+    cm('// Once per deployment: an operator registers the policy and control,'),
+    cm('// and an independent verifier records passing validation.'),
+    `${kw('const')} scope = {`,
+    `  deployment: ${st(deployment)}, model: ${st('your-model@1')},`,
+    `  infrastructure: ${st('your-infrastructure')}, harness: ${st('node-adapter')},`,
+    `  workflow: ${st(workflow)}, tier: ${st(tier)},`,
+    `};`,
+    `${kw('const')} policy = ${kw('await')} api(${st('policies')}, keys.operator,`,
+    `  { ...scope, maxAgeMinutes: 60, paused: ${kw('false')} });`,
+    `${kw('await')} api(${st('controls')}, keys.operator,`,
+    `  { action: ${st(action)}, requireApproval: ${kw(String(approval))} });`,
+    '',
+    cm(`// The ${tier} tier needs fresh, passing ${listJoin(checks)} validation.`),
+    `${kw('for')} (${kw('const')} check ${kw('of')} [${checks.map(st).join(', ')}]) {`,
+    `  ${kw('await')} api(${st('validations')}, keys.verifier, { deployment: scope.deployment,`,
+    `    version: policy.version, check, verdict: ${st('pass')},`,
+    `    evidence: ${st('Link to your review')} });`,
+    `}`
+  ].join('\n');
+  $('#panel-b-agent code').innerHTML = [
+    `${kw('import')} { createCanaryClient } ${kw('from')} ${st('canary-assurance/client')};`,
+    `${kw('import')} { createGovernedRuntime } ${kw('from')} ${st('canary-assurance/runtime')};`,
+    '',
+    `${kw('const')} runtime = createGovernedRuntime({`,
+    `  client: createCanaryClient({ baseUrl, key: keys.ingest }),`,
+    `  scope, agent: ${st(agent)},`,
+    `  allowedActions: [${st(action)}],`,
+    `  dispatch: ({ actionBytes }) => tools.${method}(actionBytes),`,
+    `});`,
+    '',
+    ...(approval ? [cm('// approvalRef: the reference of a human approval bound to this'), cm("// action's digest. Without it, the gate denies the action.")] : []),
+    cm('// Runs only if Canary allows these exact bytes, once.'),
+    `${kw('await')} runtime.execute({ id: randomUUID(), action: ${st(action)},`,
+    `  actionBytes: JSON.stringify(request)${approval ? ', approvalRef' : ''} });`
+  ].join('\n');
+  $('#b-sum').innerHTML = `<b>${action}</b> in the <b>${tier}</b> tier needs fresh ${listJoin(checks)} validation` +
+    (approval ? ' and a <b>human approval</b> bound to its digest before each run.' : '. No human approval is required.');
+}
+Object.values(builderFields).forEach(input => input.addEventListener('input', renderBuilder));
+document.querySelectorAll('input[name="b-tier"], #b-approval').forEach(input => input.addEventListener('change', renderBuilder));
+renderBuilder();

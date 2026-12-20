@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canary — Independent assurance for AI agents</title>
-<meta name="description" content="Govern AI actions before they reach your systems. Check policy and evidence, pause high-risk actions for review, authorize exact actions once, and keep a tamper-evident audit trail.">
+<meta name="description" content="Safety and interpretability for AI agents, on any model and any harness. Govern AI actions before they reach your systems. Check policy and evidence, pause high-risk actions for review, authorize exact actions once, and keep a tamper-evident audit trail.">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="Canary — Independent assurance for AI agents">
@@ -21,9 +21,9 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{const t=localStorage.getItem('canary-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch{document.documentElement.dataset.theme='dark'}</script>
-<link rel="stylesheet" href="site.css?v=25">
-<script src="site.js?v=25" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Canary","description":"Independent assurance for AI agents: policy and evidence checks before an action runs, human review for high-risk actions, exact-action authorization and a tamper-evident journal.","applicationCategory":"SecurityApplication","operatingSystem":"Any (Node.js 24 or later)","softwareVersion":"1.3.0-rc.2","license":"https://opensource.org/licenses/MIT","url":"https://bijit-ghosh.github.io/canary/","codeRepository":"https://github.com/bijit-ghosh/Canary","image":"https://bijit-ghosh.github.io/canary/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="site.css?v=27">
+<script src="site.js?v=27" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Canary","description":"Safety and interpretability for AI agents on any model and any harness: policy and evidence checks before an action runs, human review for high-risk actions, exact-action authorization and a tamper-evident journal.","applicationCategory":"SecurityApplication","operatingSystem":"Any (Node.js 24 or later)","softwareVersion":"1.3.0-rc.2","license":"https://opensource.org/licenses/MIT","url":"https://bijit-ghosh.github.io/canary/","codeRepository":"https://github.com/bijit-ghosh/Canary","image":"https://bijit-ghosh.github.io/canary/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,7 +50,7 @@
 </header>
 
 <nav class="sidemap" id="sidemap" aria-label="Sections on this page">
-  <a href="#why"><span>Why Canary</span></a><a href="#how"><span>How it works</span></a><a href="#lab"><span>Demo</span></a><a href="#policy"><span>Policy</span></a><a href="#journal"><span>Journal</span></a><a href="#explain"><span>Explanations</span></a><a href="#teams"><span>Teams</span></a><a href="#usecases"><span>Use cases</span></a><a href="#compare"><span>Comparison</span></a><a href="#platform"><span>Platform</span></a><a href="#architecture"><span>Architecture</span></a><a href="#security"><span>Security model</span></a><a href="#developers"><span>Developers</span></a><a href="#status"><span>Status</span></a><a href="#faq"><span>FAQ</span></a><a href="#start"><span>Get started</span></a>
+  <a href="#principles"><span>Principles</span></a><a href="#why"><span>Why Canary</span></a><a href="#how"><span>How it works</span></a><a href="#lab"><span>Demo</span></a><a href="#policy"><span>Policy</span></a><a href="#journal"><span>Journal</span></a><a href="#explain"><span>Explanations</span></a><a href="#teams"><span>Teams</span></a><a href="#usecases"><span>Use cases</span></a><a href="#compare"><span>Comparison</span></a><a href="#platform"><span>Platform</span></a><a href="#architecture"><span>Architecture</span></a><a href="#security"><span>Security model</span></a><a href="#developers"><span>Developers</span></a><a href="#status"><span>Status</span></a><a href="#faq"><span>FAQ</span></a><a href="#start"><span>Get started</span></a>
 </nav>
 
 <main id="main">
@@ -60,12 +60,12 @@
     <div class="shell hero-copy">
       <a class="pill reveal" href="https://github.com/bijit-ghosh/Canary/releases"><span class="dot"></span> 1.3.0 release candidate · open source <span aria-hidden="true">→</span></a>
       <h1 id="hero-title" class="reveal">Govern AI actions<br> before they <span class="rot" aria-hidden="true"><span class="rot-w" id="rot">move money</span></span><span class="sr-only">reach your systems</span></h1>
-      <p class="intro reveal">Canary sits between your agents and your tools. It checks policy and evidence, pauses risky actions for a human, authorizes the exact action once, and records everything in a tamper-evident journal.</p>
+      <p class="intro reveal">Canary sits between your agents and your tools. It checks policy and evidence, pauses risky actions for a human, authorizes the exact action once, and explains every decision in a tamper-evident journal. It works with any model and any agent harness.</p>
       <div class="actions reveal">
         <a class="button primary" href="#lab">See it decide <span aria-hidden="true">↓</span></a>
         <a class="button ghost" href="#start">Install in minutes <span aria-hidden="true">→</span></a>
       </div>
-      <ul class="proof reveal" aria-label="Project facts"><li>Open source · MIT</li><li>Self-hosted</li><li>Node.js 24+</li><li>Zero runtime dependencies</li></ul>
+      <ul class="proof reveal" aria-label="Project facts"><li>Any model, any harness</li><li>Open source · MIT</li><li>Self-hosted</li><li>Zero runtime dependencies</li></ul>
     </div>
 
     <figure class="shell stream reveal" aria-labelledby="stream-caption">
@@ -97,6 +97,24 @@
         <li>MCP gateway</li><li>OpenAI-style tools</li><li>Anthropic tools</li><li>Node SDK</li><li>HTTP API</li>
         <li>OIDC workload identity</li><li>Docker Compose</li><li>SQLite journal</li><li>Ed25519 attestations</li><li>Alert webhooks</li>
       </ul>
+    </div>
+  </section>
+
+  <section class="shell section" id="principles" aria-labelledby="principles-title">
+    <div class="section-head center reveal">
+      <p class="eyebrow">What Canary stands for</p>
+      <h2 id="principles-title">Safety and interpretability, on any model and any harness</h2>
+      <p>Canary governs what an agent does, not how it thinks. That keeps it independent of your model, prompts and framework, and makes every decision explainable.</p>
+    </div>
+    <div class="pillars">
+      <a class="pillar reveal" data-k="safety" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Safety first</h3><p>Fails closed. If Canary or fresh evidence is missing, the action does not run, and high-risk actions wait for a person.</p><span class="pl-proof">503 · no dispatch</span></a>
+      <a class="pillar reveal" data-k="interp" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/><path d="M8 10.5h5M10.5 8v5"/></svg></span><h3>Interpretable by design</h3><p>Every decision keeps its ordered check trace and reason, so “why?” has an exact answer. Research on model internals is recorded separately and never grants authority.</p><span class="pl-proof">14-check trace</span></a>
+      <a class="pillar reveal" data-k="model" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></span><h3>Any model</h3><p>Hosted or self-hosted. The model is a recorded policy field, so you can change providers without rewriting your controls.</p><span class="pl-proof">model · versioned</span></a>
+      <a class="pillar reveal" data-k="harness" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></span><h3>Any harness</h3><p>Node SDK, plain HTTP or MCP, with tool definitions in OpenAI-style and Anthropic formats. Keep the agent framework you have.</p><span class="pl-proof">SDK · HTTP · MCP</span></a>
+      <a class="pillar reveal" data-k="indep" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><path d="M15.5 11.5l2 2 3.5-3.5"/></svg></span><h3>Independent assurance</h3><p>Operators set policy, verifiers record evidence and auditors export. AI reviewers can advise or escalate, but never approve.</p><span class="pl-proof">separate roles</span></a>
+      <a class="pillar reveal" data-k="evid" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-verification.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="7" height="6" rx="2"/><rect x="14" y="9" width="7" height="6" rx="2"/><path d="M10 12h4"/></svg></span><h3>Evidence you can verify</h3><p>A hash-chained journal that auditors check offline against a trusted checkpoint. A changed record is detected.</p><span class="pl-proof">verified offline</span></a>
+      <a class="pillar reveal" data-k="priv" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/integration.md"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Private by default</h3><p>The adapter keeps the action body and sends only its SHA-256 digest. Canary decides without seeing your data.</p><span class="pl-proof">digest only</span></a>
+      <a class="pillar reveal" data-k="open" href="https://github.com/bijit-ghosh/Canary"><span class="pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span><h3>Open and self-hosted</h3><p>MIT licensed with zero runtime dependencies. Runs in your environment with Node.js 24 or Docker Compose.</p><span class="pl-proof">0 dependencies</span></a>
     </div>
   </section>
 
@@ -539,6 +557,30 @@ curl -X POST $CANARY_URL/api/events</code></pre>
 // and forwards the exact bytes with the tool's own key.</span></code></pre>
       </div>
     </div>
+    <div class="builder reveal" id="builder">
+      <form class="b-form" aria-labelledby="builder-title" onsubmit="return false">
+        <h3 id="builder-title">Integration builder</h3>
+        <p class="b-lede">Describe one action. Get the setup and agent code, following the shipped example.</p>
+        <label class="b-field"><span>Action</span><input id="b-action" value="issue-refund" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label class="b-field"><span>Deployment</span><input id="b-dep" value="refunds-assistant" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label class="b-field"><span>Workflow</span><input id="b-flow" value="refunds" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <fieldset class="b-tier"><legend>Tier</legend>
+          <label><input type="radio" name="b-tier" value="sandbox"><span>sandbox</span></label>
+          <label><input type="radio" name="b-tier" value="limited" checked><span>limited</span></label>
+          <label><input type="radio" name="b-tier" value="production"><span>production</span></label>
+        </fieldset>
+        <label class="toggle"><input type="checkbox" id="b-approval" checked><span class="track" aria-hidden="true"></span><span><b>Human approval before each run</b><small>requireApproval</small></span></label>
+        <p class="b-sum" id="b-sum" aria-live="polite"></p>
+      </form>
+      <div class="code b-code">
+        <div class="tabs"><div class="tablist" role="tablist" aria-label="Generated code">
+          <button type="button" role="tab" id="tab-b-setup" aria-selected="true" aria-controls="panel-b-setup">Set up once</button>
+          <button type="button" role="tab" id="tab-b-agent" aria-selected="false" aria-controls="panel-b-agent" tabindex="-1">In your agent</button></div>
+          <button type="button" class="copy" id="b-copy">Copy</button></div>
+<pre role="tabpanel" id="panel-b-setup" aria-labelledby="tab-b-setup" tabindex="0"><code></code></pre>
+<pre role="tabpanel" id="panel-b-agent" aria-labelledby="tab-b-agent" tabindex="0" hidden><code></code></pre>
+      </div>
+    </div>
   </section>
 
   <section class="shell section" id="status" aria-labelledby="status-title">
@@ -627,7 +669,7 @@ curl -X POST $CANARY_URL/api/events</code></pre>
       <a class="brand" href="./"><img src="mark.svg" alt="" width="24" height="24">Canary</a>
       <p>Independent assurance for autonomous AI actions. Open source and self-hosted.</p>
     </div>
-    <nav aria-label="Product"><h2>Product</h2><a href="#why">Why Canary</a><a href="#how">How it works</a><a href="#lab">Live demo</a><a href="#usecases">Use cases</a><a href="#compare">Comparison</a><a href="#platform">Platform</a><a href="#architecture">Architecture</a><a href="#security">Security model</a></nav>
+    <nav aria-label="Product"><h2>Product</h2><a href="#principles">Principles</a><a href="#why">Why Canary</a><a href="#how">How it works</a><a href="#lab">Live demo</a><a href="#usecases">Use cases</a><a href="#compare">Comparison</a><a href="#platform">Platform</a><a href="#architecture">Architecture</a><a href="#security">Security model</a></nav>
     <nav aria-label="Developers"><h2>Developers</h2><a href="https://github.com/bijit-ghosh/Canary/blob/main/README.md#quickstart">Quickstart</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/integration.md">API reference</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Tool gateway</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md">MCP connectors</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/agent-runtime.md">Node runtime</a></nav>
     <nav aria-label="Project"><h2>Project</h2><a href="https://github.com/bijit-ghosh/Canary/tree/main/docs">Documentation</a><a href="https://github.com/bijit-ghosh/Canary/releases">Releases</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/SECURITY.md">Security</a><a href="https://github.com/bijit-ghosh/Canary/blob/main/ROADMAP.md">Roadmap</a></nav>
   </div>

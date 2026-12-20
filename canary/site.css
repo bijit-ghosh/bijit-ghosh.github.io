@@ -548,6 +548,36 @@ kbd{font:600 .7rem/1 var(--mono);padding:.25rem .4rem;border-radius:6px;border:1
 .sidemap a:focus-visible{outline:none}.sidemap a:focus-visible::after{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 @media(min-width:1440px){.sidemap{display:flex}}
 
+/* ---------- Integration builder ---------- */
+.builder{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.4rem;margin-top:3rem;padding:1.4rem;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--shadow-sm)}
+.b-form{display:grid;gap:.85rem;align-content:start}
+.b-form h3{margin:0;font-size:1.15rem}.b-lede{margin:-.4rem 0 .2rem;color:var(--muted);font-size:.9rem}
+.b-field{display:grid;gap:.35rem}.b-field span,.b-tier legend{font:600 .68rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.b-field input{padding:.65rem .8rem;border:1px solid var(--line-2);border-radius:10px;background:var(--well);color:var(--ink);font:500 .9rem/1.2 var(--mono);transition:border-color .2s,box-shadow .2s}
+.b-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.b-tier{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;border:0}.b-tier legend{margin-bottom:.4rem;padding:0}
+.b-tier label{position:relative}.b-tier input{position:absolute;opacity:0;width:1px;height:1px}
+.b-tier span{display:block;padding:.5rem .8rem;border:1px solid var(--line-2);border-radius:999px;font:600 .8rem/1 var(--mono);color:var(--muted);cursor:pointer;transition:all .2s}
+.b-tier input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b-tier input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.b-sum{margin:.2rem 0 0;padding:.75rem .85rem;border-radius:10px;background:var(--well);border:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.5}.b-sum b{color:var(--ink)}
+.b-code{align-self:stretch;display:flex;flex-direction:column}.b-code pre{flex:1;max-height:none;font-size:.78rem}
+
+/* ---------- Principles ---------- */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;background:var(--line);box-shadow:var(--shadow-sm)}
+.pillar{position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1.5rem 1.4rem 1.3rem;background:var(--surface);color:inherit;text-decoration:none;transition:background .3s}
+.pillar::after{content:"→";position:absolute;top:1.4rem;right:1.3rem;color:var(--dim);opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .25s var(--ease)}
+.pillar:hover{background:var(--surface-2)}.pillar:hover::after,.pillar:focus-visible::after{opacity:1;transform:none;color:var(--accent-ink)}
+.pillar:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pillar h3{margin:.35rem 0 0;font-size:1.05rem}
+.pillar p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55;flex:1}
+.pl-ico{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:11px;background:color-mix(in srgb,var(--pc,var(--accent)) 14%,transparent);border:1px solid color-mix(in srgb,var(--pc,var(--accent)) 30%,transparent);transition:transform .35s var(--ease)}
+.pillar:hover .pl-ico{transform:translateY(-2px) rotate(-4deg)}
+.pl-ico svg{width:1.2rem;height:1.2rem;fill:none;stroke:var(--pci,var(--accent-ink));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pl-proof{margin-top:.5rem;width:fit-content;font:600 .7rem/1 var(--mono);letter-spacing:.04em;padding:.35rem .55rem;border-radius:999px;color:var(--pci,var(--accent-ink));background:color-mix(in srgb,var(--pc,var(--accent)) 10%,transparent)}
+.pillar[data-k=safety],.pillar[data-k=priv]{--pc:var(--allow);--pci:var(--allow-ink)}
+.pillar[data-k=interp],.pillar[data-k=indep]{--pc:var(--review);--pci:var(--review-ink)}
+
 /* ---------- Security model ---------- */
 .sm{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
 .sm-col{padding:1.6rem 1.6rem 1.2rem}
@@ -625,6 +655,7 @@ h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}.h-anchor:hover{color:var(-
   .facts{grid-template-columns:repeat(2,1fr)}
   .footer-grid{grid-template-columns:1fr 1fr}.f-brand{grid-column:1/-1}
   .rel{grid-template-columns:1fr 1fr;row-gap:1.4rem}
+  .pillars{grid-template-columns:repeat(2,1fr)}.builder{grid-template-columns:1fr}
   .anat{grid-template-columns:1fr}.sm{grid-template-columns:1fr}.sm-col.you{border-left:0;border-top:1px solid var(--line)}.uses{grid-template-columns:repeat(2,1fr)}.rel li:nth-child(2)::before{right:0}
   .how{grid-template-columns:1fr}.scene-wrap,.steps{grid-area:1/1}.scene-wrap{z-index:2;pointer-events:none}
   .scene{top:calc(var(--nav-h) + .2rem);height:300px;box-shadow:0 30px 40px -10px var(--bg)}
@@ -643,7 +674,7 @@ h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}.h-anchor:hover{color:var(-
 @media(max-width:640px){
   .nav-tools .button{display:none}.search-btn kbd{display:none}.search-btn{width:2.25rem;justify-content:center;padding:0}
   .rel{grid-template-columns:1fr}.rel li::before{right:0}
-  .uses{grid-template-columns:1fr}.anat-pre{font-size:.7rem;max-height:420px}
+  .pillars{grid-template-columns:1fr}.uses{grid-template-columns:1fr}.anat-pre{font-size:.7rem;max-height:420px}
   .cmp-hint{display:block}.cmp{min-width:640px;font-size:.86rem}.cmp th,.cmp td{padding:.85rem .8rem}
   .cmp tbody th,.cmp thead th:first-child{position:sticky;left:0;z-index:1;width:8.5rem;min-width:8.5rem;background:var(--surface);box-shadow:1px 0 0 var(--line)}
   .cmp thead th:first-child{background:var(--well)}
@@ -658,3 +689,6 @@ h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}.h-anchor:hover{color:var(-
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   .js .reveal{opacity:1;transform:none}.marquee ul{animation:none}.edge{animation:none}.stream-frame{transform:none}
 }
+
+/* Theme reveal */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
