@@ -55,18 +55,26 @@ for (const parent of new Set([...document.querySelectorAll('.reveal')].map(eleme
 }
 document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
 
-/* Typed headline */
-const typed = $('#typed');
-const phrases = ['move money', 'touch customer data', 'call your tools', 'reach production', 'happen'];
-(async function type() {
-  if (reducedMotion.matches) { typed.textContent = 'reach your systems'; return; }
-  for (let index = 0; ; index = (index + 1) % phrases.length) {
-    const phrase = phrases[index];
-    for (let length = typed.textContent.length; length > 0; length--) { typed.textContent = typed.textContent.slice(0, -1); await sleep(32); }
-    for (let length = 1; length <= phrase.length; length++) { typed.textContent = phrase.slice(0, length); await sleep(62); }
-    await sleep(index === phrases.length - 1 ? 2600 : 1800);
-  }
-})();
+/* Hero phrase rotates through what agents can touch */
+const rot = $('#rot');
+const phrases = ['move money', 'touch customer data', 'call your tools', 'reach production', 'reach your systems'];
+if (!reducedMotion.matches) {
+  let phraseIndex = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    rot.classList.add('out');
+    setTimeout(() => {
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      rot.textContent = phrases[phraseIndex];
+      rot.classList.remove('out');
+      rot.classList.add('in');
+      void rot.offsetWidth;
+      rot.classList.remove('in');
+    }, 420);
+  }, 2600);
+} else {
+  rot.textContent = 'reach your systems';
+}
 
 /* Hero decision stream */
 const canvas = $('#stream');
@@ -74,7 +82,13 @@ const context = canvas.getContext('2d');
 const gateMark = $('.gate-mark');
 const counts = { allow: 0, review: 0, block: 0, journal: 0 };
 const counterElements = { allow: $('#c-allow'), review: $('#c-review'), block: $('#c-block'), journal: $('#c-journal') };
-const palette = { pending: '#f2c94c', allow: '#7fe0c8', review: '#b49cff', block: '#ff8a9a' };
+const palette = {};
+function readPalette() {
+  const style = getComputedStyle(document.documentElement);
+  for (const [key, token] of [['pending', '--accent'], ['allow', '--allow'], ['review', '--review'], ['block', '--block']]) palette[key] = style.getPropertyValue(token).trim();
+}
+readPalette();
+const withAlpha = (hex, alpha) => hex + Math.round(alpha * 255).toString(16).padStart(2, '0');
 let particles = [];
 let streamVisible = true;
 let streamFrame;
@@ -84,7 +98,6 @@ function bump(kind) {
   counts[kind]++;
   counts.journal += kind === 'allow' ? 3 : 1;
   for (const key of Object.keys(counts)) counterElements[key].textContent = counts[key].toLocaleString();
-  updateChip(kind);
 }
 function flash(kind) {
   if (kind === 'allow') return;
@@ -118,10 +131,10 @@ function drawStream(time) {
   for (let lane = 0; lane < 7; lane++) {
     const y = height * (0.16 + lane * 0.113);
     const gradient = context.createLinearGradient(0, 0, width, 0);
-    gradient.addColorStop(0, '#b49cff00');
-    gradient.addColorStop(0.45, '#b49cff26');
-    gradient.addColorStop(0.55, '#7fe0c826');
-    gradient.addColorStop(1, '#7fe0c800');
+    gradient.addColorStop(0, withAlpha(palette.review, 0));
+    gradient.addColorStop(0.45, withAlpha(palette.review, 0.22));
+    gradient.addColorStop(0.55, withAlpha(palette.allow, 0.22));
+    gradient.addColorStop(1, withAlpha(palette.allow, 0));
     context.strokeStyle = gradient;
     context.beginPath();
     context.moveTo(0, y);
@@ -131,7 +144,7 @@ function drawStream(time) {
   }
   // Pulsing ring around the gate.
   const pulse = (time / 1600) % 1;
-  context.strokeStyle = `rgba(242,201,76,${0.35 * (1 - pulse)})`;
+  context.strokeStyle = withAlpha(palette.pending, 0.4 * (1 - pulse));
   context.beginPath();
   context.arc(gateX, gateY, 30 + pulse * 46, 0, Math.PI * 2);
   context.stroke();
@@ -455,7 +468,7 @@ for (const card of cards) {
 }
 
 /* Code tabs and copy */
-const tabs = [...document.querySelectorAll('[role=tab]')];
+const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
 function selectTab(tab) {
   for (const other of tabs) {
     const selected = other === tab;
@@ -476,7 +489,7 @@ tabs.forEach((tab, index) => {
 });
 const copyButton = $('#copy');
 copyButton.addEventListener('click', async () => {
-  const panel = document.querySelector('[role=tabpanel]:not([hidden])');
+  const panel = document.querySelector('.code [role=tabpanel]:not([hidden])');
   try {
     await navigator.clipboard.writeText(panel.innerText);
     copyButton.textContent = 'Copied';
@@ -506,33 +519,6 @@ const statObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.6 });
 document.querySelectorAll('[data-count]').forEach(element => statObserver.observe(element));
 
-/* Hero chips mirror the live stream */
-const chipActions = {
-  allow: ['prepare-note', 'lookup-order', 'draft-reply', 'create-ticket', 'update-faq'],
-  review: ['refund $4,800', 'wire $12,000', 'close account', 'raise credit limit'],
-  block: [['send-email', 'payload refused'], ['retry-payment', 'claim already used'], ['summarize-claim', 'stale evaluation'], ['update-record', 'incident hold']],
-};
-const chipElements = { allow: $('.chip.c1'), review: $('.chip.c2'), block: $('.chip.c3'), journal: $('.chip.c4') };
-const chipLast = {};
-function updateChip(kind) {
-  const now = performance.now();
-  if (!chipElements.allow || now - (chipLast[kind] || 0) < 1800) return;
-  chipLast[kind] = now;
-  const pick = list => list[Math.floor(Math.random() * list.length)];
-  const chip = chipElements[kind];
-  const label = chip.querySelector('b');
-  if (kind === 'allow') { label.textContent = pick(chipActions.allow); label.nextSibling.textContent = ' allowed once'; }
-  if (kind === 'review') { label.textContent = pick(chipActions.review); label.nextSibling.textContent = ' held for review'; }
-  if (kind === 'block') { const [action, why] = pick(chipActions.block); label.textContent = action; label.nextSibling.textContent = ' ' + why; }
-  const journalChip = chipElements.journal.querySelector('b');
-  journalChip.textContent = 'entry ' + counts.journal.toLocaleString();
-  journalChip.nextSibling.textContent = ' hash-chained';
-  for (const element of [chip, chipElements.journal]) {
-    element.classList.remove('ping'); void element.offsetWidth; element.classList.add('ping');
-    setTimeout(() => element.classList.remove('ping'), 700);
-  }
-}
-
 /* Hero frame flattens as you scroll */
 const streamFrameElement = $('.stream-frame');
 function onTilt() {
@@ -544,55 +530,6 @@ function onTilt() {
 addEventListener('scroll', onTilt, { passive: true });
 addEventListener('resize', onTilt);
 onTilt();
-
-/* Pointer spotlight, aurora parallax and magnetic buttons */
-const spot = $('.spot');
-const aurora = $('.aurora');
-if (matchMedia('(pointer: fine)').matches && !reducedMotion.matches) {
-  let pending = null;
-  addEventListener('pointermove', event => {
-    if (pending) return;
-    pending = requestAnimationFrame(() => {
-      pending = null;
-      spot.classList.add('on');
-      spot.style.setProperty('--sx', event.clientX + 'px');
-      spot.style.setProperty('--sy', event.clientY + 'px');
-      aurora.style.setProperty('--px', (event.clientX / innerWidth - 0.5).toFixed(3));
-      aurora.style.setProperty('--py', (event.clientY / innerHeight - 0.5).toFixed(3));
-    });
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => spot.classList.remove('on'));
-  for (const button of document.querySelectorAll('.button.primary')) {
-    button.addEventListener('pointermove', event => {
-      const box = button.getBoundingClientRect();
-      const dx = event.clientX - box.left - box.width / 2;
-      const dy = event.clientY - box.top - box.height / 2;
-      button.style.transform = `translate(${dx * 0.18}px, ${dy * 0.3}px)`;
-    });
-    button.addEventListener('pointerleave', () => { button.style.transform = ''; });
-  }
-  for (const card of cards) {
-    card.addEventListener('pointermove', event => {
-      const box = card.getBoundingClientRect();
-      const rx = ((event.clientY - box.top) / box.height - 0.5) * -5;
-      const ry = ((event.clientX - box.left) / box.width - 0.5) * 6;
-      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  }
-}
-
-/* Headings reveal word by word */
-for (const heading of document.querySelectorAll('.section-head h2, .cta h2')) {
-  const words = heading.textContent.trim().split(/\s+/);
-  heading.replaceChildren(...words.flatMap((word, index) => {
-    const span = document.createElement('span');
-    span.className = 'w';
-    span.style.setProperty('--i', index);
-    span.textContent = word;
-    return index ? [' ', span] : [span];
-  }));
-}
 
 /* Before and after: one illustrative day, played row by row */
 const baRows = [...document.querySelectorAll('.ba-row')];
@@ -772,7 +709,7 @@ $('#play-reset').addEventListener('click', () => {
 evaluatePlayground();
 
 /* Highlight the nav link for the section in view */
-const navLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.menu a[href^="#"]')];
 const navTargets = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
 const navObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -801,3 +738,51 @@ const archSvg = $('.arch-svg');
 function syncArchMotion() { if (reducedMotion.matches) archSvg.pauseAnimations(); else archSvg.unpauseAnimations(); }
 syncArchMotion();
 reducedMotion.addEventListener('change', syncArchMotion);
+
+/* Theme: follows the system until the visitor picks one */
+const themeToggle = $('#theme-toggle');
+function applyTheme(theme, remember) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  if (remember) { try { localStorage.setItem('canary-theme', theme); } catch {} }
+  readPalette();
+}
+applyTheme(document.documentElement.dataset.theme || 'dark', false);
+themeToggle.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', event => {
+  let stored = null; try { stored = localStorage.getItem('canary-theme'); } catch {}
+  if (!stored) applyTheme(event.matches ? 'light' : 'dark', false);
+});
+
+/* Mobile menu */
+const menuButton = $('#menu-btn');
+const menu = $('#menu');
+function setMenu(open) {
+  navWrap.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && navWrap.classList.contains('open')) { setMenu(false); menuButton.focus(); } });
+
+/* Team tabs */
+const teamTabs = [...document.querySelectorAll('.seg [role=tab]')];
+function selectTeam(tab) {
+  for (const other of teamTabs) {
+    const selected = other === tab;
+    other.setAttribute('aria-selected', String(selected));
+    other.tabIndex = selected ? 0 : -1;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+teamTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTeam(tab));
+  tab.addEventListener('keydown', event => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    const next = teamTabs[(index + step + teamTabs.length) % teamTabs.length];
+    selectTeam(next);
+    next.focus();
+  });
+});
