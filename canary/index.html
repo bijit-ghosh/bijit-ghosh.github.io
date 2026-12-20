@@ -4,95 +4,263 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canary — Independent assurance for AI agents</title>
-<meta name="description" content="Govern AI actions before they reach your systems. Verify policy, route high-risk actions for review, and keep an audit trail.">
+<meta name="description" content="Govern AI actions before they reach your systems. Check policy and evidence, pause high-risk actions for review, authorize exact actions once, and keep a tamper-evident audit trail.">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Canary — Independent assurance for AI agents">
+<meta property="og:description" content="Govern AI actions before they happen. Open source, self-hosted, zero runtime dependencies.">
 <link rel="canonical" href="https://bijit-ghosh.github.io/canary/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=3">
-<script src="site.js?v=3" defer></script>
+<link rel="stylesheet" href="site.css?v=5">
+<script src="site.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="shell nav">
-  <a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Canary</a>
-  <nav aria-label="Main">
-    <a href="#lab">Decision Lab</a>
-    <a href="#platform">Platform</a>
-    <a href="#deploy">Deploy</a>
-  </nav>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+<header class="nav-wrap">
+  <div class="shell nav">
+    <a class="brand" href="./"><img src="mark.svg" alt="" width="28" height="28">Canary</a>
+    <nav aria-label="Main">
+      <a href="#lab">Live demo</a>
+      <a href="#how">How it works</a>
+      <a href="#platform">Platform</a>
+      <a href="#developers">Developers</a>
+      <a class="nav-cta" href="https://github.com/bijit-ghosh/Canary">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
 </header>
+
 <main id="main">
-  <section class="hero shell" aria-labelledby="hero-title">
-    <canvas id="signal-field" aria-hidden="true"></canvas>
-    <p class="label"><span></span> Independent assurance for AI agents</p>
-    <h1 id="hero-title">Govern AI actions<br><em>before they happen.</em></h1>
-    <p class="intro">Canary checks what agents are allowed to do, pauses high-risk actions for review, and records what happened for audit.</p>
-    <div class="actions">
-      <a class="button primary" href="#lab">Try the Decision Lab <span aria-hidden="true">↓</span></a>
-      <a class="button secondary" href="#deploy">Explore deployment <span aria-hidden="true">→</span></a>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="shell hero-copy">
+      <a class="pill reveal" href="https://github.com/bijit-ghosh/Canary/releases"><span class="dot"></span> 1.3.0 release candidate · open source <span aria-hidden="true">→</span></a>
+      <h1 id="hero-title" class="reveal">Govern AI actions before they <span class="typed-line"><span class="typed" id="typed" aria-hidden="true">move money</span><span class="caret" aria-hidden="true"></span><span class="sr-only">reach your systems</span></span></h1>
+      <p class="intro reveal">Canary sits between your agents and your tools. It checks policy and evidence, pauses risky actions for a human, authorizes the exact action once, and records everything in a tamper-evident journal.</p>
+      <div class="actions reveal">
+        <a class="button primary" href="#lab">Try the live demo <span aria-hidden="true">↓</span></a>
+        <a class="button ghost" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Install in minutes <span aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <figure class="diagram" id="lab" aria-labelledby="flow-title">
-      <figcaption id="flow-title"><strong>Decision lab</strong><span class="lab-mode">Interactive simulation</span></figcaption>
-      <div class="switches" id="scenarios" role="group" aria-label="Workflow scenario">
-        <button type="button" data-scenario="support" aria-pressed="true">Support note</button>
-        <button type="button" data-scenario="refund" aria-pressed="false">High-value refund</button>
-        <button type="button" data-scenario="evidence" aria-pressed="false">Missing model evidence</button>
-        <button type="button" data-scenario="hold" aria-pressed="false">Emergency hold</button>
+
+    <figure class="shell stream reveal" aria-labelledby="stream-caption">
+      <div class="stream-frame">
+        <div class="stream-labels" aria-hidden="true">
+          <span>AI agents</span><span class="gate-label">Canary gate</span><span>Business systems</span>
+        </div>
+        <canvas id="stream" aria-hidden="true"></canvas>
+        <img class="gate-mark" src="mark.svg" alt="" width="64" height="64">
+        <div class="counters" aria-hidden="true">
+          <div><b id="c-allow">0</b><span class="k allow">Allowed once</span></div>
+          <div><b id="c-review">0</b><span class="k review">Held for review</span></div>
+          <div><b id="c-block">0</b><span class="k block">Blocked</span></div>
+          <div><b id="c-journal">0</b><span class="k journal">Journal entries</span></div>
+        </div>
       </div>
-      <div class="flow" id="decision-flow">
-        <div class="node model"><span class="node-label">AI agent</span><strong id="request-title">Prepare a support note</strong><span>Proposes an action</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="node gate"><span class="node-label">Canary</span><strong id="decision-title">Policy and evidence pass</strong><span id="decision-detail">Issues a single-use authorization</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="node system"><span class="node-label">Business system</span><strong id="outcome-title">Saves the note</strong><span id="outcome-detail">Returns the outcome</span></div>
-      </div>
-      <div class="evidence" aria-live="polite"><span id="decision-badge" data-state="allow">Allowed</span><span id="evidence-detail">Journal records the decision, claim, and outcome.</span></div>
+      <figcaption id="stream-caption" class="sr-only">Animation: agent requests flow into the Canary gate. Most are allowed once and reach business systems, some are held for human review, and some are blocked. Every decision is written to the journal.</figcaption>
     </figure>
   </section>
-  <section class="shell platform" id="platform" aria-labelledby="platform-title">
-    <h2 id="platform-title">Controls across the AI lifecycle</h2>
-    <div class="switches" id="capability-filters" role="group" aria-label="Filter platform capabilities">
-      <button type="button" data-category="all" aria-pressed="true">All capabilities</button>
+
+  <section class="marquee" aria-label="Works with">
+    <p class="marquee-title">Works with the stack you already run</p>
+    <div class="marquee-track">
+      <ul>
+        <li>MCP gateway</li><li>OpenAI-style tools</li><li>Anthropic tools</li><li>Node SDK</li><li>HTTP API</li>
+        <li>OIDC workload identity</li><li>Docker Compose</li><li>SQLite journal</li><li>Ed25519 attestations</li><li>Alert webhooks</li>
+      </ul>
+      <ul aria-hidden="true">
+        <li>MCP gateway</li><li>OpenAI-style tools</li><li>Anthropic tools</li><li>Node SDK</li><li>HTTP API</li>
+        <li>OIDC workload identity</li><li>Docker Compose</li><li>SQLite journal</li><li>Ed25519 attestations</li><li>Alert webhooks</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shell section" id="lab" aria-labelledby="lab-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">Live demo</p>
+      <h2 id="lab-title">Watch Canary decide</h2>
+      <p>Pick a scenario. The request runs through Canary’s 14 admission checks in their real order. The first failing check decides, and the full trace is kept for audit.</p>
+    </div>
+    <div class="lab reveal">
+      <div class="switches" id="scenarios" role="group" aria-label="Scenario">
+        <button type="button" data-scenario="support" aria-pressed="true">Support note</button>
+        <button type="button" data-scenario="refund" aria-pressed="false">High-value refund</button>
+        <button type="button" data-scenario="evidence" aria-pressed="false">Expired evaluation</button>
+        <button type="button" data-scenario="intent" aria-pressed="false">No consent on record</button>
+        <button type="button" data-scenario="hold" aria-pressed="false">Incident hold</button>
+      </div>
+      <div class="lab-body">
+        <div class="lab-flow" id="lab-flow" data-state="allow">
+          <div class="lab-node"><span class="node-label">Agent proposes</span><strong id="request-title">Prepare a support note</strong><code id="request-digest">sha256: …</code></div>
+          <div class="wire" id="wire-a"><span class="packet"></span></div>
+          <div class="lab-node gate"><span class="node-label">Canary decides</span><strong id="decision-title">All checks pass</strong><span id="decision-detail">Issues a single-use claim for these exact bytes</span></div>
+          <div class="wire" id="wire-b"><span class="packet"></span></div>
+          <div class="lab-node system" id="system-node"><span class="node-label">Business system</span><strong id="outcome-title">Saves the note</strong><span id="outcome-detail">Outcome reported back to Canary</span></div>
+        </div>
+        <div class="trace" aria-live="polite">
+          <div class="trace-head"><span>Decision trace</span><span class="badge" id="decision-badge" data-state="allow">Allowed</span></div>
+          <ol id="trace"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell section" id="how" aria-labelledby="how-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Four steps at the action boundary</h2>
+      <p>Your agents keep their models and orchestration. Canary only decides whether a specific action may run, and proves what happened.</p>
+    </div>
+    <ol class="steps" id="steps">
+      <li class="step reveal"><span class="step-n">1</span><h3>Propose</h3><p>The adapter sends a SHA-256 digest of the exact action bytes, with the agent, deployment and tier.</p></li>
+      <li class="step reveal"><span class="step-n">2</span><h3>Check</h3><p>Policy, evidence freshness, intent, approvals, incidents and optional AI review run in a fixed order.</p></li>
+      <li class="step reveal"><span class="step-n">3</span><h3>Claim once</h3><p>An allowed action gets a short-lived claim that works one time, for those bytes, for that caller.</p></li>
+      <li class="step reveal"><span class="step-n">4</span><h3>Record</h3><p>Decision, claim and outcome join a hash-chained journal that auditors verify offline.</p></li>
+    </ol>
+  </section>
+
+  <section class="shell section" id="journal" aria-labelledby="journal-title">
+    <div class="split">
+      <div class="section-head reveal">
+        <p class="eyebrow">Tamper-evident by design</p>
+        <h2 id="journal-title">Change one record and the chain breaks</h2>
+        <p>Every journal entry includes the hash of the one before it. Try it: these hashes are computed live in your browser with SHA-256.</p>
+        <div class="journal-actions">
+          <button type="button" class="button primary small" id="j-add">Record an action</button>
+          <button type="button" class="button ghost small" id="j-tamper">Tamper with an entry</button>
+          <button type="button" class="button ghost small" id="j-verify">Verify chain</button>
+        </div>
+        <p class="journal-status" id="j-status" aria-live="polite">Chain verified.</p>
+      </div>
+      <div class="chain reveal" id="chain" aria-label="Journal entries"></div>
+    </div>
+  </section>
+
+  <section class="shell section" id="platform" aria-labelledby="platform-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">Platform</p>
+      <h2 id="platform-title">Controls across the AI lifecycle</h2>
+    </div>
+    <div class="switches reveal" id="capability-filters" role="group" aria-label="Filter platform capabilities">
+      <button type="button" data-category="all" aria-pressed="true">All</button>
       <button type="button" data-category="model" aria-pressed="false">Models &amp; evidence</button>
       <button type="button" data-category="runtime" aria-pressed="false">Runtime &amp; controls</button>
       <button type="button" data-category="audit" aria-pressed="false">Audit &amp; operations</button>
     </div>
-    <div class="capabilities" id="capabilities">
-      <article data-group="model"><h3>Model assurance</h3><p>Track training disclosures, model versions, approved uses, and client-data restrictions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md">Model evidence →</a></article>
-      <article data-group="model"><h3>Responsible scaling</h3><p>Require evidence before advancing from sandbox to limited rollout and production.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/responsible-scaling.md">Scaling policy →</a></article>
-      <article data-group="model"><h3>Continuous validation</h3><p>Review evaluation evidence, verify attestations, and replay representative policy scenarios.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/validation-attestation.md">Validation →</a></article>
-      <article data-group="model"><h3>Interpretability research</h3><p>Record independent experiments, methods, limitations, and reviewed findings.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md">Research evidence →</a></article>
-      <article data-group="runtime"><h3>Policy and enforcement</h3><p>Apply deployment policy and authorize exact action bytes through an HTTP or MCP gateway.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Gateway →</a></article>
-      <article data-group="runtime"><h3>Human approval</h3><p>Pause high-risk actions and give a reviewer the request, impact, and rollback plan.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/human-approval.md">Review workflow →</a></article>
-      <article data-group="runtime"><h3>Alignment and guardrails</h3><p>Require independent purpose and consent evidence. Configure advisory risk review and rolling limits.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/intent-guardrails.md">Intent checks →</a></article>
-      <article data-group="runtime"><h3>Agent governance</h3><p>Manage registered agents, ownership, and tool permissions. Trace actions across runs.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/agent-inventory.md">Agent inventory →</a></article>
-      <article data-group="audit"><h3>Monitoring and incident response</h3><p>Track safety signals, pause a deployment, and record containment and recovery actions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/monitoring.md">Monitoring →</a></article>
-      <article data-group="audit"><h3>Audit and compliance</h3><p>Investigate decisions, export checkpoints, and map evidence to applicable controls.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/audit-exchange.md">Audit exchange →</a></article>
-      <article data-group="audit"><h3>Workload identity</h3><p>Separate operator, verifier, auditor, and ingestion access. Scope workload identity to deployments.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md">Identity and roles →</a></article>
-      <article data-group="audit"><h3>Recovery and operations</h3><p>Isolate pilot workspaces and verify journal continuity after backup and restore.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/recovery.md">Recovery →</a></article>
+    <div class="bento" id="capabilities">
+      <article class="card wide reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Policy and exact-action enforcement</h3><p>Authorize the exact bytes once through an HTTP or MCP gateway that holds the tool credential. Replays, swapped payloads and direct calls are refused.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/tool-gateway.md">Gateway →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Human approval</h3><p>Pause high-risk actions with the request, impact and rollback plan. Optional two-person quorum.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/human-approval.md">Review workflow →</a></article>
+      <article class="card reveal" data-group="model"><span class="tag model">Models</span><h3>Model assurance</h3><p>Track model versions, training disclosures, approved uses and client-data restrictions.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/model-assurance.md">Model evidence →</a></article>
+      <article class="card reveal" data-group="model"><span class="tag model">Models</span><h3>Continuous validation</h3><p>Require fresh, signed, held-out evaluation results before an action can run.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/validation-attestation.md">Validation →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>AI advisory review</h3><p>Independent AI reviewers can add caution or escalate. They can never approve an action.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/assurance-modes.md">Assurance modes →</a></article>
+      <article class="card wide reveal" data-group="audit"><span class="tag audit">Audit</span><h3>Explanations and tamper-evident evidence</h3><p>Every decision keeps its ordered check trace. The journal is hash-chained, exportable to auditors, and verifiable offline against trusted checkpoints.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/evidence-verification.md">Evidence →</a></article>
+      <article class="card reveal" data-group="runtime"><span class="tag runtime">Runtime</span><h3>Intent and rolling limits</h3><p>Require independent purpose and consent evidence. Cap repeated actions across runs.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/intent-guardrails.md">Intent checks →</a></article>
+      <article class="card reveal" data-group="audit"><span class="tag audit">Operations</span><h3>Monitoring and incidents</h3><p>Runtime signals can pause a deployment. Recovery needs independent verification.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/monitoring.md">Monitoring →</a></article>
+      <article class="card reveal" data-group="model"><span class="tag model">Research</span><h3>Interpretability records</h3><p>Preregistered experiments with provenance hashes and independent review. Context only, never authority.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/interpretability.md">Research evidence →</a></article>
+      <article class="card reveal" data-group="audit"><span class="tag audit">Identity</span><h3>Scoped identity</h3><p>Separate operator, verifier, auditor, advisor and ingest roles, with OIDC workload tokens.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/identity.md">Identity →</a></article>
     </div>
   </section>
-  <section class="shell deploy" id="deploy" aria-labelledby="deploy-title">
-    <h2 id="deploy-title">Choose your deployment path</h2>
-    <div class="deploy-options">
-      <details open><summary>Evaluate in a sandbox</summary><p>Run the guided demo and try a synthetic workflow before connecting business systems.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Sandbox setup →</a></details>
-      <details><summary>Deploy in your environment</summary><p>Install with Docker Compose or Node. Run an isolated workspace and validate recovery.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/packaging.md">Deployment options →</a></details>
-      <details><summary>Connect an agent or tool</summary><p>Start with MCP, HTTP, or the Node SDK and keep tool credentials at the gateway.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md">Integration guide →</a></details>
-      <details><summary>Start a regulated pilot</summary><p>Configure a banking, fintech, insurance, or cross-sector baseline and validate it with your control owners.</p><a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/regulated-pilot.md">Pilot guide →</a></details>
+
+  <section class="shell section" id="developers" aria-labelledby="dev-title">
+    <div class="split">
+      <div class="section-head reveal">
+        <p class="eyebrow">Developers</p>
+        <h2 id="dev-title">Wrap a tool call in a few lines</h2>
+        <p>Use the Node SDK, plain HTTP, or point an MCP client at the gateway. The tool runs only with a valid single-use claim.</p>
+        <a class="text-link" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/integration.md">API reference →</a>
+      </div>
+      <div class="code reveal">
+        <div class="tabs" role="tablist" aria-label="Integration examples">
+          <button type="button" role="tab" id="tab-node" aria-selected="true" aria-controls="panel-node">Node SDK</button>
+          <button type="button" role="tab" id="tab-http" aria-selected="false" aria-controls="panel-http" tabindex="-1">HTTP</button>
+          <button type="button" role="tab" id="tab-mcp" aria-selected="false" aria-controls="panel-mcp" tabindex="-1">MCP</button>
+          <button type="button" class="copy" id="copy">Copy</button>
+        </div>
+<pre role="tabpanel" id="panel-node" aria-labelledby="tab-node" tabindex="0"><code><span class="kw">import</span> { createCanaryClient } <span class="kw">from</span> <span class="st">'canary-assurance/client'</span>;
+<span class="kw">import</span> { createGovernedRuntime } <span class="kw">from</span> <span class="st">'canary-assurance/runtime'</span>;
+
+<span class="kw">const</span> runtime = createGovernedRuntime({
+  client: createCanaryClient({ baseUrl, key: ingestKey }),
+  scope: { deployment: <span class="st">'support-assistant'</span>, model: <span class="st">'support-model@1'</span>,
+    infrastructure: <span class="st">'private-pilot'</span>, harness: <span class="st">'node-adapter'</span>,
+    workflow: <span class="st">'support'</span>, tier: <span class="st">'sandbox'</span> },
+  agent: <span class="st">'support-agent'</span>,
+  allowedActions: [<span class="st">'prepare-note'</span>],
+  dispatch: ({ actionBytes }) =&gt; tools.prepareNote(actionBytes),
+});
+
+<span class="cm">// Runs only if Canary allows these exact bytes, once.</span>
+<span class="kw">await</span> runtime.execute({ id: randomUUID(), action: <span class="st">'prepare-note'</span>,
+  actionBytes: JSON.stringify({ note: <span class="st">'Sample response'</span> }) });</code></pre>
+<pre role="tabpanel" id="panel-http" aria-labelledby="tab-http" tabindex="0" hidden><code><span class="cm"># 1. Ask for a decision on the digest of the exact bytes</span>
+curl -X POST $CANARY_URL/api/gates \
+  -H <span class="st">"Authorization: Bearer $CANARY_INGEST_KEY"</span> \
+  -H <span class="st">"Content-Type: application/json"</span> \
+  -d <span class="st">'{"id":"attempt-42","deployment":"support-assistant",
+       "model":"support-model@1","infrastructure":"private-pilot",
+       "harness":"node-adapter","workflow":"support","tier":"sandbox",
+       "action":"prepare-note","actionDigest":"&lt;sha256 of bytes&gt;"}'</span>
+
+<span class="cm"># 2. Claim it once, right before dispatch (201 means go)</span>
+curl -X POST $CANARY_URL/api/claims  <span class="cm"># same body</span>
+
+<span class="cm"># 3. Report the outcome to close the record</span>
+curl -X POST $CANARY_URL/api/events</code></pre>
+<pre role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" tabindex="0" hidden><code><span class="cm">// MCP tools/call through the Canary gateway</span>
+{
+  <span class="st">"jsonrpc"</span>: <span class="st">"2.0"</span>, <span class="st">"id"</span>: 1, <span class="st">"method"</span>: <span class="st">"tools/call"</span>,
+  <span class="st">"params"</span>: {
+    <span class="st">"name"</span>: <span class="st">"canary_execute"</span>,
+    <span class="st">"arguments"</span>: {
+      <span class="st">"id"</span>: <span class="st">"attempt-42"</span>,
+      <span class="st">"actionJson"</span>: <span class="st">"{\"to\":\"ops\",\"body\":\"hello\"}"</span>
+    }
+  }
+}
+<span class="cm">// The gateway checks payload rules, gets a claim,
+// and forwards the exact bytes with the tool's own key.</span></code></pre>
+      </div>
     </div>
   </section>
-  <section class="shell getting-started" aria-labelledby="start-title">
-    <div>
-      <h2 id="start-title">Run Canary in your environment</h2>
-      <p>Install with Docker Compose or Node, then validate a governed action, verify its audit record, and rehearse recovery.</p>
+
+  <section class="shell stats" aria-label="Canary in numbers">
+    <div class="stat reveal"><b data-count="14">14</b><span>ordered admission checks</span></div>
+    <div class="stat reveal"><b data-count="1">1</b><span>use per claim, for exact bytes</span></div>
+    <div class="stat reveal"><b data-count="0">0</b><span>runtime dependencies</span></div>
+    <div class="stat reveal"><b data-count="10">10</b><span>local evidence gates</span></div>
+  </section>
+
+  <section class="shell section" id="deploy" aria-labelledby="deploy-title">
+    <div class="section-head reveal">
+      <p class="eyebrow">Get started</p>
+      <h2 id="deploy-title">Choose your path</h2>
     </div>
-    <div class="start-links">
+    <div class="paths">
+      <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md"><span class="path-n">01</span><h3>Evaluate in a sandbox</h3><p>Run the guided demo and a synthetic workflow before connecting anything.</p><span class="go" aria-hidden="true">→</span></a>
+      <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/packaging.md"><span class="path-n">02</span><h3>Deploy in your environment</h3><p>Docker Compose or Node. Isolated workspaces and verified recovery.</p><span class="go" aria-hidden="true">→</span></a>
+      <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/mcp-connectors.md"><span class="path-n">03</span><h3>Connect an agent or tool</h3><p>MCP, HTTP or the Node SDK, with tool credentials kept at the gateway.</p><span class="go" aria-hidden="true">→</span></a>
+      <a class="path reveal" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/regulated-pilot.md"><span class="path-n">04</span><h3>Start a regulated pilot</h3><p>Banking, fintech, insurance or cross-sector baselines, validated with your control owners.</p><span class="go" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="shell cta reveal" aria-labelledby="cta-title">
+    <img class="cta-mark" src="mark.svg" alt="" width="56" height="56">
+    <h2 id="cta-title">Put a gate in front of your agents</h2>
+    <p>Open source, self-hosted and pilot-ready. Not yet proven in production, so start with one workflow.</p>
+    <div class="actions">
       <a class="button primary" href="https://github.com/bijit-ghosh/Canary/blob/main/docs/client-installation.md">Installation guide <span aria-hidden="true">→</span></a>
-      <a class="button secondary" href="https://github.com/bijit-ghosh/Canary/releases">View releases <span aria-hidden="true">→</span></a>
+      <a class="button ghost" href="https://github.com/bijit-ghosh/Canary/releases">View releases <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
-<footer class="shell footer"><a class="brand" href="./"><img src="mark.svg" alt="" width="24" height="24">Canary</a><a href="https://github.com/bijit-ghosh/Canary">GitHub →</a><a href="https://github.com/bijit-ghosh/Canary/releases">Releases →</a></footer>
+
+<footer class="shell footer">
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="22" height="22">Canary</a>
+  <span class="footer-note">MIT licensed · Independent assurance for autonomous AI actions</span>
+  <a href="https://github.com/bijit-ghosh/Canary">GitHub</a>
+  <a href="https://github.com/bijit-ghosh/Canary/tree/main/docs">Docs</a>
+  <a href="https://github.com/bijit-ghosh/Canary/releases">Releases</a>
+</footer>
 </body>
 </html>

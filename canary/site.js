@@ -1,36 +1,378 @@
-const scenarios = {
-  support: ['Prepare a support note', 'Policy and evidence pass', 'Issues a single-use authorization',
-    'Saves the note', 'Returns the outcome', 'allow', 'Allowed', 'Journal records the decision, claim, and outcome.'],
-  refund: ['Issue a high-value refund', 'Human review required', 'Shows the amount, impact, and rollback plan',
-    'Waits for approval', 'No refund has been issued', 'review', 'Pending review', 'The review request appears in the operator queue.'],
-  evidence: ['Use a model with expired evidence', 'Required evaluation has expired', 'Refuses execution authorization',
-    'Receives no request', 'The action is blocked', 'block', 'Blocked', 'Journal records which evidence needs renewal.'],
-  hold: ['Send a tool request during a hold', 'Deployment hold is active', 'Refuses a new execution claim',
-    'Receives no request', 'Waits for incident resolution', 'block', 'Held', 'Operators can record containment and verifiers can review recovery.'],
-};
-const flow = document.querySelector('#decision-flow');
-const badge = document.querySelector('#decision-badge');
-const scenarioButtons = document.querySelectorAll('[data-scenario]');
-const fields = ['request-title', 'decision-title', 'decision-detail', 'outcome-title', 'outcome-detail']
-  .map(id => document.getElementById(id));
-let flowAnimation;
-for (const button of scenarioButtons) {
-  button.addEventListener('click', () => {
-    const values = scenarios[button.dataset.scenario];
-    for (const option of scenarioButtons) option.setAttribute('aria-pressed', String(option === button));
-    fields.forEach((element, index) => { element.textContent = values[index]; });
-    flow.dataset.state = values[5];
-    badge.dataset.state = values[5];
-    badge.textContent = values[6];
-    document.querySelector('#evidence-detail').textContent = values[7];
-    flow.classList.remove('is-running');
-    cancelAnimationFrame(flowAnimation);
-    flowAnimation = requestAnimationFrame(() => {
-      flowAnimation = requestAnimationFrame(() => flow.classList.add('is-running'));
-    });
-  });
+document.documentElement.classList.add('js');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = selector => document.querySelector(selector);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
+const encoder = new TextEncoder();
+async function sha256(text) {
+  if (!crypto.subtle) return 'unavailable'.padEnd(64, '0');
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(text)));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+/* Scroll progress, sticky nav and the "How it works" line */
+const progress = $('#progress');
+const navWrap = $('.nav-wrap');
+const steps = $('#steps');
+const stepItems = [...document.querySelectorAll('.step')];
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  navWrap.classList.toggle('scrolled', scrollY > 12);
+  const box = steps.getBoundingClientRect();
+  const amount = Math.min(1, Math.max(0, (innerHeight * .75 - box.top) / (box.height + innerHeight * .2)));
+  steps.style.setProperty('--line', amount.toFixed(3));
+  stepItems.forEach((step, index) => step.classList.toggle('lit', amount >= index / (stepItems.length - 1) - .02));
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+
+/* Scroll reveal with a small stagger per group */
+const revealObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('in');
+    revealObserver.unobserve(entry.target);
+  }
+}, { rootMargin: '0px 0px -8% 0px' });
+for (const parent of new Set([...document.querySelectorAll('.reveal')].map(element => element.parentElement))) {
+  [...parent.children].filter(child => child.classList.contains('reveal'))
+    .forEach((child, index) => child.style.setProperty('--d', Math.min(index, 6) * 0.07 + 's'));
+}
+document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
+
+/* Typed headline */
+const typed = $('#typed');
+const phrases = ['move money', 'touch customer data', 'call your tools', 'reach production', 'happen'];
+(async function type() {
+  if (reducedMotion.matches) { typed.textContent = 'reach your systems'; return; }
+  for (let index = 0; ; index = (index + 1) % phrases.length) {
+    const phrase = phrases[index];
+    for (let length = typed.textContent.length; length > 0; length--) { typed.textContent = typed.textContent.slice(0, -1); await sleep(32); }
+    for (let length = 1; length <= phrase.length; length++) { typed.textContent = phrase.slice(0, length); await sleep(62); }
+    await sleep(index === phrases.length - 1 ? 2600 : 1800);
+  }
+})();
+
+/* Hero decision stream */
+const canvas = $('#stream');
+const context = canvas.getContext('2d');
+const gateMark = $('.gate-mark');
+const counts = { allow: 0, review: 0, block: 0, journal: 0 };
+const counterElements = { allow: $('#c-allow'), review: $('#c-review'), block: $('#c-block'), journal: $('#c-journal') };
+const palette = { pending: '#f2c94c', allow: '#7fe0c8', review: '#b49cff', block: '#ff8a9a' };
+let particles = [];
+let streamVisible = true;
+let streamFrame;
+let lastSpawn = 0;
+let flashTimer;
+function bump(kind) {
+  counts[kind]++;
+  counts.journal += kind === 'allow' ? 3 : 1;
+  for (const key of Object.keys(counts)) counterElements[key].textContent = counts[key].toLocaleString();
+}
+function flash(kind) {
+  if (kind === 'allow') return;
+  gateMark.classList.remove('flash-review', 'flash-block');
+  gateMark.classList.add('flash-' + kind);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => gateMark.classList.remove('flash-' + kind), 260);
+}
+function spawn(width, height) {
+  const roll = Math.random();
+  particles.push({
+    x: -10, y: height * (0.2 + Math.random() * 0.6), lane: Math.random(),
+    speed: 1.1 + Math.random() * 0.9, fate: roll < 0.68 ? 'allow' : roll < 0.84 ? 'review' : 'block',
+    state: 'pending', life: 1, angle: Math.random() * Math.PI * 2, trail: [],
+  });
+}
+function drawStream(time) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+  }
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.clearRect(0, 0, width, height);
+  const gateX = width / 2;
+  const gateY = height / 2;
+
+  // Guide rails converging on the gate and fanning out to systems.
+  context.lineWidth = 1;
+  for (let lane = 0; lane < 7; lane++) {
+    const y = height * (0.16 + lane * 0.113);
+    const gradient = context.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, '#b49cff00');
+    gradient.addColorStop(0.45, '#b49cff26');
+    gradient.addColorStop(0.55, '#7fe0c826');
+    gradient.addColorStop(1, '#7fe0c800');
+    context.strokeStyle = gradient;
+    context.beginPath();
+    context.moveTo(0, y);
+    context.bezierCurveTo(width * 0.3, y, width * 0.38, gateY, gateX, gateY);
+    context.bezierCurveTo(width * 0.62, gateY, width * 0.7, y, width, y);
+    context.stroke();
+  }
+  // Pulsing ring around the gate.
+  const pulse = (time / 1600) % 1;
+  context.strokeStyle = `rgba(242,201,76,${0.35 * (1 - pulse)})`;
+  context.beginPath();
+  context.arc(gateX, gateY, 30 + pulse * 46, 0, Math.PI * 2);
+  context.stroke();
+
+  if (time - lastSpawn > 260 && particles.length < 60) { spawn(width, height); lastSpawn = time; }
+  for (const particle of particles) {
+    if (particle.state === 'pending') {
+      const remaining = gateX - particle.x;
+      particle.x += particle.speed * 2.2;
+      particle.y += (gateY - particle.y) * Math.min(1, 2.4 / Math.max(remaining, 8));
+      if (particle.x >= gateX - 4) {
+        particle.state = particle.fate;
+        particle.x = gateX;
+        particle.y = gateY;
+        particle.targetY = height * (0.16 + Math.floor(particle.lane * 7) * 0.113);
+        bump(particle.fate);
+        flash(particle.fate);
+      }
+    } else if (particle.state === 'allow') {
+      particle.x += particle.speed * 2.4;
+      particle.y += (particle.targetY - particle.y) * 0.035;
+      if (particle.x > width + 10) particle.life = 0;
+    } else if (particle.state === 'review') {
+      particle.angle += 0.06;
+      const radius = 40 + Math.sin(particle.angle * 0.5) * 6;
+      particle.x = gateX + Math.cos(particle.angle) * radius;
+      particle.y = gateY + Math.sin(particle.angle) * radius * 0.55;
+      particle.life -= 0.006;
+    } else {
+      particle.x -= particle.speed * 1.6;
+      particle.y += Math.sin(particle.angle) * 1.4;
+      particle.life -= 0.03;
+    }
+    particle.trail.push([particle.x, particle.y]);
+    if (particle.trail.length > 14) particle.trail.shift();
+    const color = palette[particle.state];
+    context.globalAlpha = Math.max(0, particle.life) * 0.5;
+    context.strokeStyle = color;
+    context.lineWidth = 2;
+    context.beginPath();
+    particle.trail.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
+    context.stroke();
+    context.globalAlpha = Math.max(0, particle.life);
+    context.fillStyle = color;
+    context.shadowColor = color;
+    context.shadowBlur = 12;
+    context.beginPath();
+    context.arc(particle.x, particle.y, particle.state === 'pending' ? 2.6 : 3.2, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+  }
+  context.globalAlpha = 1;
+  particles = particles.filter(particle => particle.life > 0);
+}
+function streamTick(time) {
+  drawStream(time);
+  streamFrame = requestAnimationFrame(streamTick);
+}
+function syncStream() {
+  cancelAnimationFrame(streamFrame);
+  if (!context || document.hidden || !streamVisible) return;
+  if (reducedMotion.matches) {
+    // A still frame with a few requests already decided.
+    particles = [];
+    for (let index = 0; index < 18; index++) {
+      const { width, height } = canvas.getBoundingClientRect();
+      spawn(width, height);
+      particles.at(-1).x = width * (index / 18) * 0.95;
+    }
+    drawStream(0);
+  } else {
+    streamFrame = requestAnimationFrame(streamTick);
+  }
+}
+if (context) {
+  // Start with requests already in flight so the counters move right away.
+  const box = canvas.getBoundingClientRect();
+  for (let index = 0; index < 14; index++) {
+    spawn(box.width, box.height);
+    particles.at(-1).x = box.width * 0.48 * (index / 14);
+  }
+  new IntersectionObserver(([entry]) => { streamVisible = entry.isIntersecting; syncStream(); }).observe(canvas);
+  document.addEventListener('visibilitychange', syncStream);
+  reducedMotion.addEventListener('change', syncStream);
+}
+
+/* Decision lab: the real admission checks, in order */
+const checks = ['deployment_policy', 'deployment_scope', 'tier', 'incident_hold', 'deployment_pause',
+  'approval_revocation', 'human_review_queue', 'validation_freshness', 'intent_attestation', 'agent_revision',
+  'action_control', 'execution_path', 'prior_approval', 'semantic_review'];
+const scenarios = {
+  support: { request: 'Prepare a support note', bytes: '{"ticket":"SAMPLE-1","note":"Sample response"}',
+    state: 'allow', badge: 'Allowed', decision: 'All 14 checks pass', detail: 'Issues a single-use claim for these exact bytes',
+    outcome: 'Saves the note', outcomeDetail: 'Outcome reported back to Canary' },
+  refund: { request: 'Refund $4,800 to a customer', bytes: '{"order":"A-1043","refund":4800}',
+    failAt: 'prior_approval', reason: 'Missing or invalid prior approval', mark: 'esc',
+    state: 'review', badge: 'Held for review', decision: 'Human approval required', detail: 'A reviewer sees the exact request, impact and rollback plan',
+    outcome: 'Waits for approval', outcomeDetail: 'No refund has been issued' },
+  evidence: { request: 'Summarize a claim file', bytes: '{"claim":"C-77","task":"summarize"}',
+    failAt: 'validation_freshness', reason: 'Fresh passing validation required: capability', mark: 'fail',
+    state: 'block', badge: 'Blocked', decision: 'Evaluation evidence expired', detail: 'No claim is issued until a verifier records a fresh pass',
+    outcome: 'Receives nothing', outcomeDetail: 'The action never reaches the system' },
+  intent: { request: 'Email a marketing offer', bytes: '{"to":"customer-19","template":"offer"}',
+    failAt: 'intent_attestation', reason: 'Missing or mismatched current consent attestation', mark: 'fail',
+    state: 'block', badge: 'Blocked', decision: 'No consent on record', detail: 'Purpose and consent need an independent attestation',
+    outcome: 'Receives nothing', outcomeDetail: 'The email is never sent' },
+  hold: { request: 'Update a customer record', bytes: '{"customer":"C-19","field":"address"}',
+    failAt: 'incident_hold', reason: 'Active safety incident', mark: 'fail',
+    state: 'block', badge: 'Held', decision: 'Deployment is on hold', detail: 'An open incident blocks new gates and unused claims',
+    outcome: 'Receives nothing', outcomeDetail: 'Waits for independent recovery' },
+};
+const labFlow = $('#lab-flow');
+const traceList = $('#trace');
+const badge = $('#decision-badge');
+const scenarioButtons = document.querySelectorAll('[data-scenario]');
+let labRun = 0;
+traceList.innerHTML = checks.map(check => `<li data-check="${check}"><span>${check}</span><span class="r"></span></li>`).join('');
+const traceItems = [...traceList.children];
+async function runScenario(name) {
+  const run = ++labRun;
+  const scenario = scenarios[name];
+  for (const option of scenarioButtons) option.setAttribute('aria-pressed', String(option.dataset.scenario === name));
+  $('#request-title').textContent = scenario.request;
+  $('#request-digest').textContent = 'sha256: ' + (await sha256(scenario.bytes));
+  $('#decision-title').textContent = 'Checking…';
+  $('#decision-detail').textContent = 'Running admission checks in order';
+  $('#outcome-title').textContent = '—';
+  $('#outcome-detail').textContent = 'Waiting for a decision';
+  badge.dataset.state = 'review';
+  badge.textContent = 'Evaluating';
+  labFlow.dataset.state = 'pending';
+  labFlow.classList.remove('run-a', 'run-b');
+  for (const item of traceItems) { item.className = ''; item.querySelector('.r').textContent = ''; }
+  void labFlow.offsetWidth;
+  labFlow.classList.add('run-a');
+  await sleep(450);
+  let failed = false;
+  for (const item of traceItems) {
+    if (run !== labRun) return;
+    if (failed) { item.className = 'skip'; item.querySelector('.r').textContent = 'not evaluated'; continue; }
+    item.className = 'active';
+    await sleep(85);
+    if (item.dataset.check === scenario.failAt) {
+      failed = true;
+      item.className = scenario.mark;
+      item.querySelector('.r').textContent = scenario.mark === 'esc' ? 'escalate' : 'fail';
+      item.title = scenario.reason;
+      item.querySelector('span').textContent = item.dataset.check + ' · ' + scenario.reason;
+    } else {
+      item.className = 'pass';
+      item.querySelector('.r').textContent = 'pass';
+      item.title = '';
+      item.querySelector('span').textContent = item.dataset.check;
+    }
+  }
+  if (run !== labRun) return;
+  labFlow.dataset.state = scenario.state;
+  badge.dataset.state = scenario.state;
+  badge.textContent = scenario.badge;
+  $('#decision-title').textContent = scenario.decision;
+  $('#decision-detail').textContent = scenario.detail;
+  if (scenario.state === 'allow') { labFlow.classList.add('run-b'); await sleep(450); }
+  if (run !== labRun) return;
+  $('#outcome-title').textContent = scenario.outcome;
+  $('#outcome-detail').textContent = scenario.outcomeDetail;
+}
+for (const button of scenarioButtons) button.addEventListener('click', () => runScenario(button.dataset.scenario));
+let labStarted = false;
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && !labStarted) { labStarted = true; runScenario('support'); }
+}, { threshold: 0.35 }).observe(labFlow);
+
+/* Tamper-evident journal with real SHA-256 */
+const chainElement = $('#chain');
+const status = $('#j-status');
+const tamperButton = $('#j-tamper');
+const kinds = ['gate.decision · allow', 'execution.claimed', 'outcome.reported · succeeded', 'gate.decision · deny',
+  'approval.requested', 'approval.decided · approved', 'validation.recorded · pass', 'incident.opened', 'incident.resolved'];
+let journal = [];
+let tampered = false;
+async function entryHash(entry) {
+  return sha256(JSON.stringify({ seq: entry.seq, kind: entry.kind, data: entry.data, previous_hash: entry.previous }));
+}
+function renderBlock(entry) {
+  const element = document.createElement('div');
+  element.className = 'jblock';
+  element.dataset.seq = entry.seq;
+  element.innerHTML = `<span class="seq">${entry.seq}</span><span class="kind"></span><span class="h"><b>prev</b> ${entry.previous.slice(0, 24)}…</span><span class="h"><b>hash</b> ${entry.hash.slice(0, 24)}…</span>`;
+  element.querySelector('.kind').textContent = entry.kind;
+  return element;
+}
+async function addEntry(kind) {
+  const previous = journal.length ? journal.at(-1).hash : '0'.repeat(64);
+  const entry = { seq: journal.length + 1, kind: kind ?? kinds[Math.floor(Math.random() * kinds.length)],
+    data: `attempt-${Math.random().toString(16).slice(2, 8)}`, previous };
+  entry.hash = await entryHash(entry);
+  journal.push(entry);
+  chainElement.append(renderBlock(entry));
+  chainElement.scrollTop = chainElement.scrollHeight;
+}
+async function verify() {
+  status.classList.remove('bad');
+  status.textContent = 'Verifying…';
+  let previous = '0'.repeat(64);
+  for (const entry of journal) {
+    const element = chainElement.querySelector(`[data-seq="${entry.seq}"]`);
+    element.classList.add('checking');
+    await sleep(110);
+    element.classList.remove('checking');
+    if (entry.previous !== previous) return fail(element, 'Previous hash mismatch at entry ' + entry.seq + '.');
+    if ((await entryHash(entry)) !== entry.hash) return fail(element, 'Entry hash mismatch at entry ' + entry.seq + '.');
+    element.classList.add('ok');
+    previous = entry.hash;
+  }
+  status.textContent = `Chain verified · ${journal.length} entries · trusted through ${journal.length}.`;
+  function fail(element, message) {
+    element.classList.add('broken');
+    element.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    status.classList.add('bad');
+    status.textContent = 'Verification failed. ' + message;
+  }
+}
+async function resetJournal() {
+  journal = [];
+  chainElement.replaceChildren();
+  tampered = false;
+  tamperButton.textContent = 'Tamper with an entry';
+  for (const kind of ['gate.decision · allow', 'execution.claimed', 'outcome.reported · succeeded', 'gate.decision · deny']) await addEntry(kind);
+  status.classList.remove('bad');
+  status.textContent = 'Chain verified · 4 entries.';
+}
+$('#j-add').addEventListener('click', async () => {
+  for (const element of chainElement.querySelectorAll('.ok')) element.classList.remove('ok');
+  await addEntry();
+  if (!tampered) status.textContent = `Recorded entry ${journal.length}. Verify to check the chain.`;
+});
+tamperButton.addEventListener('click', async () => {
+  if (tampered) return resetJournal();
+  const victim = journal[Math.max(0, journal.length - 3)];
+  victim.kind = 'gate.decision · allow (edited)';
+  victim.data = 'attempt-forged';
+  const element = chainElement.querySelector(`[data-seq="${victim.seq}"]`);
+  element.classList.add('tampered');
+  element.querySelector('.kind').textContent = victim.kind;
+  tampered = true;
+  tamperButton.textContent = 'Reset chain';
+  status.classList.remove('bad');
+  status.textContent = `Entry ${victim.seq} was edited, but its stored hash was not. Run verify.`;
+});
+$('#j-verify').addEventListener('click', () => {
+  for (const element of chainElement.querySelectorAll('.ok,.broken')) element.classList.remove('ok', 'broken');
+  verify();
+});
+resetJournal();
+
+/* Capability filter and cursor glow */
 const filters = document.querySelectorAll('[data-category]');
 const cards = document.querySelectorAll('#capabilities [data-group]');
 for (const filter of filters) {
@@ -40,59 +382,62 @@ for (const filter of filters) {
     for (const card of cards) card.hidden = category !== 'all' && card.dataset.group !== category;
   });
 }
-
-const canvas = document.querySelector('#signal-field');
-const context = canvas.getContext('2d');
-if (context) {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const particles = Array.from({ length: 72 }, (_, index) => ({
-    phase: (index * .61803398875) % 1,
-    layer: index % 3,
-    offset: Math.sin(index * 12.9) * 29,
-  }));
-  let frame;
-  let visible = true;
-  function paint(time) {
-    const { width, height } = canvas.getBoundingClientRect();
-    const scale = Math.min(devicePixelRatio, 2);
-    const pixelWidth = Math.round(width * scale);
-    const pixelHeight = Math.round(height * scale);
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-    }
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.clearRect(0, 0, width, height);
-    const colors = ['#baa0ff', '#ffe18b', '#8fe4d3'];
-    for (const particle of particles) {
-      const phase = (particle.phase + time * (.000055 + particle.layer * .000019)) % 1;
-      const x = width * phase;
-      const wave = Math.sin(phase * Math.PI * 2 + particle.layer) * height * .13;
-      const y = height * (.42 + particle.layer * .15) + wave + particle.offset;
-      context.globalAlpha = Math.sin(phase * Math.PI) * .54;
-      context.fillStyle = colors[particle.layer];
-      context.beginPath();
-      context.arc(x, y, particle.layer === 1 ? 1.8 : 1.2, 0, Math.PI * 2);
-      context.fill();
-    }
-    context.globalAlpha = 1;
-  }
-  function tick(time) {
-    paint(time);
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    if (document.hidden || !visible) return;
-    if (reducedMotion.matches) paint(0);
-    else frame = requestAnimationFrame(tick);
-  }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(canvas);
-  reducedMotion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  window.addEventListener('resize', () => { if (reducedMotion.matches && visible) paint(0); });
-  sync();
+for (const card of cards) {
+  card.addEventListener('pointermove', event => {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty('--mx', event.clientX - box.left + 'px');
+    card.style.setProperty('--my', event.clientY - box.top + 'px');
+  });
 }
+
+/* Code tabs and copy */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function selectTab(tab) {
+  for (const other of tabs) {
+    const selected = other === tab;
+    other.setAttribute('aria-selected', String(selected));
+    other.tabIndex = selected ? 0 : -1;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', event => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    const next = tabs[(index + step + tabs.length) % tabs.length];
+    selectTab(next);
+    next.focus();
+  });
+});
+const copyButton = $('#copy');
+copyButton.addEventListener('click', async () => {
+  const panel = document.querySelector('[role=tabpanel]:not([hidden])');
+  try {
+    await navigator.clipboard.writeText(panel.innerText);
+    copyButton.textContent = 'Copied';
+    copyButton.classList.add('done');
+  } catch {
+    copyButton.textContent = 'Select and copy';
+  }
+  setTimeout(() => { copyButton.textContent = 'Copy'; copyButton.classList.remove('done'); }, 1600);
+});
+
+/* Count-up stats */
+const statObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    statObserver.unobserve(entry.target);
+    const target = Number(entry.target.dataset.count);
+    if (reducedMotion.matches || target === 0) { entry.target.textContent = target; continue; }
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - start) / 1100);
+      entry.target.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    entry.target.textContent = '0';
+    requestAnimationFrame(step);
+  }
+}, { threshold: 0.6 });
+document.querySelectorAll('[data-count]').forEach(element => statObserver.observe(element));
