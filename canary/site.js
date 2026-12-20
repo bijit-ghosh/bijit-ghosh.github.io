@@ -786,3 +786,131 @@ teamTabs.forEach((tab, index) => {
     next.focus();
   });
 });
+
+/* Command palette */
+const palDialog = $('#palette');
+const palInput = $('#palette-input');
+const palList = $('#palette-list');
+const palOpenBtn = $('#palette-open');
+const DOCS = 'https://github.com/bijit-ghosh/Canary/blob/main/';
+const palItems = [
+  ...[...document.querySelectorAll('main section[id][aria-labelledby]')].map(section => ({
+    group: 'Sections',
+    label: document.getElementById(section.getAttribute('aria-labelledby')).textContent.trim(),
+    hint: section.querySelector('.eyebrow')?.textContent.trim() || '',
+    keys: section.id + ' ' + (section.id === 'compare' ? 'comparison guardrails logging iam' : ''),
+    run: () => { section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + section.id); }
+  })),
+  ...[
+    ['Installation guide', 'docs/client-installation.md'], ['API reference', 'docs/integration.md'],
+    ['Tool gateway', 'docs/tool-gateway.md'], ['MCP connectors', 'docs/mcp-connectors.md'],
+    ['Human approval', 'docs/human-approval.md'], ['Evidence verification', 'docs/evidence-verification.md'],
+    ['Regulated pilot', 'docs/regulated-pilot.md'], ['Changelog', 'CHANGELOG.md'], ['Security policy', 'SECURITY.md']
+  ].map(([label, path]) => ({ group: 'Documentation', label, hint: 'GitHub', run: () => { location.href = DOCS + path; } })),
+  { group: 'Actions', label: 'Switch theme', hint: 'Light / dark', run: () => themeToggle.click() },
+  { group: 'Actions', label: 'Copy quickstart commands', hint: 'Clipboard', run: () => $('#term-copy').click() },
+  { group: 'Actions', label: 'Run the live demo', hint: 'Demo', run: () => { $('#lab').scrollIntoView(); $('#lab button')?.focus({ preventScroll: true }); } },
+  { group: 'Actions', label: 'Open the repository', hint: 'GitHub', run: () => { location.href = 'https://github.com/bijit-ghosh/Canary'; } }
+];
+let palShown = [];
+let palActive = 0;
+let palReturn = null;
+
+function palRender() {
+  const query = palInput.value.trim().toLowerCase();
+  palShown = palItems.filter(item => !query || (item.label + ' ' + item.hint + ' ' + item.group + ' ' + (item.keys || '')).toLowerCase().includes(query));
+  palActive = Math.min(palActive, Math.max(palShown.length - 1, 0));
+  palList.replaceChildren();
+  if (!palShown.length) {
+    const empty = document.createElement('li');
+    empty.className = 'pal-empty';
+    empty.setAttribute('role', 'presentation');
+    empty.textContent = 'No matches. Try “gateway”, “audit” or “theme”.';
+    palList.append(empty);
+    palInput.removeAttribute('aria-activedescendant');
+    return;
+  }
+  let group = '';
+  palShown.forEach((item, index) => {
+    if (item.group !== group) {
+      group = item.group;
+      const head = document.createElement('li');
+      head.className = 'pal-group';
+      head.setAttribute('role', 'presentation');
+      head.textContent = group;
+      palList.append(head);
+    }
+    const option = document.createElement('li');
+    option.className = 'pal-opt';
+    option.id = 'pal-' + index;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', String(index === palActive));
+    const icon = document.createElement('span');
+    icon.className = 'pi';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = item.group === 'Sections' ? '#' : item.group === 'Documentation' ? '↗' : '›';
+    const label = document.createElement('b');
+    label.textContent = item.label;
+    const hint = document.createElement('small');
+    hint.textContent = item.hint;
+    option.append(icon, label, hint);
+    option.addEventListener('mousemove', () => { if (palActive !== index) { palActive = index; palMark(); } });
+    option.addEventListener('click', () => palRun(index));
+    palList.append(option);
+  });
+  palMark();
+}
+function palMark() {
+  palList.querySelectorAll('.pal-opt').forEach(option => option.setAttribute('aria-selected', String(option.id === 'pal-' + palActive)));
+  const active = document.getElementById('pal-' + palActive);
+  if (active) { palInput.setAttribute('aria-activedescendant', active.id); active.scrollIntoView({ block: 'nearest' }); }
+}
+function palOpen() {
+  if (palDialog.open) return;
+  palReturn = document.activeElement;
+  palInput.value = '';
+  palActive = 0;
+  palRender();
+  palDialog.showModal();
+  palInput.focus();
+}
+function palClose() {
+  if (!palDialog.open) return;
+  palDialog.close();
+}
+function palRun(index) {
+  const item = palShown[index];
+  if (!item) return;
+  palReturn = null;
+  palDialog.close();
+  item.run();
+}
+palDialog.addEventListener('close', () => { if (palReturn && document.contains(palReturn)) palReturn.focus(); palReturn = null; });
+palDialog.addEventListener('click', event => { if (event.target === palDialog) palClose(); });
+palInput.addEventListener('input', () => { palActive = 0; palRender(); });
+palInput.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (!palShown.length) return;
+    palActive = (palActive + (event.key === 'ArrowDown' ? 1 : -1) + palShown.length) % palShown.length;
+    palMark();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    palRun(palActive);
+  }
+});
+palOpenBtn.addEventListener('click', palOpen);
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  $('#palette-kbd').textContent = '⌘K';
+  palOpenBtn.setAttribute('aria-label', 'Quick jump (Command K)');
+}
+document.addEventListener('keydown', event => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); palDialog.open ? palClose() : palOpen(); }
+  else if (event.key === '/' && !typing && !palDialog.open) { event.preventDefault(); palOpen(); }
+});
+
+/* Print: show every FAQ answer and team panel */
+const printOpened = [];
+addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item:not([open])').forEach(item => { item.open = true; printOpened.push(item); }));
+addEventListener('afterprint', () => { printOpened.splice(0).forEach(item => { item.open = false; }); });
