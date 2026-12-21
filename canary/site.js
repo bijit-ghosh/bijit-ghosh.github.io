@@ -1205,3 +1205,65 @@ ipTabs.forEach((tab, index) => {
     next.focus();
   });
 });
+
+/* Assurance profile configurator: mirrors coverage() in src/assurance-profile.js */
+const pfDefaults = { approvals: 'per-control', approvalQuorum: '1', semanticReview: 'off', runtimeMonitor: 'record',
+  evaluationEvidence: 'optional', executionPath: 'any', signedValidation: 'optional' };
+const pfStrict = { approvals: 'all', approvalQuorum: '2', semanticReview: 'required', runtimeMonitor: 'hold',
+  evaluationEvidence: 'required', executionPath: 'gateway', signedValidation: 'required' };
+const pfList = $('#pf-list');
+let pfPrevious = {};
+function pfValue(name) { return document.querySelector(`input[name="pf-${name}"]:checked`).value; }
+function pfBoundaries(profile, controlled, keys) {
+  const signed = keys || profile.signedValidation === 'required';
+  return [
+    ['deterministic_admission', 'enforced', 'Scope, tier, incident, pause, validation freshness, controls and agent revision are checked at gate and claim.'],
+    ['single_use_claim', 'enforced', 'One claim per attempt bound to the exact action digest; a gate requested by a named principal can be claimed only by that principal.'],
+    ['execution_path', profile.executionPath === 'gateway' ? 'enforced' : 'disabled', profile.executionPath === 'gateway'
+      ? 'Gates and claims must come from an ingest principal registered as a gateway.' : 'Any ingest credential can request admission.'],
+    ['audit_journal', 'enforced', 'Hash-chained journal is always on; it cannot be disabled because every other claim depends on it.'],
+    ['human_approval', profile.approvals === 'all' ? 'enforced' : controlled ? 'partial' : 'disabled',
+      (profile.approvals === 'all' ? 'Every action in this deployment requires a digest-bound approval.'
+        : 'Approval required only for controlled actions' + (controlled ? '.' : ': none.')) +
+      (profile.approvalQuorum === '2' ? ' Approvals need two distinct reviewers through the review queue.' : '')],
+    ['semantic_review', profile.semanticReview === 'required' ? 'enforced' : profile.semanticReview === 'advisory' ? 'observing' : 'disabled',
+      profile.semanticReview === 'off' ? 'Advisory risk assessments are not consulted.'
+        : 'At least 1 assessor from 1 family; escalate at high risk, below 0.6 confidence, or on disagreement.' +
+          (profile.semanticReview === 'advisory' ? ' Recorded and explained only; never blocks.' : ' Escalations require a later human approval; advisors can never allow an action.')],
+    ['runtime_monitor', profile.runtimeMonitor === 'hold' ? 'enforced' : 'observing', profile.runtimeMonitor === 'hold'
+      ? 'High or critical runtime signals open an incident that blocks new admissions and claims.' : 'Runtime signals are journaled but do not hold admission.'],
+    ['evaluation_evidence', profile.evaluationEvidence === 'required' ? 'enforced' : 'optional', profile.evaluationEvidence === 'required'
+      ? 'Passing validations must carry held-out evaluation metadata that meets its threshold.' : 'Structured evaluation metadata is accepted but not required.'],
+    ['signed_validation', signed ? 'enforced' : 'disabled', keys ? 'Validations require an Ed25519 attestation from an enrolled key.'
+      : signed ? 'Signed validation is required but no keys are configured, so validations are untrusted (fail closed).' : 'Unsigned validation is accepted.']
+  ];
+}
+function renderProfile() {
+  const profile = Object.fromEntries(Object.keys(pfDefaults).map(key => [key, pfValue(key)]));
+  const rows = pfBoundaries(profile, $('#pf-controlled').checked, $('#pf-keys').checked);
+  pfList.replaceChildren(...rows.map(([control, state, detail]) => {
+    const item = document.createElement('li');
+    const name = document.createElement('code'); name.textContent = control;
+    const chip = document.createElement('span'); chip.className = 'pf-state ' + state; chip.textContent = state;
+    const text = document.createElement('p'); text.textContent = detail;
+    item.append(name, chip, text);
+    if (pfPrevious[control] && pfPrevious[control] !== state) item.classList.add('chg');
+    return item;
+  }));
+  pfPrevious = Object.fromEntries(rows.map(([control, state]) => [control, state]));
+  const enforced = rows.filter(row => row[1] === 'enforced').length;
+  $('#pf-count').textContent = `${enforced} of ${rows.length}`;
+  $('#pf-bar').style.width = (enforced / rows.length * 100) + '%';
+  const body = { deployment: 'refunds-assistant' };
+  for (const [key, value] of Object.entries(profile)) if (value !== pfDefaults[key]) body[key] = key === 'approvalQuorum' ? Number(value) : value;
+  const gaps = rows.filter(row => row[1] !== 'enforced').map(row => row[0]);
+  $('#pf-body').textContent = JSON.stringify(body, null, 2) + '\n\n// gaps: ' + (gaps.join(', ') || 'none');
+}
+document.querySelectorAll('.pf-form input').forEach(input => input.addEventListener('change', renderProfile));
+document.querySelectorAll('.pf-presets button').forEach(button => button.addEventListener('click', () => {
+  const preset = button.dataset.preset === 'strict' ? pfStrict : pfDefaults;
+  for (const [key, value] of Object.entries(preset)) document.querySelector(`input[name="pf-${key}"][value="${value}"]`).checked = true;
+  $('#pf-keys').checked = button.dataset.preset === 'strict';
+  renderProfile();
+}));
+renderProfile();

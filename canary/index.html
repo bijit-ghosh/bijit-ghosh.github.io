@@ -23,8 +23,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{const t=localStorage.getItem('canary-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch{document.documentElement.dataset.theme='dark'}</script>
-<link rel="stylesheet" href="site.css?v=29">
-<script src="site.js?v=29" defer></script>
+<link rel="stylesheet" href="site.css?v=30">
+<script src="site.js?v=30" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Canary","description":"Safety and interpretability for AI agents on any model and any harness: policy and evidence checks before an action runs, human review for high-risk actions, exact-action authorization and a tamper-evident journal.","applicationCategory":"SecurityApplication","operatingSystem":"Any (Node.js 24 or later)","softwareVersion":"1.3.0-rc.2","license":"https://opensource.org/licenses/MIT","url":"https://bijit-ghosh.github.io/canary/","codeRepository":"https://github.com/bijit-ghosh/Canary","image":"https://bijit-ghosh.github.io/canary/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
@@ -541,6 +541,24 @@
       <p><code>GET /api/assurance/coverage</code> reports each boundary as</p>
       <ul class="cov-states" aria-label="Coverage states"><li class="s-enf">enforced</li><li class="s-par">partial</li><li class="s-obs">observing</li><li class="s-opt">optional</li><li class="s-dis">disabled</li></ul>
       <p class="sm-note">Network exclusivity and downstream credentials are always listed as assumptions. <a href="https://github.com/bijit-ghosh/Canary/blob/main/docs/assurance-modes.md">Assurance modes →</a> <a href="https://github.com/bijit-ghosh/Canary/blob/main/SECURITY.md">Security policy and reporting →</a></p>
+    </div>
+    <div class="pf reveal" id="profile">
+      <div class="pf-head">
+        <div><h3>Assurance profile configurator</h3><p>Choose a deployment’s modes and see the coverage report Canary would return. The states and wording follow <code>coverage()</code> in the source.</p></div>
+        <div class="pf-presets" role="group" aria-label="Presets"><button type="button" data-preset="default">Defaults</button><button type="button" data-preset="strict">Strict</button></div>
+      </div>
+      <div class="pf-body">
+        <form class="pf-form" onsubmit="return false" aria-label="Assurance profile">
+          <fieldset class="pf-opt"><legend>Human approval <code>approvals</code></legend><div class="pf-seg"><label><input type="radio" name="pf-approvals" value="per-control" checked><span>per-control</span></label><label><input type="radio" name="pf-approvals" value="all"><span>all</span></label></div></fieldset><fieldset class="pf-opt"><legend>Reviewers per approval <code>approvalQuorum</code></legend><div class="pf-seg"><label><input type="radio" name="pf-approvalQuorum" value="1" checked><span>1</span></label><label><input type="radio" name="pf-approvalQuorum" value="2"><span>2</span></label></div></fieldset><fieldset class="pf-opt"><legend>AI semantic review <code>semanticReview</code></legend><div class="pf-seg"><label><input type="radio" name="pf-semanticReview" value="off" checked><span>off</span></label><label><input type="radio" name="pf-semanticReview" value="advisory"><span>advisory</span></label><label><input type="radio" name="pf-semanticReview" value="required"><span>required</span></label></div></fieldset><fieldset class="pf-opt"><legend>Runtime signals <code>runtimeMonitor</code></legend><div class="pf-seg"><label><input type="radio" name="pf-runtimeMonitor" value="record" checked><span>record</span></label><label><input type="radio" name="pf-runtimeMonitor" value="hold"><span>hold</span></label></div></fieldset><fieldset class="pf-opt"><legend>Held-out evaluation <code>evaluationEvidence</code></legend><div class="pf-seg"><label><input type="radio" name="pf-evaluationEvidence" value="optional" checked><span>optional</span></label><label><input type="radio" name="pf-evaluationEvidence" value="required"><span>required</span></label></div></fieldset><fieldset class="pf-opt"><legend>Execution path <code>executionPath</code></legend><div class="pf-seg"><label><input type="radio" name="pf-executionPath" value="any" checked><span>any</span></label><label><input type="radio" name="pf-executionPath" value="gateway"><span>gateway</span></label></div></fieldset><fieldset class="pf-opt"><legend>Signed validation <code>signedValidation</code></legend><div class="pf-seg"><label><input type="radio" name="pf-signedValidation" value="optional" checked><span>optional</span></label><label><input type="radio" name="pf-signedValidation" value="required"><span>required</span></label></div></fieldset>
+          <label class="pf-check"><input type="checkbox" id="pf-controlled" checked> Some action controls set <code>requireApproval</code></label>
+          <label class="pf-check"><input type="checkbox" id="pf-keys"> Ed25519 validation keys are enrolled</label>
+        </form>
+        <div class="pf-out">
+          <div class="pf-score" aria-live="polite"><span id="pf-count">3 of 9</span><small>boundaries enforced</small><div class="pf-bar" aria-hidden="true"><i id="pf-bar"></i></div></div>
+          <ul class="pf-list" id="pf-list"></ul>
+          <div class="pf-req"><span class="pf-req-h"><b>POST</b> /api/assurance/profiles</span><pre id="pf-body" tabindex="0" aria-label="Request body and gaps"></pre></div>
+        </div>
+      </div>
     </div>
   </section>
 
