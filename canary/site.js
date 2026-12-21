@@ -1,6 +1,8 @@
 document.documentElement.classList.add('js');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = selector => document.querySelector(selector);
+// Run non-urgent setup when the browser is idle, so first paint and input stay fast.
+const idle = task => ('requestIdleCallback' in window ? requestIdleCallback(task, { timeout: 1500 }) : setTimeout(task, 1));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
 const encoder = new TextEncoder();
 async function sha256(text) {
@@ -95,7 +97,6 @@ function readPalette() {
   const style = getComputedStyle(document.documentElement);
   for (const [key, token] of [['pending', '--accent'], ['allow', '--allow'], ['review', '--review'], ['block', '--block']]) palette[key] = style.getPropertyValue(token).trim();
 }
-readPalette();
 const withAlpha = (hex, alpha) => hex + Math.round(alpha * 255).toString(16).padStart(2, '0');
 let particles = [];
 let streamVisible = true;
@@ -229,11 +230,17 @@ function syncStream() {
 }
 if (context) {
   // Start with requests already in flight so the counters move right away.
-  const box = canvas.getBoundingClientRect();
-  for (let index = 0; index < 14; index++) {
-    spawn(box.width, box.height);
-    particles.at(-1).x = box.width * 0.48 * (index / 14);
-  }
+  // ResizeObserver reports the size without forcing a layout during start-up.
+  const sizer = new ResizeObserver(([entry]) => {
+    sizer.disconnect();
+    readPalette();
+    const { width, height } = entry.contentRect;
+    for (let index = 0; index < 14; index++) {
+      spawn(width, height);
+      particles.at(-1).x = width * 0.48 * (index / 14);
+    }
+  });
+  sizer.observe(canvas);
   new IntersectionObserver(([entry]) => { streamVisible = entry.isIntersecting; syncStream(); }).observe(canvas);
   document.addEventListener('visibilitychange', syncStream);
   reducedMotion.addEventListener('change', syncStream);
@@ -455,7 +462,7 @@ $('#j-verify').addEventListener('click', () => {
   for (const element of chainElement.querySelectorAll('.ok,.broken')) element.classList.remove('ok', 'broken');
   verify();
 });
-resetJournal();
+idle(resetJournal);
 
 /* Capability filter and cursor glow */
 const filters = document.querySelectorAll('[data-category]');
@@ -540,9 +547,7 @@ function onTilt() {
   const tilt = Math.min(1, Math.max(0, (top - innerHeight * 0.18) / (innerHeight * 0.5)));
   streamFrameElement.style.setProperty('--tilt', tilt.toFixed(3));
 }
-addEventListener('scroll', onTilt, { passive: true });
-addEventListener('resize', onTilt);
-onTilt();
+scrollTasks.push(onTilt);
 
 /* Before and after: one illustrative day, played row by row */
 const baRows = [...document.querySelectorAll('.ba-row')];
@@ -719,7 +724,7 @@ $('#play-reset').addEventListener('click', () => {
   toggles.fresh.checked = true; toggles.consent.checked = true; toggles.pause.checked = false; toggles.incident.checked = false;
   evaluatePlayground();
 });
-evaluatePlayground();
+idle(evaluatePlayground);
 
 /* Highlight the nav link for the section in view */
 const navLinks = [...document.querySelectorAll('.menu a[href^="#"]')];
@@ -1190,7 +1195,7 @@ function renderBuilder() {
 }
 Object.values(builderFields).forEach(input => input.addEventListener('input', renderBuilder));
 document.querySelectorAll('input[name="b-tier"], #b-approval').forEach(input => input.addEventListener('change', renderBuilder));
-renderBuilder();
+idle(renderBuilder);
 
 /* Interpretability workflow tabs (vertical) */
 const ipTabs = [...document.querySelectorAll('.ip-steps [role=tab]')];
@@ -1266,4 +1271,4 @@ document.querySelectorAll('.pf-presets button').forEach(button => button.addEven
   $('#pf-keys').checked = button.dataset.preset === 'strict';
   renderProfile();
 }));
-renderProfile();
+idle(renderProfile);
