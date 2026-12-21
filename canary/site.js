@@ -723,14 +723,84 @@ evaluatePlayground();
 
 /* Highlight the nav link for the section in view */
 const navLinks = [...document.querySelectorAll('.menu a[href^="#"]')];
-const navTargets = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const navTargets = [...new Set(navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean))];
 const navObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
-    for (const link of navLinks) link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+    const hash = '#' + entry.target.id;
+    for (const link of navLinks) link.classList.toggle('active', link.getAttribute('href') === hash);
+    document.querySelectorAll('.mtrig').forEach(trigger => trigger.classList.toggle('active',
+      Boolean(document.getElementById(trigger.getAttribute('aria-controls')).querySelector(`.mm-link[href="${hash}"]`))));
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
 navTargets.forEach(target => navObserver.observe(target));
+
+/* Menu dropdowns */
+const megaTriggers = [...document.querySelectorAll('.mtrig')];
+const finePointer = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1021px)');
+let megaCloseTimer;
+function megaPanel(trigger) { return document.getElementById(trigger.getAttribute('aria-controls')); }
+function placeMega(panel) {
+  panel.style.removeProperty('--mm-x');
+  if (!finePointer.matches && innerWidth <= 1020) return;
+  const box = panel.getBoundingClientRect();
+  let shift = 0;
+  if (box.left < 16) shift = 16 - box.left;
+  else if (box.right > innerWidth - 16) shift = innerWidth - 16 - box.right;
+  if (shift) panel.style.setProperty('--mm-x', `calc(-50% + ${Math.round(shift)}px)`);
+}
+function openMega(trigger) {
+  clearTimeout(megaCloseTimer);
+  for (const other of megaTriggers) if (other !== trigger) closeMega(other);
+  trigger.setAttribute('aria-expanded', 'true');
+  const panel = megaPanel(trigger);
+  panel.hidden = false;
+  placeMega(panel);
+}
+function closeMega(trigger) {
+  trigger.setAttribute('aria-expanded', 'false');
+  megaPanel(trigger).hidden = true;
+}
+const closeAllMega = () => megaTriggers.forEach(closeMega);
+megaTriggers.forEach(trigger => {
+  const item = trigger.parentElement;
+  const panel = megaPanel(trigger);
+  const links = () => [...panel.querySelectorAll('a')];
+  trigger.addEventListener('click', () => {
+    const open = trigger.getAttribute('aria-expanded') === 'true';
+    // A click right after hover opened the menu should keep it open.
+    if (open && Date.now() - Number(trigger.dataset.hoverAt || 0) < 600) return;
+    open ? closeMega(trigger) : openMega(trigger);
+  });
+  trigger.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); openMega(trigger); links()[0].focus(); }
+  });
+  item.addEventListener('mouseenter', () => {
+    if (!finePointer.matches) return;
+    if (trigger.getAttribute('aria-expanded') !== 'true') trigger.dataset.hoverAt = Date.now();
+    openMega(trigger);
+  });
+  item.addEventListener('mouseleave', () => { if (finePointer.matches) megaCloseTimer = setTimeout(() => closeMega(trigger), 160); });
+  panel.addEventListener('keydown', event => {
+    const list = links();
+    const index = list.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      list[(index + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus();
+    } else if (event.key === 'Escape') {
+      event.stopPropagation(); closeMega(trigger); trigger.focus();
+    }
+  });
+  item.addEventListener('focusout', event => { if (!item.contains(event.relatedTarget) && finePointer.matches) closeMega(trigger); });
+  panel.addEventListener('click', event => { if (event.target.closest('a')) closeAllMega(); });
+});
+document.addEventListener('click', event => { if (!event.target.closest('.mi')) closeAllMega(); });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const open = megaTriggers.find(trigger => trigger.getAttribute('aria-expanded') === 'true');
+  if (open) { closeMega(open); open.focus(); }
+});
+addEventListener('resize', () => megaTriggers.forEach(trigger => { if (trigger.getAttribute('aria-expanded') === 'true') placeMega(megaPanel(trigger)); }));
 
 /* Architecture: select a part to see what it owns */
 const archInfo = $('#arch-info');
@@ -784,6 +854,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', event => 
 const menuButton = $('#menu-btn');
 const menu = $('#menu');
 function setMenu(open) {
+  if (!open) closeAllMega();
   navWrap.classList.toggle('open', open);
   menuButton.setAttribute('aria-expanded', String(open));
   menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
