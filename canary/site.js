@@ -1272,3 +1272,22 @@ document.querySelectorAll('.pf-presets button').forEach(button => button.addEven
   renderProfile();
 }));
 idle(renderProfile);
+
+/* Keyboard shortcuts help */
+const keysDialog = $('#keys');
+let keysReturn = null;
+function openKeys() {
+  if (keysDialog.open) return;
+  keysReturn = document.activeElement;
+  keysDialog.showModal();
+  $('#keys-close').focus();
+}
+keysDialog.addEventListener('close', () => { if (keysReturn && document.contains(keysReturn)) keysReturn.focus(); keysReturn = null; });
+keysDialog.addEventListener('click', event => { if (event.target === keysDialog) keysDialog.close(); });
+$('#keys-close').addEventListener('click', () => keysDialog.close());
+$('#keys-open').addEventListener('click', openKeys);
+document.addEventListener('keydown', event => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
+  if (event.key === '?' && !typing && !event.metaKey && !event.ctrlKey && !palDialog.open) { event.preventDefault(); openKeys(); }
+});
+palItems.push({ group: 'Actions', label: 'Keyboard shortcuts', hint: '?', run: openKeys });
