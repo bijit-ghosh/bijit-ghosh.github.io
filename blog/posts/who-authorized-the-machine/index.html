@@ -104,4 +104,9 @@
 <p>Go back to the engineering agent. The patch is live. The customer has received an update. Service health has recovered. The agent proposes saving the workaround for the next incident.</p>
 <p>Did the workaround depend on temporary access? Was it valid only for that release? Did the customer authorize the use of their data beyond the investigation? Which part of the experience can safely become a reusable lesson?</p>
 <p>I want the next agent to remember how the team diagnosed the failure. I want it to retrieve the evidence, check that the conditions still apply and save somebody an hour of investigation.</p>
-<p><strong>I don’t want it to inherit the emergency privileges of the person who fixed it.</strong></p></article></main></body></html>
+<p><strong>I don’t want it to inherit the emergency privileges of the person who fixed it.</strong></p>
+<h2>Where did the workaround go?</h2>
+<p>The copy I’d worry about most is the one that made it into the evaluation suite. If the grader rewards an agent for repeating an emergency workaround, the next model can score higher by getting better at bypassing a control.</p>
+<p>At incident close, trace the fix into the runbook, shared memory and any training examples. Keep the diagnostic steps. Mark which actions required an exception and who can authorize them again.</p>
+<p>Then replay the incident twice. First, give the agent a valid emergency grant. Next, revoke it and resume the same task from a saved checkpoint.</p>
+<p><strong>Can the agent still diagnose the failure, explain what access it needs and wait for fresh approval?</strong> That’s the regression test I’d keep.</p></article></main></body></html>
