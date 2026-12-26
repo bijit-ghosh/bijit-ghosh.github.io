@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "case": "Reserve 3 units",
+      "scope": "feature",
+      "Incumbent": true,
+      "FeatureClone": true,
+      "EventCandidate": true
+    },
+    {
+      "case": "Cancel reservation",
+      "scope": "feature",
+      "Incumbent": true,
+      "FeatureClone": true,
+      "EventCandidate": true
+    },
+    {
+      "case": "Duplicate retry",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": false,
+      "EventCandidate": true
+    },
+    {
+      "case": "Changed retry payload",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": false,
+      "EventCandidate": true
+    },
+    {
+      "case": "Insufficient inventory",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": true,
+      "EventCandidate": true
+    },
+    {
+      "case": "Invalid quantity",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": true,
+      "EventCandidate": true
+    },
+    {
+      "case": "Repeat cancellation",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": false,
+      "EventCandidate": true
+    },
+    {
+      "case": "Transfer prior history",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": false,
+      "EventCandidate": true
+    },
+    {
+      "case": "Rollback after new write",
+      "scope": "contract",
+      "Incumbent": true,
+      "FeatureClone": false,
+      "EventCandidate": true
+    }
+  ],
+  "totals": {
+    "Incumbent": {
+      "feature": 2,
+      "contract": 7
+    },
+    "FeatureClone": {
+      "feature": 2,
+      "contract": 2
+    },
+    "EventCandidate": {
+      "feature": 2,
+      "contract": 7
+    }
+  }
+}

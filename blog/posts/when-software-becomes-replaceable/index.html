@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When Software Becomes Replaceable | Bijit Ghosh</title>
+<meta name="description" content="AI changes the economics of writing software. The next question is whether we can replace a system without losing the business it carries.">
+<meta name="author" content="Bijit Ghosh">
+<link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/when-software-becomes-replaceable/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When Software Becomes Replaceable">
+<meta property="og:description" content="AI changes the economics of writing software. The next question is whether we can replace a system without losing the business it carries.">
+<meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/when-software-becomes-replaceable/">
+<meta property="article:published_time" content="2026-12-26">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=portrait-1">
+<meta name="theme-color" content="#fffefa">
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:#252421;background:#fffefa;font:19px/1.68 Georgia,serif}main{max-width:760px;margin:auto;padding:48px 24px 90px}a{color:#146453;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:2px solid #146453;outline-offset:4px}header,nav,aside,details,.plate,table,.note,.sources{font:15px/1.5 system-ui,sans-serif}header{display:flex;justify-content:space-between;gap:18px}header a{text-decoration:none;color:inherit}h1,h2{font-weight:500;line-height:1.13;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(40px,6vw,58px);margin:40px 0 15px}h2{font-size:clamp(27px,4vw,33px);margin:2.05em 0 .65em}p{margin:1.12em 0}.deck{color:#52625a;font-size:24px;line-height:1.43;margin:0 0 23px}.meta{font:14px/1.5 system-ui,sans-serif;color:#625f57;margin-bottom:32px}.intro-line{font-size:24px;line-height:1.5}aside{position:fixed;left:calc(50% - 625px);top:10vh;width:211px;color:#625f57;font-size:13px;border-left:1px solid #dedbd1;padding-left:14px}aside b{color:#252421}nav a{display:block;margin:10px 0;text-decoration:none;color:inherit}nav a:hover{color:#146453;text-decoration:underline}details{display:none}figure{margin:34px 0 40px}figcaption{font:italic 16px/1.5 Georgia,serif;color:#625f57;margin-top:12px}.plate{background:#f4f2eb;border-radius:14px;padding:22px;color:#233331}.plate-title{font:600 19px/1.3 system-ui,sans-serif;margin:0 0 15px;color:#202d31}.plate p{font:14px/1.5 system-ui,sans-serif;margin:7px 0}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px;color:#56605b}.swatch{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:3px;margin-right:5px;background:#cde5db}.swatch.orange{background:#f5d6bc}.hero-graphic{display:block;width:100%;height:auto;border-radius:14px}.mobile-cover{display:none}.callout{border-left:3px solid #146453;padding:3px 0 3px 18px;font-size:23px;line-height:1.48}.formula{background:#ebece4;padding:14px 16px;border-left:3px solid #146453;font:15px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.metric{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.metric div{background:#fffefa;border:1px solid #ddd9cf;padding:13px;border-radius:8px}.metric strong{display:block;font-size:24px;color:#146453}.chart-row{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:14px 0;font-size:14px}.chart-row .bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:#f5d6bc}.bar span{background:#146453}.chart-row b{text-align:right;white-space:nowrap}.chart-group{font-size:13px;font-weight:650;color:#575c54;margin-top:16px}.table-wrap{overflow-x:auto;margin:20px 0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}th,td{text-align:left;vertical-align:middle;padding:10px 8px;border-bottom:1px solid #ddd9cf;overflow-wrap:break-word}thead th{background:#eeeee5;color:#344541}th:first-child{width:40%}tbody th{font-weight:500}.pass{color:#146453;font-weight:650}.fail{color:#9c431c;font-weight:650}.contract-start th,.contract-start td{border-top:2px solid #918e82}.note{color:#5b625a;font-size:14px}.architecture{display:grid;gap:10px}.layer{padding:14px 16px;border-radius:7px;background:#d4e8df;color:#163d32}.layer strong,.candidate strong{display:block;font-size:16px}.layer small,.candidate small{display:block;font-size:13px;line-height:1.5;margin-top:3px}.layer.control{background:#243934;color:#fffefa}.arrow{text-align:center;color:#146453;font-size:19px;line-height:1}.candidates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.candidate{background:#fffefa;border:1px dashed #b5beb3;border-radius:7px;padding:14px 16px}.candidate.new{border:2px solid #9ab9ab}.timeline{display:grid;gap:8px}.stage{display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;align-items:start;border-bottom:1px solid #d9d6cd;padding:14px 0}.stage:last-child{border-bottom:0}.stage time{font-size:13px;color:#146453;font-weight:650}.stage strong{display:block;font-size:17px}.stage p{margin:3px 0 0}.stage em{font:12px/1.5 system-ui,sans-serif;color:#62675f;display:block;margin-top:5px}pre{background:#f4f2eb;border-radius:9px;padding:16px;overflow:auto;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}ul,ol{padding-left:24px}li{margin:9px 0}.sources{font-size:14px;color:#52625a}.sources li{margin-bottom:14px}.closing{margin-top:38px;font-size:24px;line-height:1.5}.footer{border-top:1px solid #dedbd1;margin-top:38px;padding-top:16px;font:14px/1.5 system-ui,sans-serif;color:#625f57;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.skip{position:absolute;left:12px;top:-90px;background:#fff;padding:8px}.skip:focus{top:8px}
+@media(max-width:1300px){aside{display:none}details{display:block;border-block:1px solid #dedbd1;padding:11px 0;margin:20px 0 27px}summary{cursor:pointer;color:#146453}}
+@media(max-width:560px){.hero-graphic{display:none}.mobile-cover{display:block}.cover-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:10px 0}.cover-options div{background:#fffefa;border:1px dashed #9ab9ab;padding:12px 5px;min-height:66px;border-radius:6px;text-align:center;font-size:12px;font-weight:600;display:grid;place-items:center}.cover-options div:first-child{background:#243934;color:#fffefa;border:none}.cover-band{background:#d4e8df;color:#163d32;border-radius:6px;padding:11px;text-align:center;font-size:13px;font-weight:650}main{padding:26px 18px 60px}body{font-size:18px}.deck{font-size:21px}.plate{padding:14px}.chart-row{grid-template-columns:96px minmax(0,1fr) 36px;gap:7px;font-size:12px}.plate-title{font-size:17px}.stage{grid-template-columns:74px minmax(0,1fr);gap:10px}.layer,.candidate{padding:10px}.candidate strong{font-size:14px}.metric strong{font-size:20px}th,td{padding:8px 4px;font-size:11.5px}th:first-child{width:39%}.closing,.callout,.intro-line{font-size:21px}.meta{margin-bottom:24px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside aria-label="Article contents"><b>In this essay</b><nav><a href="#source">The observation</a><a href="#economics">The economics of replacement</a><a href="#demo">Run a replacement drill</a><a href="#abstractions">Which abstractions survive?</a><a href="#architecture">A replaceable architecture</a><a href="#trajectory">The next 24 months</a><a href="#playbook">The test I would run</a><a href="#references">References</a></nav></aside>
+<main id="main">
+<header><a href="/blog/">← Writing</a><a href="/">Bijit Ghosh</a></header>
+<article>
+<h1>When Software Becomes Replaceable</h1>
+<p class="deck">The cost of implementation is falling. The cost of knowing what can safely be replaced is becoming the real question.</p>
+<p class="meta">By Bijit Ghosh &nbsp;·&nbsp; <time datetime="2026-12-26">December 26, 2026</time> &nbsp;·&nbsp; 11 min read</p>
+<figure>
+<svg class="hero-graphic" viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Implementation becomes interchangeable</title><desc id="cover-desc">A continuous line represents the business contract, crossing three separable implementation blocks. A replacement can preserve the line even as the implementation changes.</desc>
+<rect width="660" height="330" rx="14" fill="#f4f2eb"/>
+<g stroke="#d3d3c6" stroke-width="1"><path d="M25 64H635M25 266H635"/><path d="M25 165H635" stroke-dasharray="3 5"/></g>
+<g font-family="Arial,sans-serif">
+<text x="32" y="42" font-size="19" fill="#26342e" font-weight="700">What changes. What must survive.</text>
+<text x="32" y="88" font-size="12" font-weight="700" letter-spacing="1.1" fill="#597267">BUSINESS CONTRACT</text>
+<path d="M39 112H621" stroke="#146453" stroke-width="5" stroke-linecap="round"/>
+<circle cx="40" cy="112" r="6" fill="#146453"/><circle cx="620" cy="112" r="6" fill="#146453"/>
+<g stroke="#146453" stroke-width="2" fill="none"><path d="M132 113V144M330 113V144M528 113V144"/><path d="M132 224V250M330 224V250M528 224V250"/></g>
+<g>
+<rect x="39" y="144" width="186" height="80" rx="7" fill="#273d36"/>
+<rect x="237" y="144" width="186" height="80" rx="7" fill="#d1e6dc" stroke="#8eada0" stroke-dasharray="4 3"/>
+<rect x="435" y="144" width="186" height="80" rx="7" fill="#fffefa" stroke="#8eada0" stroke-dasharray="4 3"/>
+<text x="132" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#fffefa">Incumbent</text><text x="132" y="198" text-anchor="middle" font-size="12" fill="#d3e6da">Current service</text>
+<text x="330" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#26342e">Candidate A</text><text x="330" y="198" text-anchor="middle" font-size="12" fill="#315c4e">New implementation</text>
+<text x="528" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#26342e">Candidate B</text><text x="528" y="198" text-anchor="middle" font-size="12" fill="#315c4e">Alternative vendor</text>
+</g>
+<path d="M39 250H621" stroke="#146453" stroke-width="3" stroke-linecap="round"/>
+<text x="330" y="290" text-anchor="middle" font-size="16" font-weight="700" fill="#146453">Portable state · evidence · recovery</text>
+<text x="330" y="309" text-anchor="middle" font-size="12" fill="#625f57">The implementation is a choice; the obligations are not.</text>
+</g></svg>
+<div class="plate mobile-cover"><p class="plate-title">What changes. What must survive.</p><div class="cover-band">Business contract</div><div class="cover-options"><div>Incumbent</div><div>Candidate A</div><div>Candidate B</div></div><div class="cover-band">Portable state · evidence · recovery</div></div>
+<figcaption>Figure 1. The valuable asset may be the ability to change implementations without breaking the obligations that connect a system to the business.</figcaption>
+</figure>
+<p class="intro-line">Suppose an AI agent could rebuild your most important application over a weekend. On Monday morning, would you be willing to switch it on?</p>
+<p>That is a different question from whether the code compiles, whether the demo looks convincing, or whether an agent can generate it faster than a team of engineers. And it may be a more consequential question than any of those.</p>
+<p>I have been thinking about this while working on software factories, long-running agents and memory systems. We spend a lot of time discussing what software agents can produce. I am increasingly interested in what an organization can afford to replace.</p>
+<details><summary>Contents</summary><nav><a href="#source">The observation</a><a href="#economics">The economics of replacement</a><a href="#demo">Run a replacement drill</a><a href="#abstractions">Which abstractions survive?</a><a href="#architecture">A replaceable architecture</a><a href="#trajectory">The next 24 months</a><a href="#playbook">The test I would run</a><a href="#references">References</a></nav></details>
+<h2 id="source">The observation that started this</h2>
+<p>A December 24 essay caught my attention: <a href="https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era">End Of An Era</a>, a remarkable account of a developer using coding agents for emulator work, cross-platform rendering and game prototypes. The author describes projects that previously seemed out of reach becoming tractable through agent-driven experimentation. He goes further: he predicts pressure on conventional development tools, abstractions and feature-based competitive advantages.</p>
+<p>These are reported personal experiments, not controlled benchmarks. Still, the direction deserves attention. What happens if implementation becomes cheap enough that generating a second implementation is an ordinary engineering decision?</p>
+<p>There is relevant empirical evidence, but it is more nuanced than either extreme. <a href="https://arxiv.org/abs/2503.14499">METR's 2025 time-horizon study</a> found a rapid historical increase in the difficulty of well-scoped tasks frontier agents could complete. METR explicitly <a href="https://evals.alignment.org/time-horizons/">distinguishes that metric</a> from the length of a professional workday an AI can replace. Its separate <a href="https://arxiv.org/abs/2507.09089">randomized study of 16 experienced developers on 246 issues</a> found 19% longer completion times with early-2025 AI tools in that setting.</p>
+<p>Those findings are not contradictory. An agent can become much better at producing candidate implementations while the total effort to establish that an implementation is acceptable remains stubbornly high.</p>
+<h2 id="economics">The economics of replacement</h2>
+<p>Start with first principles. A software system is not its source code. It is a set of promises about what will happen when people, other systems and the external world interact with it over time.</p>
+<p>A reservation API promises more than returning a success response. It promises not to allocate inventory twice when a request is retried. An invoicing system promises to preserve the meaning of an invoice issued years ago. A clinical or financial workflow promises that decisions happen under the right authority. Some of those promises are written down. Others are embedded in operating procedures, incident history, regulatory obligations and the expectations of people who depend on the system.</p>
+<p>When we made software by hand, the cost of building a substitute concealed much of the value of these promises. As construction gets cheaper, the distinction becomes economically visible.</p>
+<div class="formula" aria-label="Conceptual cost model">Cost of substitution = implementation + integration + evidence + state transfer + transition risk + ongoing operation</div>
+<p>Every term can improve with AI, but not at the same rate. A model that writes a new adapter in minutes does not automatically discover a customer agreement, reconcile historic state or obtain the authority to change a live workflow. Better agents can assist with these tasks, but they cannot make missing evidence true.</p>
+<p>I call the enduring asset <strong>replacement capital</strong>: the accumulated, portable contracts, state, evidence and recovery mechanisms that make switching implementations credible. Unlike code volume, replacement capital creates options. It can increase the leverage of a buyer even when the buyer never exercises the option.</p>
+<p>Consider a purely illustrative annual vendor bill of $1 million. Suppose an alternative can be operated for $400,000 per year, and transition would cost $900,000. The simple, undiscounted break-even is 18 months. Halving that transition cost brings it to nine months. Saving $50,000 in generation cost alone barely changes the decision. This is before risk, support obligations, discounting or product differences. That is why I would invest in reducing substitution cost rather than merely celebrating cheaper code.</p>
+<h2 id="demo">A small experiment: replace a reservation service</h2>
+<p>To make the distinction concrete, here is a deliberately small, reproducible exercise. Imagine a service with ten available inventory units. It exposes two operations: reserve and cancel. The exercise contains three toy implementations against the same interface. The incumbent keeps a dictionary of reservations, a feature clone tracks a balance and active keys with basic validation, and a candidate reconstructs state from events. No model calls are involved; this is an intentionally designed demonstration, not an AI capability measurement.</p>
+<p>First test what a product demo typically shows: reserve three units, then cancel. All three implementations pass. Now test the promises that are invisible on the happy path: duplicate requests, changed payload, inventory limits, invalid quantities, repeated cancellation, preserving prior history, and rolling back after the replacement accepts a new reservation.</p>
+<figure>
+<div class="plate">
+<p class="plate-title">Same two features. Different substitution readiness.</p>
+<div class="chart-group">Visible feature checks · 2 total</div>
+<div class="chart-row"><span>Incumbent</span><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><b>2/2</b></div>
+<div class="chart-row"><span>Feature clone</span><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><b>2/2</b></div>
+<div class="chart-row"><span>Event candidate</span><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><b>2/2</b></div>
+<div class="chart-group">Behavior and migration checks · 7 total</div>
+<div class="chart-row"><span>Incumbent</span><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><b>7/7</b></div>
+<div class="chart-row"><span>Feature clone</span><div class="bar" aria-hidden="true"><span style="width:28.5714%"></span></div><b>2/7</b></div>
+<div class="chart-row"><span>Event candidate</span><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><b>7/7</b></div>
+<div class="legend"><span><i class="swatch" style="background:#146453"></i>Passed</span><span><i class="swatch orange"></i>Failed</span><span>Measured in the included synthetic script</span></div>
+</div>
+<figcaption>Figure 2. Both replacements offer the visible features; only one satisfies all seven selected behavioral and transition cases.</figcaption>
+</figure>
+<div class="table-wrap"><table aria-label="Results from nine synthetic checks"><thead><tr><th scope="col">Check</th><th scope="col">Incumbent</th><th scope="col">Feature clone</th><th scope="col">Event candidate</th></tr></thead><tbody><tr><th scope="row">Reserve 3 units</th><td class="pass">Pass</td><td class="pass">Pass</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Cancel reservation</th><td class="pass">Pass</td><td class="pass">Pass</td><td class="pass">Pass</td></tr>
+<tr class="contract-start"><th scope="row">Duplicate retry</th><td class="pass">Pass</td><td class="fail">Fail</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Changed retry payload</th><td class="pass">Pass</td><td class="fail">Fail</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Insufficient inventory</th><td class="pass">Pass</td><td class="pass">Pass</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Invalid quantity</th><td class="pass">Pass</td><td class="pass">Pass</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Repeat cancellation</th><td class="pass">Pass</td><td class="fail">Fail</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Transfer prior history</th><td class="pass">Pass</td><td class="fail">Fail</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Rollback after new write</th><td class="pass">Pass</td><td class="fail">Fail</td><td class="pass">Pass</td></tr></tbody></table></div>
+<p>Look at a single interaction. Reserve three units using request A. The correct result is seven units left. If the same request arrives twice, the clone leaves four units; the incumbent and event candidate both leave seven. After migrating an incumbent with previous reservations and cancellations, the replacement must also recognize old request identities. Otherwise it can repeat an action that the business already completed.</p>
+<p>Finally, take the new reservation C accepted by the candidate and switch back to the incumbent. Restoring only the pre-migration snapshot would lose C. The successful toy path transfers the candidate's current canonical state back, including the request history, so the incumbent recognizes C and A without allocating again.</p>
+<p>That is the interesting result: two structurally different implementations can share an explicit business contract. It is not necessary for the source code to be the same.</p>
+<p class="note"><strong>Reproduce it:</strong> <a href="/assets/examples/substitution-drill.py">Python source</a> · <a href="/assets/examples/substitution-drill-results.json">Recorded JSON output</a>. Download the script and run:</p>
+<pre><code>python3 substitution-drill.py</code></pre>
+<p class="note">Scope: nine deterministic, synthetic checks on in-memory implementations. No concurrency, external side effects, performance, access control, fault injection, or actual production deployment were tested. A 7/7 result means the candidate passes these chosen checks, not that it is generally safe. The deliberately incomplete clone is not representative of an actual product or model.</p>
+<h2 id="abstractions">Which abstractions survive?</h2>
+<p>The source essay makes a provocative claim about the decline of middleware. I agree with the direction, but would separate two kinds of abstraction.</p>
+<p>The first kind reduces <em>construction complexity</em> for humans. Hand-maintained boilerplate, repetitive integration glue and parts of the IDE workflow may become less valuable when agents can traverse complex code and tools directly.</p>
+<p>The second reduces <em>semantic uncertainty</em>. A database transaction, an authorization boundary, a stable schema or an operating system's isolation mechanism establishes something the consumer can rely on. That kind of abstraction becomes more valuable when millions of machine-generated actions depend on it. An agent can reimplement a function; it cannot simply wish away the need for consistency or isolation.</p>
+<p>I expect us to move from abstractions optimized for human comprehension toward contracts optimized for machine discovery and independent evaluation. Some middleware will disappear. Other middleware will become the infrastructure that allows agents to change everything around it.</p>
+<p>There is a commercial consequence. In a market of easily generated software, a proprietary workflow that customers cannot exit may still extract rent, but it gives customers a reason to develop alternatives. A platform that exposes documented actions, portable state and verifiable behavior can compete on operating quality and trust, rather than on the difficulty of leaving it. Open standards and open-source systems may be valuable precisely because they reduce the cost of discovering and validating a replacement; their maintenance and governance still need funding.</p>
+<h2 id="architecture">What I would build differently now</h2>
+<p>For an agent-native architecture I would decouple the enduring assets from the implementation. A contract is not just an OpenAPI document. It includes obligations, invariants, policy versions, canonical state semantics and the scenarios against which the system can be evaluated. The contract cannot be owned exclusively by the same team or agent that wants its candidate approved.</p>
+<figure>
+<div class="plate">
+<p class="plate-title">An architecture built for substitution</p>
+<div class="architecture">
+<div class="layer"><strong>Business intent and contract</strong><small>Invariants · decision rights · observable outcomes · approved scope</small></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer control"><strong>Independent evaluation and authority gate</strong><small>Held-out cases · differential replay · risk and permission constraints · release decision</small></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="candidates"><div class="candidate"><strong>Incumbent</strong><small>Serving production within existing authority</small></div><div class="candidate new"><strong>New candidate</strong><small>Shadow execution, no real writes until approved</small></div></div>
+<div class="arrow" aria-hidden="true">↕</div>
+<div class="layer"><strong>Portable state and evidence</strong><small>Versioned snapshots · request identities · reconciliation · recovery procedures</small></div>
+</div>
+<p class="note">After gates pass, route a bounded cohort to the candidate; monitor, reconcile and retain a tested recovery path. Never double-execute irreversible actions in shadow mode.</p>
+</div>
+<figcaption>Figure 3. Two implementations compete against the same independently controlled contract. State, permission and evidence survive the switch.</figcaption>
+</figure>
+<p>This reframes the software factory. Instead of building an agent platform whose main success metric is how many pull requests it opens, I would give it an additional objective: regularly prove that a dependency can be substituted. In my work on <a href="/blog/posts/ont/">Ont</a> and <a href="/blog/posts/agent-memory-that-keeps-its-evidence/">CortexState</a>, the themes of durable execution and evidence-backed learning are relevant to this direction. Neither one removes the need for a business-owned contract or independent acceptance evidence.</p>
+<p>There is a hard constraint: some promises cannot be fully formalized, much less inferred from logs. The incumbent may itself be wrong. Differential testing must be complemented by tests grounded in independently established requirements, adversarial cases, and reviewers who understand the domain. A perfectly faithful clone of a bad system may be worse than a better implementation that deliberately corrects it.</p>
+<h2 id="trajectory">What evolves over the next 24 months?</h2>
+<p>I would treat these as hypotheses to test, not a calendar of inevitabilities.</p>
+<figure>
+<div class="plate">
+<p class="plate-title">From generating code to exercising replacement options</p>
+<div class="timeline">
+<div class="stage"><time>0–6 months</time><div><strong>Build multiple candidates</strong><p>Agents create alternative implementations for bounded components; teams compare contracts, cost and operational fit.</p><em>Signal: cheap creation plus real passing acceptance evidence.</em></div></div>
+<div class="stage"><time>6–12 months</time><div><strong>Rehearse substitution</strong><p>Replay sanitized histories, transfer state, test rollback, and compare candidate and incumbent without committing side effects.</p><em>Signal: recurring, successful rehearsals with shorter recovery time.</em></div></div>
+<div class="stage"><time>12–24 months</time><div><strong>Manage a portfolio of options</strong><p>For sufficiently constrained capabilities, select among implementations by reliability, economics and policy; deploy only through evidence-based gates.</p><em>Signal: measurable supplier or component switches without deterioration in service.</em></div></div>
+</div>
+</div>
+<figcaption>Figure 4. Conditional evolution, not a benchmark or a promise of timing. More capable models accelerate the stages only when the underlying contracts and evidence mature.</figcaption>
+</figure>
+<p>One second-order effect is that the economics of software procurement may change before procurement itself becomes automated. Buyers can exercise a credible exit option during a renewal. Suppliers with differentiated operational expertise, proprietary data rights, genuine network effects or a distinctive user experience will retain meaningful value. Suppliers that sell generic features behind costly integration barriers will face new pressure.</p>
+<p>There is also a counterfactual. In a system where switching exposes catastrophic risk, where state is unportable, or where human judgment cannot be encoded, buying a mature, supported product may become <em>more</em> attractive. Abundance of candidate code increases the demand for organizations willing to take responsibility for it. I would buy rather than build when the annualized full cost and risk of substitution exceed the incumbent's premium.</p>
+<h2 id="playbook">The test I would run inside an enterprise</h2>
+<p>Choose one bounded, noncritical capability with an incumbent, usable state, and a real alternative. Freeze the acceptance contract before generation. Ask an agent to construct a candidate under identical operating constraints. Keep holdout scenarios independent of the generation agent. Run shadow tests on sanitized records, rehearse cutover and roll-forward or rollback, then compare against a predefined risk tolerance.</p>
+<p>I would measure four things, not lines of code:</p>
+<ul>
+<li><strong>Cost per accepted substitute:</strong> include failed candidate attempts, inference, human review, operating and migration costs.</li>
+<li><strong>Critical contract escape rate:</strong> violations observed by held-out tests and controlled operation, with denominators, severity and uncertainty.</li>
+<li><strong>Time to safe cutover and recovery:</strong> elapsed time to verified reconciliation and restoration, including new state and side effects.</li>
+<li><strong>Repeated substitution lift:</strong> reduction in time and cost on subsequent rehearsals, without weaker requirements or higher incident rates.</li>
+</ul>
+<p>If generation improves but these measures do not, the thesis is not yet operationally useful. If lower-cost candidates repeatedly meet the same independently set contract and the economics improve after migration and support, the organization has gained a real option. Extend the experiment only where the evidence warrants it.</p>
+<p>One last thought. When I imagine software engineering two model generations from now, I do not see code disappearing. I see it becoming less important to keep a particular piece of code alive. Some of the most valuable engineering work will be the work that lets the organization abandon code without abandoning what it knows.</p>
+<p class="closing"><strong>The most valuable system may not be the one nobody can reproduce. It may be the one you can replace without losing anything that matters.</strong></p>
+<h2 id="references">References and further reading</h2>
+<ol class="sources">
+<li><a href="https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era">High Caffeine Content, End Of An Era</a>, December 24, 2026. Inspiration and reported field observations; not a controlled study.</li>
+<li><a href="https://arxiv.org/abs/2503.14499">Kwa et al., Measuring AI Ability to Complete Long Tasks</a>, 2025. See also <a href="https://evals.alignment.org/time-horizons/">METR's methodology and caveats</a>.</li>
+<li><a href="https://arxiv.org/abs/2507.09089">Becker et al., Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a>, 2025. A context-specific randomized study, not a claim about all current models.</li>
+<li><a href="https://www.anthropic.com/research/building-c-compiler">Anthropic, Building a C compiler with parallel Claudes</a>, 2026. An engineering experiment that highlights how test design and orchestration shape the realized output of autonomous agents.</li>
+<li><a href="/blog/posts/beyond-the-autonomous-software-factory/">Beyond Autonomous Software Factory: Next 24 Months</a>, and <a href="/blog/posts/formally-verified-still-unsafe-specification-gaps-and-residual-risk-in-agentic-software/">Formally Verified, Still Unsafe</a>. Related writing on persistent responsibility and specification gaps.</li>
+</ol>
+</article>
+<footer class="footer"><a href="/blog/">All writing</a><a href="https://github.com/bijit-ghosh">GitHub</a><a href="https://medium.com/@bijit211987">Medium</a></footer>
+</main>
+</body>
+</html>
