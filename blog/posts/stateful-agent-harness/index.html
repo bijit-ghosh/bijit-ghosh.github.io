@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Building a Stateful Agent That Can Survive a Restart | Bijit Ghosh</title><meta name="description" content="How I use work orders, evidence and approvals in Ont, and what happens when an agent crashes after sending a file."><link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/stateful-agent-harness/"><meta property="og:title" content="Building a Stateful Agent That Can Survive a Restart"><meta property="og:type" content="article"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/stateful-agent-harness/"><meta property="og:image" content="https://bijit-ghosh.github.io/assets/ont-factory-stack.png"><style>pre{overflow:auto;background:#10253c;color:white;padding:1em;font-size:.85em}figure img{width:100%}</style><link rel="stylesheet" href="/assets/blog.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=portrait-1"><link rel="stylesheet" href="/assets/services.css"></head>
+<body>
+<header class="site-header"><div class="wrapper header-inner"><a class="site-title" href="/">Bijit’s Blog</a><nav aria-label="Main navigation"><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a></nav></div></header>
+<main class="wrapper"><article>
+<time class="post-meta" datetime="2026-12-26">Dec 26, 2026</time><h1>Building a Stateful Agent That Can Survive a Restart</h1><div class="byline">By Bijit Ghosh</div><p>Monday morning, the overnight positions file is missing. The agent finds a schema change, fixes the mapping and reruns the job. The dashboard turns green.</p>
+<p>At 8 a.m., operations calls. “Why did you send us the same file twice?”</p>
+<p>That is where I would start a design review for a stateful agent. The model could have diagnosed the problem correctly, written the right code and passed every test we gave it. Somewhere between sending the file and recording the acknowledgement, we lost track of what happened.</p>
+<figure><a href="/assets/stateful-night.svg"><img src="/assets/stateful-night.svg" alt="A nightly export moves from failure through repair to verification. Each step needs its own evidence."></a><figcaption>A nightly export moves from failure through repair to verification. Each step needs its own evidence.</figcaption></figure>
+<p><strong>Abstract.</strong> I’ll walk through how I would build an agent that owns this issue through the next seven nightly runs. I’ll use <a href="/blog/posts/ont/">Ont</a>, my open source AI engineering platform, to explain how I separate execution, evidence and authority. The export, receiver and monitoring logic are a worked example. The code is pseudocode.</p>
+<h2>What you’ll learn</h2>
+<p>How to resume a work order with a different model, keep investigations running while a person reviews a change, and decide when a retry is safe. We’ll also look at a surprisingly difficult engineering question. What would it take to prove that the agent is done?</p>
+<h2>1. How long does the work live?</h2>
+<p>“Fix the export” and “make sure the desk receives one correct file by 6 a.m. for the next seven business days” sound like closely related requests. They produce very different architectures.</p>
+<p>The second request has a calendar, a deadline, a downstream dependency and an owner. The worker may spend a minute doing useful work and the next 23 hours and 59 minutes waiting. I want to release the compute and keep the obligation.</p>
+<p>In <a href="https://github.com/bijit-ghosh/Reliable-Long-Horizon-Agents">Reliable Long-Horizon Agents</a>, I use three questions to frame the problem. What have we confirmed? What can we do next? What evidence will establish completion?</p>
+<p>Try answering those questions after deleting the model session.</p>
+<h2>2. What does a better model buy us?</h2>
+<p>A stronger model may spot that the new field is denominated in cents while the old field was in dollars. That is a very expensive detail to miss. I would absolutely want the better model.</p>
+<p>Now give it the last line of the sender’s log. <code>Connection closed while waiting for acknowledgement.</code></p>
+<p>Two things could have happened. The receiver never got the file. Or it committed the file and the connection dropped on the way back. Both produce the same log. A larger context window gives us more room to describe the ambiguity. To resolve it, we need evidence from the receiver.</p>
+<h2>3. The harness around the model</h2>
+<p>I use the word <em>harness</em> for the software that assembles context, invokes the model, checks proposed actions and records results. At platform scale, several services share that responsibility.</p>
+<figure><a href="/assets/stateful-flow.svg"><img src="/assets/stateful-flow.svg" alt="Ont’s work order and stage model, simplified. A worker can finish while the work order remains open."></a><figcaption>Ont’s work order and stage model, simplified. A worker can finish while the work order remains open.</figcaption></figure>
+<p>In <a href="https://github.com/bijit-ghosh/Ont/blob/main/docs/FACTORY_STACK.md">Ont</a>, the control plane captures a configuration snapshot and leases a stage to a worker. A lease gives a worker the right to work on that stage for a limited period. The worker returns artifacts and evidence. Review and delivery have their own checks.</p>
+<p>Why snapshot the configuration? If I change the factory on Friday, I still want to know which instructions, tools and evaluation criteria produced Monday’s patch.</p>
+<h2>4. Follow one request through the system</h2>
+<p>Operations asks, “Why is the file missing?” I would record that as an investigation. I’ve seen how easy it is to turn a question about a production issue into an implicit request to fix it.</p>
+<pre><code>event = inbox.accept_once(source, message_id, body)
+case = load_case(event.case_id)
+context = prepare(case, current_observations())
+proposal = model(context)
+decision = policy.check(actor, case.scope, proposal)
+save_decision(case.id, proposal, decision)
+if decision == ALLOW_READ:
+    enqueue_once(event.id, proposal)
+elif decision == NEEDS_REVIEW:
+    save_pending_change(case.id, proposal)</code></pre>
+<p>The model can propose a read, a patch or a rerun. The application validates the proposal against a known schema and rejects unknown operations. In production I would commit the decision and the work to be queued in one database transaction. A dispatcher can then pick up committed work after a restart.</p>
+<p>There are two IDs worth keeping separate. The message ID protects us against a duplicate webhook. The business batch ID protects us when two different messages ask us to deliver the same file.</p>
+<h2>5. What goes into context?</h2>
+<p>For Monday’s investigation I would give the worker the expected schema, the failing validation, the last successful manifest and the diff between the two producer versions. I would leave out six months of incident chat.</p>
+<p>A skill is the repeatable part of that investigation. Compare contracts, trace the affected fields, reconcile totals and identify what remains unverified. Load the full procedure when a worker takes that assignment.</p>
+<p>Stable instructions can go first to take advantage of prefix caching where supported. Fetch the current revision, open approvals and delivery status again before acting. A perfectly accurate summary from five minutes ago can be unsafe now.</p>
+<p><strong>My rule of thumb.</strong> Rebuild the context from the work order. Keep enough information outside the session to explain why each fact was included.</p>
+<h2>6. Run investigations in parallel</h2>
+<p>I would give one worker the producer schema and another the receiver’s audit trail. While they work, operations can ask which desks are affected. There is no reason for that question to sit behind a slow query.</p>
+<p>The first worker reports that the new mapping breaks validation. The second finds a receipt from an earlier attempt. Both can be right. A retry failed locally after the original delivery succeeded.</p>
+<p>This is why I want the attempt ID, input revision, evidence and unresolved questions attached to each finding. Flatten those reports into “the export failed” and we are about to send a duplicate.</p>
+<p>Bound the number of workers. Give them read access scoped to the case. When a result comes back, check the stage version and lease before accepting it. A slow worker whose lease expired can otherwise overwrite a newer finding.</p>
+<h2>7. What wakes the agent up?</h2>
+<p>I’d start with a scheduler and a small amount of code. Every minute, check which runs are due. Compare the expected batch with what the receiver has acknowledged. A minute-level heartbeat gives us 1,440 checks a day. Most require no inference.</p>
+<pre><code>for batch in due_batches(calendar, now):
+    result = receiver.lookup(batch.id)
+    record_observation(batch, result)
+    if result.unavailable:
+        flag_monitor_gap(batch)
+    elif result.is_new_exception:
+        enqueue_investigation_once(batch, result)</code></pre>
+<p>Put a budget on investigations and escalate overdue exceptions even when the inference budget is exhausted. A spending limit should never suppress a deadline alert.</p>
+<figure><a href="/assets/stateful-goal.svg"><img src="/assets/stateful-goal.svg" alt="Six receipts and a monitoring gap. A later lookup can establish whether Thursday’s delivery arrived on time."></a><figcaption>Six receipts and a monitoring gap. A later lookup can establish whether Thursday’s delivery arrived on time.</figcaption></figure>
+<p>There is a subtle distinction here. A missing observation leaves delivery unknown. If the receiver confirms at noon that it accepted the file at 5:54 a.m., we met the delivery deadline and had a monitoring incident. I would track both.</p>
+<h2>8. Memory has different owners</h2>
+<p>The run history records what happened. The current work order tells us where to resume. A lesson changes how we approach a future run. I give each a different lifecycle.</p>
+<p>“Batch B17 was accepted” belongs to the run. “This receiver acknowledges before it validates totals” could help on the next incident. Before promoting that observation into shared memory, I want the source, the receiver version, a reviewer and a way to withdraw it.</p>
+<p>That is the connection to my work on <a href="/blog/posts/agent-memory-that-keeps-its-evidence/">CortexState</a>. Retrieval should bring the evidence back with the lesson. When the receiver changes, we should be able to find and recheck every assumption that depended on it.</p>
+<p>A user preference needs similar care. If someone says “skip the summary today,” storing “never send summaries” creates a durable error from a perfectly accurate quotation.</p>
+<h2>9. What survives a crash?</h2>
+<p>Save the input before calling the model. Checkpoint completed steps, including their outputs and the versions they used. If a worker disappears during review, the pending change should still be there when the reviewer comes back.</p>
+<p>The difficult case is a crash during delivery.</p>
+<figure><a href="/assets/stateful-crash.svg"><img src="/assets/stateful-crash.svg" alt="The receiver has a record the worker never saved. Recovery starts by asking the receiver about the original batch."></a><figcaption>The receiver has a record the worker never saved. Recovery starts by asking the receiver about the original batch.</figcaption></figure>
+<pre><code>intent = load_or_create_intent(batch.id, checksum)
+receipt = receiver.lookup(intent.id)
+if receipt.found:
+    verify_checksum(receipt, intent)
+    save_receipt(receipt)
+elif receiver.supports_idempotency and intent.key_valid:
+    send_with_same_key(intent)
+else:
+    hold_for_reconciliation(intent)</code></pre>
+<p>The receiver must enforce the key atomically and retain it through the retry window. Reusing a key with different content should fail. A corrected file needs an explicit replacement policy.</p>
+<p>A local ledger tells us what we attempted. It cannot settle what another system committed. If I can’t establish the outcome and a duplicate would be costly, I want the workflow to stop and show the operator exactly what is unknown.</p>
+<h2>10. Who authorized the change?</h2>
+<p>In financial services, one of the first questions I ask is whose identity shows up in the audit trail. If the agent borrows my credentials, how do we establish which action I took personally and which one the software took on my behalf?</p>
+<p>Give the worker its own short-lived identity. Record the person who delegated the task, the permitted operation, the resource and the expiry. Enforce those limits at the tool boundary.</p>
+<p>For this case, I would show the reviewer the mapping diff, the totals before and after, the target environment and the exact revision. Approval covers that change. Sending a replacement file is a separate business decision.</p>
+<p>If the revision changes, ask for a new review. If a log line says “approved by operations,” treat it as log data. An authenticated approval event must come through the application. Give the operator a way to suspend new work and revoke active access, and show which requests are already in flight.</p>
+<h2>11. How I would evaluate it</h2>
+<p>I’d take a known incident, capture the expected business outcome and inject failures at the boundaries. These are acceptance tests for the design.</p>
+<div class="table-scroll"><table><tr><th>Test</th><th>What I expect</th></tr><tr><td>Duplicate the webhook</td><td>One investigation for the same event.</td></tr><tr><td>Kill the worker after acceptance</td><td>Recover the matching receipt without a second delivery.</td></tr><tr><td>Change the patch after approval</td><td>Block delivery of the new revision.</td></tr><tr><td>Replace the model mid-run</td><td>Resume with the same scope and outstanding questions.</td></tr><tr><td>Return a valid file with amounts 100 times too large</td><td>Fail reconciliation even though the schema passes.</td></tr><tr><td>Disconnect the monitor</td><td>Report the gap and keep the outcome open.</td></tr></table></div>
+<p>I would measure duplicate deliveries, unauthorized attempts blocked, unauthorized effects, time to reconcile, human review time and cost per verified outcome. Report the number of trials alongside the rates. A system that blocks every action can look excellent on a safety dashboard and get no work done.</p>
+<h2>12. Build the smallest useful version</h2>
+<p>Start with SQLite, a fake receiver and a single worker. Give the fake receiver a switch that commits a batch and then drops the connection. That switch will teach you more about your recovery design than a dozen clean demos.</p>
+<ol><li>Persist incoming events with a unique source and event ID. Restart before inference and recover the request.</li><li>Store the work order, stage and expected outcome. Reconstruct the next prompt in a fresh session.</li><li>Add an action ledger and a receiver that enforces idempotency. Run the lost acknowledgement test.</li><li>Bind approvals to the operation, target and revision. Modify one field and verify the approval fails.</li><li>Add a second worker. Delay the first until its lease expires and reject its stale write.</li><li>Add the calendar, heartbeat and deadline alerts. Simulate a holiday and an unavailable monitor.</li><li>Promote one verified lesson. Remove it and confirm it disappears from future context.</li></ol>
+<p>For a concrete walkthrough of the platform side, run <code>ont demo</code> after following the <a href="https://github.com/bijit-ghosh/Ont#quickstart">Ont quickstart</a>. Follow a work order through the <a href="https://github.com/bijit-ghosh/Ont/blob/main/docs/DEMO.md">demo workflow</a> and inspect the evidence behind each stage.</p>
+<h2>13. Where this design gets expensive</h2>
+<p>A week-long obligation spends most of its life idle. Across thousands of agents, keeping a dedicated runtime warm for each one becomes expensive. Persist the state, release idle workers and restore isolated execution when an event warrants it. Measure restore latency against the business deadline.</p>
+<p>History grows too. Keep sensitive payloads under retention and access controls. Store references and checksums where they suffice. Test that a new worker can still recover after older data expires.</p>
+<p>Then there is the human bottleneck. If a reviewer sees a hundred routine requests every morning, the one unusual replacement file is easy to miss. I’d automate low-risk checks and spend review time where a decision changes someone’s exposure.</p>
+<h2>14. When is the work done?</h2>
+<p>Go back to the 8 a.m. call. I want to be able to tell operations which batch arrived, when the receiver accepted it, whether the totals reconciled and who authorized a replacement.</p>
+<p>If the agent can explain the schema change but can’t answer those questions, I still have an open incident.</p>
+<p>The first test I would run tomorrow is simple. Stop the worker immediately after the receiver accepts the file. Start a fresh session with a different model. See whether the system knows enough to leave the file alone.</p>
+<h2>Questions for review</h2>
+<ol><li>Which facts would disappear if you deleted the model session?</li><li>Can two different requests refer to the same business operation?</li><li>What proves that a late acknowledgement corresponds to an on-time delivery?</li><li>Which change invalidates an existing approval?</li><li>How would you detect a correct schema with incorrect financial totals?</li></ol>
+<h2>Glossary</h2>
+<div class="table-scroll"><table><tr><th>Term</th><th>Meaning in this example</th></tr><tr><td>Harness</td><td>Software that manages model calls, state and actions.</td></tr><tr><td>Turn</td><td>One input and the work triggered by it.</td></tr><tr><td>Session</td><td>A resumable exchange with a model service.</td></tr><tr><td>Context</td><td>Information supplied to the model for a call.</td></tr><tr><td>Token</td><td>A unit used to count model input and output.</td></tr><tr><td>Skill</td><td>A reusable procedure for a particular task.</td></tr><tr><td>Work order</td><td>The durable record of scope, progress and expected outcome.</td></tr><tr><td>Worker</td><td>An isolated process assigned a stage of work.</td></tr><tr><td>Lease</td><td>Time-limited authority to work on a stage.</td></tr><tr><td>Monitor</td><td>Code that observes an external system.</td></tr><tr><td>Heartbeat</td><td>A scheduled check for work that is due.</td></tr><tr><td>Goal</td><td>A measurable outcome over a defined period.</td></tr><tr><td>Ledger</td><td>A record of attempted actions and known results.</td></tr><tr><td>Checkpoint</td><td>A saved result from which execution can resume.</td></tr><tr><td>Durable execution</td><td>Recovering interrupted work using persisted progress.</td></tr><tr><td>Idempotency</td><td>Repeating an operation with the same key has no additional effect.</td></tr><tr><td>Reconciliation</td><td>Checking local records against the receiving system.</td></tr><tr><td>Prompt injection</td><td>Untrusted content that tries to direct the model.</td></tr><tr><td>Least privilege</td><td>Granting only the access required for the assigned work.</td></tr></table></div>
+<p><em>Reading note.</em> The structure and nightly export example draw on <cite>The Harness of a Persistent Agent</cite>, about Iylo. For more on my approach, see <a href="https://medium.com/@bijit211987/ais-next-bottleneck-is-engineering-bc453626da1e">AI’s Next Bottleneck Is Engineering</a> and <a href="https://github.com/bijit-ghosh/Reliable-Long-Horizon-Agents">Reliable Long-Horizon Agents</a>.</p></article></main>
+<footer class="site-footer"><div class="wrapper"><h2>Bijit’s Blog</h2><div class="footer-details"><a href="https://github.com/bijit-ghosh">Bijit Ghosh on GitHub</a><p>Notes on AI engineering, software, and infrastructure.</p></div></div></footer>
+</body></html>
