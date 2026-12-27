@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When Software Becomes Replaceable | Bijit Ghosh</title>
-<meta name="description" content="AI changes the economics of writing software. The next question is whether we can replace a system without losing the business it carries.">
+<meta name="description" content="Why abundant AI engineering shifts enterprise power from the vendors you buy to the contracts you control.">
 <meta name="author" content="Bijit Ghosh">
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/when-software-becomes-replaceable/">
 <meta property="og:type" content="article">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/when-software-becomes-replaceable-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="632">
+<meta property="og:image:alt" content="Vendor-owned stack compared with an enterprise-owned contract that governs interchangeable providers.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bijit-ghosh.github.io/assets/when-software-becomes-replaceable-cover.png">
 <meta property="og:title" content="When Software Becomes Replaceable">
-<meta property="og:description" content="AI changes the economics of writing software. The next question is whether we can replace a system without losing the business it carries.">
+<meta property="og:description" content="Why abundant AI engineering shifts enterprise power from the vendors you buy to the contracts you control.">
 <meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/when-software-becomes-replaceable/">
 <meta property="article:published_time" content="2026-12-26">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=portrait-1">
@@ -17,7 +23,7 @@
 <style>
 *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:#252421;background:#fffefa;font:19px/1.68 Georgia,serif}main{max-width:760px;margin:auto;padding:48px 24px 90px}a{color:#146453;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:2px solid #146453;outline-offset:4px}header,nav,aside,details,.plate,table,.note,.sources{font:15px/1.5 system-ui,sans-serif}header{display:flex;justify-content:space-between;gap:18px}header a{text-decoration:none;color:inherit}h1,h2{font-weight:500;line-height:1.13;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(40px,6vw,58px);margin:40px 0 15px}h2{font-size:clamp(27px,4vw,33px);margin:2.05em 0 .65em}p{margin:1.12em 0}.deck{color:#52625a;font-size:24px;line-height:1.43;margin:0 0 23px}.meta{font:14px/1.5 system-ui,sans-serif;color:#625f57;margin-bottom:32px}.intro-line{font-size:24px;line-height:1.5}aside{position:fixed;left:calc(50% - 625px);top:10vh;width:211px;color:#625f57;font-size:13px;border-left:1px solid #dedbd1;padding-left:14px}aside b{color:#252421}nav a{display:block;margin:10px 0;text-decoration:none;color:inherit}nav a:hover{color:#146453;text-decoration:underline}details{display:none}figure{margin:34px 0 40px}figcaption{font:italic 16px/1.5 Georgia,serif;color:#625f57;margin-top:12px}.plate{background:#f4f2eb;border-radius:14px;padding:22px;color:#233331}.plate-title{font:600 19px/1.3 system-ui,sans-serif;margin:0 0 15px;color:#202d31}.plate p{font:14px/1.5 system-ui,sans-serif;margin:7px 0}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px;color:#56605b}.swatch{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:3px;margin-right:5px;background:#cde5db}.swatch.orange{background:#f5d6bc}.hero-graphic{display:block;width:100%;height:auto;border-radius:14px}.mobile-cover{display:none}.callout{border-left:3px solid #146453;padding:3px 0 3px 18px;font-size:23px;line-height:1.48}.formula{background:#ebece4;padding:14px 16px;border-left:3px solid #146453;font:15px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.metric{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.metric div{background:#fffefa;border:1px solid #ddd9cf;padding:13px;border-radius:8px}.metric strong{display:block;font-size:24px;color:#146453}.chart-row{display:grid;grid-template-columns:132px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:14px 0;font-size:14px}.chart-row .bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:#f5d6bc}.bar span{background:#146453}.chart-row b{text-align:right;white-space:nowrap}.chart-group{font-size:13px;font-weight:650;color:#575c54;margin-top:16px}.table-wrap{overflow-x:auto;margin:20px 0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}th,td{text-align:left;vertical-align:middle;padding:10px 8px;border-bottom:1px solid #ddd9cf;overflow-wrap:break-word}thead th{background:#eeeee5;color:#344541}th:first-child{width:40%}tbody th{font-weight:500}.pass{color:#146453;font-weight:650}.fail{color:#9c431c;font-weight:650}.contract-start th,.contract-start td{border-top:2px solid #918e82}.note{color:#5b625a;font-size:14px}.architecture{display:grid;gap:10px}.layer{padding:14px 16px;border-radius:7px;background:#d4e8df;color:#163d32}.layer strong,.candidate strong{display:block;font-size:16px}.layer small,.candidate small{display:block;font-size:13px;line-height:1.5;margin-top:3px}.layer.control{background:#243934;color:#fffefa}.arrow{text-align:center;color:#146453;font-size:19px;line-height:1}.candidates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.candidate{background:#fffefa;border:1px dashed #b5beb3;border-radius:7px;padding:14px 16px}.candidate.new{border:2px solid #9ab9ab}.timeline{display:grid;gap:8px}.stage{display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;align-items:start;border-bottom:1px solid #d9d6cd;padding:14px 0}.stage:last-child{border-bottom:0}.stage time{font-size:13px;color:#146453;font-weight:650}.stage strong{display:block;font-size:17px}.stage p{margin:3px 0 0}.stage em{font:12px/1.5 system-ui,sans-serif;color:#62675f;display:block;margin-top:5px}pre{background:#f4f2eb;border-radius:9px;padding:16px;overflow:auto;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}ul,ol{padding-left:24px}li{margin:9px 0}.sources{font-size:14px;color:#52625a}.sources li{margin-bottom:14px}.closing{margin-top:38px;font-size:24px;line-height:1.5}.footer{border-top:1px solid #dedbd1;margin-top:38px;padding-top:16px;font:14px/1.5 system-ui,sans-serif;color:#625f57;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.skip{position:absolute;left:12px;top:-90px;background:#fff;padding:8px}.skip:focus{top:8px}
 @media(max-width:1300px){aside{display:none}details{display:block;border-block:1px solid #dedbd1;padding:11px 0;margin:20px 0 27px}summary{cursor:pointer;color:#146453}}
-@media(max-width:560px){.hero-graphic{display:none}.mobile-cover{display:block}.cover-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:10px 0}.cover-options div{background:#fffefa;border:1px dashed #9ab9ab;padding:12px 5px;min-height:66px;border-radius:6px;text-align:center;font-size:12px;font-weight:600;display:grid;place-items:center}.cover-options div:first-child{background:#243934;color:#fffefa;border:none}.cover-band{background:#d4e8df;color:#163d32;border-radius:6px;padding:11px;text-align:center;font-size:13px;font-weight:650}main{padding:26px 18px 60px}body{font-size:18px}.deck{font-size:21px}.plate{padding:14px}.chart-row{grid-template-columns:96px minmax(0,1fr) 36px;gap:7px;font-size:12px}.plate-title{font-size:17px}.stage{grid-template-columns:74px minmax(0,1fr);gap:10px}.layer,.candidate{padding:10px}.candidate strong{font-size:14px}.metric strong{font-size:20px}th,td{padding:8px 4px;font-size:11.5px}th:first-child{width:39%}.closing,.callout,.intro-line{font-size:21px}.meta{margin-bottom:24px}}
+@media(max-width:560px){.hero-graphic{display:none}.mobile-cover{display:block}.cover-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:10px 0}.cover-options div{background:#fffefa;border:1px dashed #9ab9ab;padding:12px 5px;min-height:66px;border-radius:6px;text-align:center;font-size:12px;font-weight:600;display:grid;place-items:center}.cover-options div:nth-child(2){background:#d6e8de;color:#163d32;border-color:#8caa9b}.cover-band{background:#d4e8df;color:#163d32;border-radius:6px;padding:11px;text-align:center;font-size:13px;font-weight:650}main{padding:26px 18px 60px}body{font-size:18px}.deck{font-size:21px}.plate{padding:14px}.chart-row{grid-template-columns:96px minmax(0,1fr) 36px;gap:7px;font-size:12px}.plate-title{font-size:17px}.stage{grid-template-columns:74px minmax(0,1fr);gap:10px}.layer,.candidate{padding:10px}.candidate strong{font-size:14px}.metric strong{font-size:20px}th,td{padding:8px 4px;font-size:11.5px}th:first-child{width:39%}.closing,.callout,.intro-line{font-size:21px}.meta{margin-bottom:24px}}
 </style>
 </head>
 <body>
@@ -27,33 +33,59 @@
 <header><a href="/blog/">← Writing</a><a href="/">Bijit Ghosh</a></header>
 <article>
 <h1>When Software Becomes Replaceable</h1>
-<p class="deck">When implementation becomes abundant, the value of software shifts to the intelligence, relationships and obligations that survive it.</p>
+<p class="deck">Why abundant AI engineering shifts enterprise power from the vendors you buy to the contracts you control.</p>
 <p class="meta">By Bijit Ghosh &nbsp;·&nbsp; <time datetime="2026-12-26">December 26, 2026</time> &nbsp;·&nbsp; 11 min read</p>
 <figure>
-<svg class="hero-graphic" viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc">
-<title id="cover-title">Implementation becomes interchangeable</title><desc id="cover-desc">A continuous line represents the business contract, crossing three separable implementation blocks. A replacement can preserve the line even as the implementation changes.</desc>
-<rect width="660" height="330" rx="14" fill="#f4f2eb"/>
-<g stroke="#d3d3c6" stroke-width="1"><path d="M25 64H635M25 266H635"/><path d="M25 165H635" stroke-dasharray="3 5"/></g>
-<g font-family="Arial,sans-serif">
-<text x="32" y="42" font-size="19" fill="#26342e" font-weight="700">What changes. What must survive.</text>
-<text x="32" y="88" font-size="12" font-weight="700" letter-spacing="1.1" fill="#597267">BUSINESS CONTRACT</text>
-<path d="M39 112H621" stroke="#146453" stroke-width="5" stroke-linecap="round"/>
-<circle cx="40" cy="112" r="6" fill="#146453"/><circle cx="620" cy="112" r="6" fill="#146453"/>
-<g stroke="#146453" stroke-width="2" fill="none"><path d="M132 113V144M330 113V144M528 113V144"/><path d="M132 224V250M330 224V250M528 224V250"/></g>
-<g>
-<rect x="39" y="144" width="186" height="80" rx="7" fill="#273d36"/>
-<rect x="237" y="144" width="186" height="80" rx="7" fill="#d1e6dc" stroke="#8eada0" stroke-dasharray="4 3"/>
-<rect x="435" y="144" width="186" height="80" rx="7" fill="#fffefa" stroke="#8eada0" stroke-dasharray="4 3"/>
-<text x="132" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#fffefa">Incumbent</text><text x="132" y="198" text-anchor="middle" font-size="12" fill="#d3e6da">Current service</text>
-<text x="330" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#26342e">Candidate A</text><text x="330" y="198" text-anchor="middle" font-size="12" fill="#315c4e">New implementation</text>
-<text x="528" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#26342e">Candidate B</text><text x="528" y="198" text-anchor="middle" font-size="12" fill="#315c4e">Alternative vendor</text>
+<svg class="hero-graphic" xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">From vendor dependence to enterprise control</title>
+<desc id="cover-desc">On the left, an enterprise is tied to one vendor's vertically integrated stack. On the right, the enterprise controls a contract for behavior, authority and state, allowing it to select among independently replaceable implementations while retaining portable evidence and state.</desc>
+<rect width="760" height="400" fill="#f4f2eb" rx="14"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<path d="M30 54H730" stroke="#d7d8cd"/>
+<text x="32" y="35" fill="#253b34" font-size="17" font-weight="700">Where enterprise power resides</text>
+<text x="32" y="83" fill="#6b7065" font-size="12" letter-spacing="1.1" font-weight="700">VENDOR-LED</text>
+<text x="374" y="83" fill="#146453" font-size="12" letter-spacing="1.1" font-weight="700">CONTRACT-LED</text>
+<!-- The vendor-controlled stack -->
+<rect x="32" y="97" width="260" height="48" rx="5" fill="#fffefa" stroke="#b8bcb1"/>
+<text x="162" y="126" text-anchor="middle" fill="#29382f" font-size="15" font-weight="700">Enterprise intent</text>
+<path d="M162 145V165" stroke="#856554" stroke-width="2"/>
+<path d="M157 159L162 166L167 159" fill="none" stroke="#856554" stroke-width="2"/>
+<rect x="32" y="170" width="260" height="161" rx="8" fill="#293c35"/>
+<text x="48" y="191" fill="#f8f7f0" font-size="11" font-weight="700" letter-spacing="1">VENDOR OWNS THE STACK</text>
+<g font-size="14" font-weight="600" fill="#f8f7f0">
+<rect x="48" y="201" width="228" height="32" rx="4" fill="#42574d" stroke="#63776c"/><text x="60" y="222">Application interface</text>
+<rect x="48" y="240" width="228" height="32" rx="4" fill="#42574d" stroke="#63776c"/><text x="60" y="261">Business workflow</text>
+<rect x="48" y="279" width="228" height="32" rx="4" fill="#42574d" stroke="#63776c"/><text x="60" y="300">State and integration</text>
 </g>
-<path d="M39 250H621" stroke="#146453" stroke-width="3" stroke-linecap="round"/>
-<text x="330" y="290" text-anchor="middle" font-size="16" font-weight="700" fill="#146453">Portable state · evidence · recovery</text>
-<text x="330" y="309" text-anchor="middle" font-size="12" fill="#625f57">The implementation is a choice; the obligations are not.</text>
+<path d="M285 201h-12v110h12" fill="none" stroke="#edb88b" stroke-width="2.5"/>
+<text x="162" y="355" text-anchor="middle" fill="#835238" font-size="14" font-weight="700">Coupled to one stack</text>
+<text x="162" y="374" text-anchor="middle" fill="#6c6a5f" font-size="12">High switching dependency</text>
+<!-- Shift -->
+<path d="M306 220H348" stroke="#ad7750" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M338 210L349 220L338 230" fill="none" stroke="#ad7750" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- The enterprise-owned contract -->
+<rect x="374" y="97" width="354" height="48" rx="5" fill="#fffefa" stroke="#8aafa0"/>
+<text x="551" y="126" text-anchor="middle" fill="#29382f" font-size="15" font-weight="700">Enterprise intent</text>
+<path d="M551 145V156" stroke="#146453" stroke-width="2"/>
+<rect x="374" y="158" width="354" height="64" rx="7" fill="#146453"/>
+<text x="551" y="183" text-anchor="middle" fill="#fffefa" font-size="17" font-weight="700">Enterprise-owned contract</text>
+<text x="551" y="203" text-anchor="middle" fill="#d8eee3" font-size="12">Behavior · authority · state semantics</text>
+<!-- All options connect to a common governed boundary -->
+<path d="M551 222V232H432V244M551 232V244M551 232H670V244" stroke="#146453" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g fill="#146453"><circle cx="432" cy="244" r="3.5"/><circle cx="551" cy="244" r="3.5"/><circle cx="670" cy="244" r="3.5"/></g>
+<g font-size="13" font-weight="700" fill="#2c473b" text-anchor="middle">
+<rect x="374" y="248" width="116" height="44" rx="5" fill="#fffefa" stroke="#9ab3a6"/><text x="432" y="266">Existing</text><text x="432" y="281" font-size="12" font-weight="400">provider</text>
+<rect x="500" y="248" width="102" height="44" rx="5" fill="#d6e8de" stroke="#8caa9b"/><text x="551" y="266">AI-built</text><text x="551" y="281" font-size="12" font-weight="400">service</text>
+<rect x="612" y="248" width="116" height="44" rx="5" fill="#fffefa" stroke="#9ab3a6"/><text x="670" y="266">Alternative</text><text x="670" y="281" font-size="12" font-weight="400">provider</text>
+</g>
+<path d="M432 292V303M551 292V303M670 292V303" stroke="#527d6e" stroke-width="1.8" stroke-dasharray="3 2"/>
+<rect x="374" y="303" width="354" height="28" rx="5" fill="#d6e8de" stroke="#a9c4b5"/>
+<text x="551" y="321" text-anchor="middle" fill="#244d3f" font-size="13" font-weight="700">Portable state · evidence · recovery</text>
+<text x="551" y="355" text-anchor="middle" fill="#146453" font-size="14" font-weight="700">Control the contract, choose the implementation</text>
+<text x="551" y="374" text-anchor="middle" fill="#6c6a5f" font-size="12">Substitution becomes an architectural option</text>
 </g></svg>
-<div class="plate mobile-cover"><p class="plate-title">What changes. What must survive.</p><div class="cover-band">Business contract</div><div class="cover-options"><div>Incumbent</div><div>Candidate A</div><div>Candidate B</div></div><div class="cover-band">Portable state · evidence · recovery</div></div>
-<figcaption>Figure 1. The valuable asset may be the ability to change implementations without breaking the obligations that connect a system to the business.</figcaption>
+<div class="plate mobile-cover"><p class="plate-title">Where enterprise power resides</p><div class="architecture"><div class="layer control"><strong>Vendor-led</strong><small>Vendor owns the application interface, workflow and state.</small></div><div class="arrow" aria-hidden="true" style="color:#ad7750">↓</div><div class="layer"><strong>Enterprise-owned contract</strong><small>Behavior · authority · state semantics</small></div><div class="cover-options"><div>Existing provider</div><div>AI-built service</div><div>Alternative provider</div></div><div class="cover-band">Portable state · evidence · recovery</div></div></div>
+<figcaption>Figure 1. Enterprise-controlled contracts can make each bounded implementation a choice rather than a dependency on a single vendor's stack.</figcaption>
 </figure>
 <p class="intro-line">For decades, we built businesses around the assumption that software was expensive to create and difficult to replace. What if neither assumption remains true?</p>
 <p>The immediate consequence of coding agents is greater engineering capacity. The more interesting consequence is what happens when a company no longer has to accept the structure of its existing software as the structure of its business.</p>
