@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Future of Computing Inference Is Conversational | Bijit Ghosh</title>
-<meta name="description" content="Every pause, gesture and correction gives a computer new evidence about what we mean. How should it respond?"><meta name="author" content="Bijit Ghosh">
+<meta name="description" content="I often figure out what I’m trying to ask halfway through explaining it. I want my software to keep up."><meta name="author" content="Bijit Ghosh">
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/conversational-computing/">
 <meta property="og:type" content="article"><meta property="og:title" content="The Future of Computing Inference Is Conversational">
-<meta property="og:description" content="Every pause, gesture and correction gives a computer new evidence about what we mean. How should it respond?"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/conversational-computing/">
+<meta property="og:description" content="I often figure out what I’m trying to ask halfway through explaining it. I want my software to keep up."><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/conversational-computing/">
 <meta property="og:image" content="https://bijit-ghosh.github.io/assets/conversational-computing/cover.png"><meta property="og:image:alt" content="Two overlapping audio waveforms in green and orange.">
 <meta property="article:published_time" content="2026-12-31"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
@@ -16,44 +16,46 @@
 <main id="main" class="super-article"><article><a class="back-link" href="/blog/">All writing</a>
 
 <p class="post-meta"><time datetime="2026-12-31">December 31, 2026</time> · 5 min read</p>
-<h1>The Future of Computing Inference Is Conversational</h1><p class="deck">Every pause, gesture and correction gives a computer new evidence about what we mean. How should it respond?</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
+<h1>The Future of Computing Inference Is Conversational</h1><p class="deck">I often figure out what I’m trying to ask halfway through explaining it. I want my software to keep up.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
 <figure class="super-cover"><img src="/assets/conversational-computing/cover.png" width="1600" height="900" alt="Two overlapping audio waveforms in green and orange."></figure>
 <div class="post-body">
-<p>“Move my flight to Friday morning. Actually, leave the flight alone. Can I still make the meeting if I take the train?”</p>
-<p>Try doing that on your phone.</p>
-<p>You’ll probably open your calendar to check the address, look up the train schedule, switch to a map and work backward from the meeting time. Somewhere in the middle, you’ll go back to the calendar because you’ve forgotten whether the meeting starts at nine or nine thirty.</p>
-<p>I find it interesting that we call this a productivity problem. I knew what I needed to decide before I touched the phone. Most of the work went into carrying information from one application to another.</p>
-<p>That’s the part of computing I expect conversation to change.</p>
-<h2>I want to start with a half-formed thought</h2>
-<p>Most software asks us to make a decision quite early. Open a travel application and you’re already choosing between flights, hotels and rental cars. To compare a train with an existing flight, you have to organize the comparison yourself.</p>
-<p>In a conversation, I can start with a constraint. “I need to be in the room by nine, and I’d rather sleep at home the night before.” I can leave the choice of transport open. As I see the options, I may discover that what I really care about is having an uninterrupted hour to prepare.</p>
-<p>We change our minds as we learn. We leave things unsaid, point at something and pick up a thought we abandoned five minutes ago. Software has traditionally treated each of those behaviors as a reason to start over.</p>
-<p>I see the biggest opportunity for conversational computing in that period <strong>before I know exactly what to ask for.</strong> That’s when a good colleague is most useful. They can work through an incomplete idea with me.</p>
-<h2>The screen gets a different job</h2>
-<p>I have very little interest in listening to a computer read six train schedules aloud. Give me a timeline. Put the departure, the walk from the station and the start of the meeting on it. Show me where I have eight minutes to spare.</p>
-<p>Now I can point at the second option and ask, “What if this one runs late?”</p>
-<p>That sentence is easy for another person looking at the same screen. For a computer, “this one” requires some engineering. Which itinerary was under my finger when I started speaking? Did a live price update reorder the list before I finished? Does the system still know which train I meant?</p>
-<p>I’d give every option a stable identifier and associate my selection with the version of the screen I saw. If the fare changes, update the price and leave the selection attached to the train. Anyone who has tapped the wrong row as a list refreshed will appreciate why that matters.</p>
-<p>This is why I expect voice, touch and text to coexist. I’ll speak to describe a trade-off, point to select an option and type a confidential detail on a crowded train. I expect to continue the same task through all three.</p>
-<p>On a shared screen, I might be comfortable saying the name of a city aloud and still want the fare charged to my personal card to stay private. Let me choose where the answer appears before you speak aloud.</p>
-<h2>What happens when I interrupt?</h2>
-<p>Go back to the first sentence. By the time I say “actually,” the system may already be checking fares. It could be speaking, waiting for a reservation service or preparing a change.</p>
-<p>Stopping the audio is the easy part. What happened to the work?</p>
-<p>I’d separate the part of the system that listens and speaks from the part that plans and executes. The first needs to stay responsive while the second spends several seconds comparing routes. A slow tool call should never prevent me from saying, “Leave the flight alone.”</p>
-<p>The hard part is deciding what survives that correction. Keep the meeting time and destination. Withdraw the proposed flight change. Start the rail search. If an earlier fare search returns late, it shouldn’t take over the screen.</p>
-<p>For anyone building agents, I’d make the current task explicit outside the transcript. Track the user’s constraints, the proposal under consideration and any action they authorized. Tie the authorization to a specific proposal. Before committing a change, check that the proposal is still current. If a booking request already went through, check the reservation itself before telling me it stopped.</p>
-<p>There’s a world of difference between hearing “I stopped” and seeing that my original flight is still confirmed.</p>
-<h2>Silence is part of the interface</h2>
-<p>There’s a small detail in voice products that I think deserves more engineering attention. People pause in the middle of a sentence.</p>
-<p>“Book the first train after…” I glance at my calendar. “…the school drop-off.”</p>
-<p>A system tuned to answer at the first gap may start talking precisely when I’m trying to finish. Increase the silence threshold for everyone and short exchanges begin to drag. A fixed timer makes a poor substitute for understanding whether someone has finished a thought.</p>
-<p>I’d test turn-taking with people who speak at different speeds, switch languages and use assistive technology. Give them a way to hold the floor while they think. Let them see what the system heard and correct one word without repeating the sentence.</p>
-<p>A transcript can capture every word correctly and still hide an exhausting conversation. You have to listen to the overlap. I’d also replay the moment just before each interruption. Did the person want to change course, or were they still trying to finish their original sentence?</p>
-<h2>The measure I’d put in a product review</h2>
-<p>Give someone a task, change one condition halfway through and watch how much work they have to repeat.</p>
-<p>For the travel example, move the meeting by thirty minutes while the search is running. Count how often people restate the destination, reselect the train or reopen another app to check whether the flight changed. Measure how quickly the system stops speaking and, separately, how long it takes to establish what actually happened.</p>
-<p>Then compare the experience with the way people do it today. For a familiar task, a saved shortcut may win comfortably. I’d keep it.</p>
-<p>Where I see the economics changing is in software people use occasionally. Think about changing a health plan, disputing a charge or arranging care for a parent. We ask people to learn an organization’s vocabulary and navigate its internal structure at precisely the moment they have the least time to do it.</p>
-<p>I’d like to see a product team sit with someone halfway through one of those tasks and ask them to explain, in their own words, what they’re trying to do. Listen to how different that answer sounds from the labels on the screen.</p>
-<p>That distance is where I’d start building.</p>
+<p>Using Skydive is changing the way I work. It’s also made me pay closer attention to how I work with other people.</p>
+<p>You know that moment when you’re explaining a problem to someone and you stop yourself?</p>
+<p>“Hang on. Let me ask that differently.”</p>
+<p>I do that a lot. Sometimes the other person hasn’t said a word. Just hearing myself explain the problem is enough to change my mind about what I need to know.</p>
+<p>When I sit down to use software, I’m expected to have worked most of that out already.</p>
+<p>Here’s an example of what I mean. Imagine we’re discussing a release. I might start by asking, “Can we ship on Friday?” An engineer tells me the build is green. Someone from customer support brings up a client running month-end close. Now the question is, “Can we ship on Friday and leave that client on the current version until Tuesday?”</p>
+<p>I’d like the software in that meeting to keep up with us.</p>
+<h2>What changes when the question changes</h2>
+<p>If I type those two questions into a chat window and get two thoughtful answers, I still have a fair amount of work to do. I need to find the deployment plan, check how we group customers and establish whether the two versions can run side by side.</p>
+<p>The useful response might be a single sentence. “Both versions write to the same database. Friday’s migration removes a field the current version still reads.”</p>
+<p>That’s the kind of inference I care about. The moment we introduce an exception for one customer, a database change that looked routine becomes central to the release decision. The software needs to recognize which assumption changed and go back to the evidence that depended on it.</p>
+<p>I expect this to change where engineering teams spend their time. Today, we put considerable effort into getting the right context into a model at the start of a task. I’m more interested in how quickly the system can tell that part of that context has just become irrelevant, incomplete or wrong.</p>
+<h2>“Can you show me what you mean?”</h2>
+<p>I’d rather see the two versions side by side, with the field highlighted and a link to the code that still reads it. Let me select the migration and ask, “What if we move just this part to Tuesday?”</p>
+<p>The word “this” carries quite a bit of information. A colleague sitting next to me can see where I’m pointing. A model receiving a transcript gets none of it.</p>
+<p>I’d send the selected change, its revision and the time of selection along with the question. If someone updates the plan while I’m speaking, the system should know which version I saw. Otherwise, a perfectly accurate answer about the latest plan can be wrong for the question I asked.</p>
+<p>This is why I think screens will become more useful as computing becomes more conversational. I can explain a trade-off faster than I can fill out a form. I can spot a dependency in a diagram faster than I can follow someone reading out a list of services. I want to move between those ways of working without having to introduce the problem all over again.</p>
+<h2>The difference between “what if” and “go ahead”</h2>
+<p>Imagine we’re halfway through comparing the two rollout plans when somebody says, “Wait. That customer runs the export on Monday night, too.”</p>
+<p>I want to be able to interrupt immediately. I also want the system to keep the useful work it’s already done. The dependency check still holds. The window we were considering for the upgrade needs another look.</p>
+<p>If you’re building this, try speaking to your own product while it’s waiting for a slow database query. Can you get a word in? What happens if you spot a mistake while the query is still running?</p>
+<p>I’d keep the part of the system that listens and speaks responsive while slower reasoning and tool calls run in the background. Each result needs a record of the assumptions it used. When a date changes, we can rerun the affected checks and keep a late answer about the old schedule from taking over the screen.</p>
+<p>Now say these two sentences out loud.</p>
+<p>“If we move it to Tuesday, will that work?”</p>
+<p>“Tuesday works. Move it.”</p>
+<p>Same people, same date, same change. I’d be fairly alarmed if the first sentence updated the release calendar. And if I’m quoting a customer, even the second sentence could be a terrible reason to touch it.</p>
+<p>The product should make it obvious when we’re editing a proposal. Publishing that proposal requires a separate decision by someone with the authority to do it. If the plan changes after approval, the system has to establish whether that approval still applies.</p>
+<h2>A pause can be part of a sentence</h2>
+<p>“Let’s hold the release until…” I check the calendar. “…the export finishes.”</p>
+<p>If the assistant jumps in during that pause, I have to talk over it to finish my thought. If it waits several seconds after every sentence, I’ll soon reach for the keyboard.</p>
+<p>A transcript can capture every word correctly and still hide an exhausting conversation. I’d have the team listen to recordings, with consent, and mark the moments when people had to repeat themselves to get the floor back. Include people who speak at different speeds, switch languages or use assistive technology.</p>
+<p>I’d pay particular attention to the quieter person in a group. If two people start speaking together and the system consistently drops the shorter contribution, we may lose the one person who knew about Monday’s export.</p>
+<h2>How much work do we have to repeat?</h2>
+<p>That’s the question I’d take into a product review. Give a team a real planning task. Change one condition halfway through. Then hand the work to a colleague who missed the meeting.</p>
+<p>Can she see why the team considered Tuesday, which checks still hold and who needs to confirm the export schedule? Can she correct one assumption without sitting through a recording or reading forty messages?</p>
+<p>There’s a privacy decision here, too. She may need the agreed constraint and the evidence behind it. She doesn’t automatically need access to every conversation that led us there. I’d let the team review what gets carried forward and share it under the project’s existing permissions.</p>
+<p>That’s where my experience with Skydive has taken my thinking. I’m interested in what happens to an idea between the moment I first say it out loud and the moment someone else can do something useful with it.</p>
+<p>By Tuesday morning, the most useful thing the computer could tell us might be, “The export finished early. The compatibility check passed. The migration is still pencilled in for today. Do you want to put it on the release calendar?”</p>
+<p>And if I say, “Hang on,” I’d like it to wait.</p>
 </div></article></main></body></html>
