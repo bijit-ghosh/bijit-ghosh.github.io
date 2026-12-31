@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Systems Thinking for AI Engineering | Bijit Ghosh</title>
-<meta name="description" content="One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?"><meta name="author" content="Bijit Ghosh">
+<meta name="description" content="An AI system can overload itself even when user demand stays flat."><meta name="author" content="Bijit Ghosh">
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
 <meta property="og:type" content="article"><meta property="og:title" content="Systems Thinking for AI Engineering">
-<meta property="og:description" content="One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
+<meta property="og:description" content="An AI system can overload itself even when user demand stays flat."><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
 <meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay.">
 <meta property="article:published_time" content="2026-12-01"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
@@ -25,17 +25,17 @@
 <main id="main" class="super-article"><article><a class="back-link" href="/blog/">All writing</a>
 
 <p class="post-meta"><time datetime="2026-12-01">December 1, 2026</time> · 12 min read · Updated <time datetime="2026-12-31">December 31, 2026</time></p>
-<h1>Systems Thinking for AI Engineering</h1><p class="deck">One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
+<h1>Systems Thinking for AI Engineering</h1><p class="deck">An AI system can overload itself even when user demand stays flat.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
 <figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay."></figure>
 <div class="post-body">
-<p class="lead"><strong>TL;DR</strong> A model changes the workload it runs on. A router changes the queues it measures. A learning policy changes the evidence available to its successor. I design around those feedback loops. For each one, I want to know what state we can observe, how old that observation is, how much authority the controller has and which failures it can amplify.</p>
-<p>Give me two identical GPU pools serving the same model. Both have a backlog. A request router measures the difference in queued work and directs more traffic to the lighter pool.</p>
+<p class="lead"><strong>TL;DR</strong> An agent that tries four solutions to a problem can keep four sandboxes busy. If the first solution works, how quickly do the other three stop? That detail belongs in the capacity plan. It also belongs in the evaluation of whether giving the agent more time to reason actually helped.</p>
+<p>When I review an AI architecture, I like to hold incoming traffic constant and change one decision inside the system. It’s a useful way to isolate the work our own software creates.</p>
+<p>Take two identical GPU pools serving the same model. Both have a backlog. A request router measures the difference in queued work and sends more traffic to the lighter pool.</p>
 <p>A burst leaves pool A with 100 milliseconds more work than pool B. The router responds. Over the next three decisions, the difference goes from 100 to −20 to 4 to −0.8 milliseconds. Within a few updates the pools are effectively balanced.</p>
 <p>Now change one thing. Deliver the queue measurements one routing interval late.</p>
 <p>The same initial difference goes from 100 to 100 to −20 to −140 milliseconds. By the sixth update it reaches 191 milliseconds back on pool A. The router keeps making a reasonable decision about a queue that no longer exists in the state it observed.</p>
-<p>These numbers come from a small model I’ll derive below. What interests me about this failure is how little you have to change to produce it. The GPU kernels are identical. The weights haven’t moved. Every inference request can return a correct answer.</p>
-<p><strong>Where would you file the bug?</strong></p>
-<h2>The architecture diagram I want to see</h2>
+<p>I’ve used a simple mathematical model here so we can account for every step. The interesting failure is in the interaction between the router and the timing of its observations. You could test each component independently and miss it.</p>
+<h2>Feedback paths in the inference stack</h2>
 <p>Most AI architecture diagrams I see end at the response. They’re useful for understanding which services have to be available for a request to succeed. I use a second diagram when I need to understand what the system will do over time.</p>
 <p>I start with the state that survives a request. For an inference service, that includes queued work, active sequences, resident key-value cache blocks, outstanding tool calls and the remaining budgets of running agents. Then I draw every decision that changes that state. Finally, I draw the path by which each decision maker finds out what happened.</p>
 <p>That last step is where a surprising number of architectural decisions become visible.</p>
@@ -55,7 +55,7 @@
 </svg>
 <figcaption>Two controllers share one resource. The router changes the split between pools. The agent can change total demand by generating more work.</figcaption></figure>
 <p>I’d put a timestamp and an owner on every feedback path. When did the underlying event occur? When did the controller observe it? When did its action take effect? Those three times tell me more about the stability of a routing policy than the frequency with which its code runs.</p>
-<h2>A stability limit you can calculate</h2>
+<h2>The stability limit of delayed routing</h2>
 <p>Let x be the difference between the work waiting at A and B, measured in milliseconds of service at a reference rate. A positive value means A has more work. We’re going to look at one routing interval at a time.</p>
 <p>Assume both pools stay busy, drain work at the same constant rate and would receive equal amounts of incoming work under an even split. Ignore further shocks for now. The service terms cancel when we subtract one queue from the other.</p>
 <p>Suppose the router shifts 60 milliseconds of the next batch from A to B. A gets 60 less. B gets 60 more. The difference falls by 120 milliseconds. That factor of two matters when you turn a routing weight into a control law.</p>
@@ -145,12 +145,12 @@ draw()
 <p>In the second replay, I keep the external task arrivals fixed and let the system generate its own internal traffic. When a policy cancels a branch, its tool calls disappear. When it retries, the new work occupies a sandbox. A different routing decision changes the next cache hit. Every subsequent queue measurement must reflect those changes.</p>
 <p>Replaying a recorded sequence of internal requests against a new agent policy freezes the very behavior I’m trying to measure.</p>
 <p>Before trusting a simulator, I’d ask it to reproduce a known incident under the original policy. Compare queue growth, cache evictions, deadline misses and recovery time. Then test its predictions against a small controlled deployment. A simulator that gets average throughput right and recovery wrong is a poor basis for setting admission limits.</p>
-<h2>The experiment I’d run before adding another GPU</h2>
-<p>Start with a sustained workload the service can handle. Introduce a short burst of long prompts. Keep the arrival pattern identical across runs. In one run, delay routing telemetry by a single update. In another, slow the verifier while leaving inference capacity alone.</p>
-<p>Then remove the disturbance. Keep measuring.</p>
-<p>How long does the system take to return to its usual completion rate? How much work remains queued after the external load has recovered? How many GPU seconds went to branches whose results arrived after the task deadline? Did any tenant lose its ability to finish work it had already started?</p>
-<p>I’d plot verified completions against offered load as traffic rises and again as it falls. If the two curves separate, the same arrival rate is producing different outcomes depending on the system’s recent history. That’s a reason to inspect the state we carried through the peak. It could be a backlog, cache displacement, retry timers or a pool of workers still holding leases.</p>
-<p>That plot would influence where I put the next engineering dollar. I might buy inference capacity. I might shorten the telemetry path, reserve sandbox slots for continuations or remove a retry that keeps generating work after the caller has gone away.</p>
-<p>What I find most interesting about AI engineering is that we can now give software considerable freedom to decide how much computation to perform, what information to acquire and when to stop. Each of those choices changes the environment in which the next decision gets made.</p>
-<p><strong>If I give your agent twice the reasoning budget tomorrow, can you tell me which part of the system will run out of capacity first, and how you’ll know whether the extra reasoning was worth it?</strong></p>
+<h2>Capacity planning for agent-generated demand</h2>
+<p>Go back to the coding agent. Ten tasks arrive every minute. The team changes the policy to try four patches in parallel. The verifier can handle thirty patches a minute.</p>
+<p>For five minutes, let every candidate reach verification. Then switch back to one patch per task. Keep the same ten tasks a minute coming in.</p>
+<p>In those five minutes we’ve accumulated fifty verification jobs. At the original policy setting, new arrivals consume ten of the thirty completions available each minute. That leaves twenty to clear the backlog. Even with an immediate policy rollback, recovery takes another two and a half minutes. That assumes steady service times, no cancellations and no retries.</p>
+<p>Now look at the job IDs in that backlog. How many belong to tasks we’ve already solved? If a successful patch ends the task in the agent’s trace but its siblings keep running in the sandbox, the two systems disagree about when work ends.</p>
+<p>I’d trace one cancellation from the agent through the queue to the worker. I want to see when the worker stopped, when it released its lease and when another task actually used that capacity. A cancellation request alone tells me none of that. The gap between those timestamps is something the platform team can measure and fix.</p>
+<p>I’d run the comparison again with cancellation enabled. If verified completions rise and the oldest jobs finish sooner, we’ve recovered capacity without adding hardware. If they don’t, we have a much better idea of where to look next.</p>
+<p><strong>I want to know what the second, third and fourth attempts contributed to the result, and what they cost the other tasks waiting to run.</strong></p>
 </div></article></main></body></html>
