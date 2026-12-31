@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Next Interface Is a Conversation You Can Interrupt | Bijit Ghosh</title>
+<meta name="description" content="You change your mind halfway through a sentence. What should the computer stop, and what should it remember?"><meta name="author" content="Bijit Ghosh">
+<link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/conversational-computing/">
+<meta property="og:type" content="article"><meta property="og:title" content="The Next Interface Is a Conversation You Can Interrupt">
+<meta property="og:description" content="You change your mind halfway through a sentence. What should the computer stop, and what should it remember?"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/conversational-computing/">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/conversational-computing/cover.png"><meta property="og:image:alt" content="Two overlapping audio waveforms in green and orange.">
+<meta property="article:published_time" content="2026-12-31"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
+<style>.super-article .super-cover img{display:block;border:0;border-radius:8px}
+.super-article .post-body{color:#24312e}
+.super-article .post-body h2{color:#183d35}
+.super-article .post-body .lead{padding:0 0 0 1.1em;border-left:3px solid #b94d27}
+.model,.cycle{margin:2.1rem 0}.model img,.cycle img{display:block;width:100%;height:auto;border-radius:8px}.super-article figure figcaption{margin-top:.7rem;color:#475a54;font:14px/1.55 system-ui,sans-serif}.super-article .png{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}@media(max-width:500px){.super-article .post-body p{font-size:17px;line-height:1.75}.super-article .deck{line-height:1.4}}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
+<main id="main" class="super-article"><article><a class="back-link" href="/blog/">All writing</a>
+
+<p class="post-meta"><time datetime="2026-12-31">December 31, 2026</time> · 5 min read</p>
+<h1>The Next Interface Is a Conversation You Can Interrupt</h1><p class="deck">You change your mind halfway through a sentence. What should the computer stop, and what should it remember?</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
+<figure class="super-cover"><img src="/assets/conversational-computing/cover.png" width="1600" height="900" alt="Two overlapping audio waveforms in green and orange."></figure>
+<div class="post-body">
+<p>“Move my flight to Friday morning. Actually, leave the flight alone. Can I still make the meeting if I take the train?”</p>
+<p>Try doing that on your phone.</p>
+<p>You’ll probably open your calendar to check the address, look up the train schedule, switch to a map and work backward from the meeting time. Somewhere in the middle, you’ll go back to the calendar because you’ve forgotten whether the meeting starts at nine or nine thirty.</p>
+<p>I find it interesting that we call this a productivity problem. I knew what I needed to decide before I touched the phone. Most of the work went into carrying information from one application to another.</p>
+<p>That’s the part of computing I expect conversation to change.</p>
+<h2>I want to start with a half-formed thought</h2>
+<p>Most software asks us to make a decision quite early. Open a travel application and you’re already choosing between flights, hotels and rental cars. To compare a train with an existing flight, you have to organize the comparison yourself.</p>
+<p>In a conversation, I can start with a constraint. “I need to be in the room by nine, and I’d rather sleep at home the night before.” I can leave the choice of transport open. As I see the options, I may discover that what I really care about is having an uninterrupted hour to prepare.</p>
+<p>We change our minds as we learn. We leave things unsaid, point at something and pick up a thought we abandoned five minutes ago. Software has traditionally treated each of those behaviors as a reason to start over.</p>
+<p>I see the biggest opportunity for conversational computing in that period <strong>before I know exactly what to ask for.</strong> That’s when a good colleague is most useful. They can work through an incomplete idea with me.</p>
+<h2>The screen gets a different job</h2>
+<p>I have very little interest in listening to a computer read six train schedules aloud. Give me a timeline. Put the departure, the walk from the station and the start of the meeting on it. Show me where I have eight minutes to spare.</p>
+<p>Now I can point at the second option and ask, “What if this one runs late?”</p>
+<p>That sentence is easy for another person looking at the same screen. For a computer, “this one” requires some engineering. Which itinerary was under my finger when I started speaking? Did a live price update reorder the list before I finished? Does the system still know which train I meant?</p>
+<p>I’d give every option a stable identifier and associate my selection with the version of the screen I saw. If the fare changes, update the price and leave the selection attached to the train. Anyone who has tapped the wrong row as a list refreshed will appreciate why that matters.</p>
+<p>This is why I expect voice, touch and text to coexist. I’ll speak to describe a trade-off, point to select an option and type a confidential detail on a crowded train. I expect to continue the same task through all three.</p>
+<p>On a shared screen, I might be comfortable saying the name of a city aloud and still want the fare charged to my personal card to stay private. Let me choose where the answer appears before you speak aloud.</p>
+<h2>What happens when I interrupt?</h2>
+<p>Go back to the first sentence. By the time I say “actually,” the system may already be checking fares. It could be speaking, waiting for a reservation service or preparing a change.</p>
+<p>Stopping the audio is the easy part. What happened to the work?</p>
+<p>I’d separate the part of the system that listens and speaks from the part that plans and executes. The first needs to stay responsive while the second spends several seconds comparing routes. A slow tool call should never prevent me from saying, “Leave the flight alone.”</p>
+<p>The hard part is deciding what survives that correction. Keep the meeting time and destination. Withdraw the proposed flight change. Start the rail search. If an earlier fare search returns late, it shouldn’t take over the screen.</p>
+<p>For anyone building agents, I’d make the current task explicit outside the transcript. Track the user’s constraints, the proposal under consideration and any action they authorized. Tie the authorization to a specific proposal. Before committing a change, check that the proposal is still current. If a booking request already went through, check the reservation itself before telling me it stopped.</p>
+<p>There’s a world of difference between hearing “I stopped” and seeing that my original flight is still confirmed.</p>
+<h2>Silence is part of the interface</h2>
+<p>There’s a small detail in voice products that I think deserves more engineering attention. People pause in the middle of a sentence.</p>
+<p>“Book the first train after…” I glance at my calendar. “…the school drop-off.”</p>
+<p>A system tuned to answer at the first gap may start talking precisely when I’m trying to finish. Increase the silence threshold for everyone and short exchanges begin to drag. A fixed timer makes a poor substitute for understanding whether someone has finished a thought.</p>
+<p>I’d test turn-taking with people who speak at different speeds, switch languages and use assistive technology. Give them a way to hold the floor while they think. Let them see what the system heard and correct one word without repeating the sentence.</p>
+<p>A transcript can capture every word correctly and still hide an exhausting conversation. You have to listen to the overlap. I’d also replay the moment just before each interruption. Did the person want to change course, or were they still trying to finish their original sentence?</p>
+<h2>The measure I’d put in a product review</h2>
+<p>Give someone a task, change one condition halfway through and watch how much work they have to repeat.</p>
+<p>For the travel example, move the meeting by thirty minutes while the search is running. Count how often people restate the destination, reselect the train or reopen another app to check whether the flight changed. Measure how quickly the system stops speaking and, separately, how long it takes to establish what actually happened.</p>
+<p>Then compare the experience with the way people do it today. For a familiar task, a saved shortcut may win comfortably. I’d keep it.</p>
+<p>Where I see the economics changing is in software people use occasionally. Think about changing a health plan, disputing a charge or arranging care for a parent. We ask people to learn an organization’s vocabulary and navigate its internal structure at precisely the moment they have the least time to do it.</p>
+<p>I’d like to see a product team sit with someone halfway through one of those tasks and ask them to explain, in their own words, what they’re trying to do. Listen to how different that answer sounds from the labels on the screen.</p>
+<p>That distance is where I’d start building.</p>
+</div></article></main></body></html>
