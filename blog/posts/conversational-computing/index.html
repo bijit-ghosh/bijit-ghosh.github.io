@@ -27,35 +27,39 @@
 <p>Here’s an example of what I mean. Imagine we’re discussing a release. I might start by asking, “Can we ship on Friday?” An engineer tells me the build is green. Someone from customer support brings up a client running month-end close. Now the question is, “Can we ship on Friday and leave that client on the current version until Tuesday?”</p>
 <p>I’d like the software in that meeting to keep up with us.</p>
 <h2>What changes when the question changes</h2>
-<p>If I type those two questions into a chat window and get two thoughtful answers, I still have a fair amount of work to do. I need to find the deployment plan, check how we group customers and establish whether the two versions can run side by side.</p>
-<p>The useful response might be a single sentence. “Both versions write to the same database. Friday’s migration removes a field the current version still reads.”</p>
-<p>That’s the kind of inference I care about. The moment we introduce an exception for one customer, a database change that looked routine becomes central to the release decision. The software needs to recognize which assumption changed and go back to the evidence that depended on it.</p>
-<p>I expect this to change where engineering teams spend their time. Today, we put considerable effort into getting the right context into a model at the start of a task. I’m more interested in how quickly the system can tell that part of that context has just become irrelevant, incomplete or wrong.</p>
+<p>I’d want the assistant to check whether the two versions can run side by side. A useful answer might be just one sentence.</p>
+<p>“Both versions write to the same database. Friday’s migration removes a field the current version still reads.”</p>
+<p>That’s what I mean by conversational inference. One person mentions a customer exception. Suddenly we need to check database compatibility. Nobody in the room asked a database question.</p>
+<p>I’d want to see the migration and the line of code behind that answer. If the assistant can’t establish which version the customer runs, that’s the next question it should ask.</p>
 <h2>“Can you show me what you mean?”</h2>
 <p>I’d rather see the two versions side by side, with the field highlighted and a link to the code that still reads it. Let me select the migration and ask, “What if we move just this part to Tuesday?”</p>
-<p>The word “this” carries quite a bit of information. A colleague sitting next to me can see where I’m pointing. A model receiving a transcript gets none of it.</p>
-<p>I’d send the selected change, its revision and the time of selection along with the question. If someone updates the plan while I’m speaking, the system should know which version I saw. Otherwise, a perfectly accurate answer about the latest plan can be wrong for the question I asked.</p>
-<p>This is why I think screens will become more useful as computing becomes more conversational. I can explain a trade-off faster than I can fill out a form. I can spot a dependency in a diagram faster than I can follow someone reading out a list of services. I want to move between those ways of working without having to introduce the problem all over again.</p>
+<p>Richard Bolt demonstrated the idea behind that interaction in <a href="https://doi.org/10.1145/800250.807503">“Put-that-there”</a> in 1980. Speech and pointing worked together to identify an object and its destination. What interests me today is what happens when the object changes while I’m pointing at it.</p>
+<p>Suppose a colleague edits the rollout plan while I’m speaking. I’d bind “this” to the migration ID and revision I selected. If the revision changes before the answer comes back, show me the difference. I shouldn’t have to wonder which plan we just discussed.</p>
+<p>That’s why I expect conversation to make screens more useful. Try describing a dependency diagram over the phone. Then imagine how much easier the discussion gets when both of you can point.</p>
 <h2>The difference between “what if” and “go ahead”</h2>
 <p>Imagine we’re halfway through comparing the two rollout plans when somebody says, “Wait. That customer runs the export on Monday night, too.”</p>
-<p>I want to be able to interrupt immediately. I also want the system to keep the useful work it’s already done. The dependency check still holds. The window we were considering for the upgrade needs another look.</p>
-<p>If you’re building this, try speaking to your own product while it’s waiting for a slow database query. Can you get a word in? What happens if you spot a mistake while the query is still running?</p>
-<p>I’d keep the part of the system that listens and speaks responsive while slower reasoning and tool calls run in the background. Each result needs a record of the assumptions it used. When a date changes, we can rerun the affected checks and keep a late answer about the old schedule from taking over the screen.</p>
+<p>The code still reads the same field. The maintenance window just changed. Which checks should run again?</p>
+<p>I’d separate listening from execution. The audio stream stays open while a background worker checks the deployment calendar. Each check records the inputs it used. A schedule change invalidates the timing check. We can reuse the code analysis if its inputs still match.</p>
+<p>Here’s a test I’d run before a demo. Hold back the answer for Friday until the answer for Tuesday is on screen. Then release it. If Friday takes over, the product is letting network timing decide what I meant.</p>
 <p>Now say these two sentences out loud.</p>
 <p>“If we move it to Tuesday, will that work?”</p>
 <p>“Tuesday works. Move it.”</p>
-<p>Same people, same date, same change. I’d be fairly alarmed if the first sentence updated the release calendar. And if I’m quoting a customer, even the second sentence could be a terrible reason to touch it.</p>
-<p>The product should make it obvious when we’re editing a proposal. Publishing that proposal requires a separate decision by someone with the authority to do it. If the plan changes after approval, the system has to establish whether that approval still applies.</p>
-<h2>A pause can be part of a sentence</h2>
+<p>I’d be alarmed if the first sentence changed the calendar. And if I’m quoting a customer, even the second one could be a terrible reason to touch it.</p>
+<p>Let the model draft the change. Have the release service check who approved it and which revision they approved before it writes to the calendar.</p>
+<h2>What 200 milliseconds tells us about conversation</h2>
 <p>“Let’s hold the release until…” I check the calendar. “…the export finishes.”</p>
-<p>If the assistant jumps in during that pause, I have to talk over it to finish my thought. If it waits several seconds after every sentence, I’ll soon reach for the keyboard.</p>
-<p>A transcript can capture every word correctly and still hide an exhausting conversation. I’d have the team listen to recordings, with consent, and mark the moments when people had to repeat themselves to get the floor back. Include people who speak at different speeds, switch languages or use assistive technology.</p>
-<p>I’d pay particular attention to the quieter person in a group. If two people start speaking together and the system consistently drops the shorter contribution, we may lose the one person who knew about Monday’s export.</p>
-<h2>How much work do we have to repeat?</h2>
-<p>That’s the question I’d take into a product review. Give a team a real planning task. Change one condition halfway through. Then hand the work to a colleague who missed the meeting.</p>
+<p>How long should the assistant wait before it speaks?</p>
+<p>In a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608/">study of conversation across ten languages</a>, Tanya Stivers and colleagues looked at responses to yes-or-no questions. In each language, the most common response timing fell between zero and 200 milliseconds after the question ended.</p>
+<p>That last word matters. <em>Ended.</em> I’m still looking at my calendar. A 200-millisecond silence timer would cut me off if I paused any longer.</p>
+<p>I’d test a different approach. <a href="https://arxiv.org/abs/2205.09812">Voice Activity Projection</a> predicts who’s likely to speak next from the audio so far. That gives the assistant a way to estimate whether I’m likely to continue.</p>
+<p>The <a href="https://arxiv.org/abs/2410.00037">Moshi researchers</a> took on another part of the problem. Their model handles incoming and outgoing speech in parallel, so it can listen while speaking. They reported about 200 milliseconds of latency in practice. Same number, different clock. One study measured the gap between people speaking. The other measured a model’s audio latency. Neither measured how long it takes to verify a deployment plan.</p>
+<h2>Can I change my mind without starting over?</h2>
+<p>I’d compare a fixed silence timer with predictive turn-taking on the same set of consented recordings. Include long pauses, overlapping voices and a quiet “mm-hmm” from someone who’s just listening. Count false interruptions alongside the wait after a completed turn. A system can look very fast if it keeps interrupting people.</p>
+<p>For each approach, I’d plot how often it cuts people off against how long it makes them wait. At the same interruption rate, which one leaves fewer people waiting through an awkward silence? Break that down by speaking pace.</p>
+<p>Then I’d repeat the exercise live. A recording can’t tell you whether people start rushing their sentences to keep the microphone. Change the release date halfway through and count how often the team has to repeat a correction. Hand the plan to a colleague who missed the meeting.</p>
 <p>Can she see why the team considered Tuesday, which checks still hold and who needs to confirm the export schedule? Can she correct one assumption without sitting through a recording or reading forty messages?</p>
-<p>There’s a privacy decision here, too. She may need the agreed constraint and the evidence behind it. She doesn’t automatically need access to every conversation that led us there. I’d let the team review what gets carried forward and share it under the project’s existing permissions.</p>
-<p>That’s where my experience with Skydive has taken my thinking. I’m interested in what happens to an idea between the moment I first say it out loud and the moment someone else can do something useful with it.</p>
+<p>She needs the agreed constraints and the evidence behind them. Let the team decide what to share under the project’s existing permissions.</p>
+<p>Using Skydive has made me think about how much of my work happens between saying something out loud and getting to a decision someone else can act on.</p>
 <p>By Tuesday morning, the most useful thing the computer could tell us might be, “The export finished early. The compatibility check passed. The migration is still pencilled in for today. Do you want to put it on the release calendar?”</p>
 <p>And if I say, “Hang on,” I’d like it to wait.</p>
 </div></article></main></body></html>
