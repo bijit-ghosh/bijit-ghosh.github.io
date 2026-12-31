@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
 <meta property="og:type" content="article"><meta property="og:title" content="Systems Thinking for AI Engineering">
 <meta property="og:description" content="An AI system can overload itself even when user demand stays flat."><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
-<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay.">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="The same 32 incoming requests leave 24 waiting at each pool with one router, but 12 at A and 36 at B with four independent routers.">
 <meta property="article:published_time" content="2026-12-01"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
 <style>.super-article .super-cover img{display:block;border:0;border-radius:8px}
@@ -14,10 +14,7 @@
 .super-article .post-body .lead{padding:0 0 0 1.1em;border-left:3px solid #b94d27}
 .model,.cycle{margin:2.1rem 0;background:#f4f3ec;border:1px solid #dde1d7;border-radius:12px;padding:clamp(15px,4vw,30px);font:16px/1.5 system-ui,sans-serif;color:#1a3931}
 .model label{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
-.model input{display:block;accent-color:#17644e;width:100%;margin:8px 0 2px;height:32px;cursor:pointer}
-.model input:focus-visible{outline:2px solid #17644e;outline-offset:3px}
-.model label{margin-top:1.2em}.model summary{cursor:pointer;margin-top:1em}.model #samples{margin-top:.8em;font-size:.9rem;line-height:1.9}.formula{display:block;text-align:center;padding:1em 0;background:#f4f3ec;border-radius:8px;font:italic clamp(21px,4vw,30px) Georgia,serif}.formula sub{font-size:.62em}
-.model output{display:block;font-weight:650;margin:1.2em 0 .5em;padding-top:.75em;border-top:1px solid #c6d1c5}
+.model select{padding:.4em 1em;font:inherit;border-radius:5px;background:white;color:inherit}.queue,.model label{display:flex;justify-content:space-between;margin:1em 0 .4em;align-items:center}.rail{background:#dfdfd6;height:16px;border-radius:4px;overflow:hidden}.rail div{height:100%;background:#18674e}#poolB{background:#b74b1a}.model output{display:block;font-weight:650;margin:1.2em 0 .5em;padding-top:.75em;border-top:1px solid #c6d1c5}
 .model figcaption,.cycle figcaption{color:#486057;font:14px/1.55 system-ui,sans-serif}
 .cycle svg{display:block;width:100%;max-width:540px;margin:0 auto 14px}
 .model b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -26,15 +23,14 @@
 
 <p class="post-meta"><time datetime="2026-12-01">December 1, 2026</time> · 12 min read · Updated <time datetime="2026-12-31">December 31, 2026</time></p>
 <h1>Systems Thinking for AI Engineering</h1><p class="deck">An AI system can overload itself even when user demand stays flat.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
-<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay."></figure>
+<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="The same 32 incoming requests leave 24 waiting at each pool with one router, but 12 at A and 36 at B with four independent routers."></figure>
 <div class="post-body">
 <p class="lead"><strong>TL;DR</strong> An agent that tries four solutions to a problem can keep four sandboxes busy. If the first solution works, how quickly do the other three stop? That detail belongs in the capacity plan. It also belongs in the evaluation of whether giving the agent more time to reason actually helped.</p>
 <p>When I review an AI architecture, I like to hold incoming traffic constant and change one decision inside the system. It’s a useful way to isolate the work our own software creates.</p>
-<p>Take two identical GPU pools serving the same model. Both have a backlog. A request router measures the difference in queued work and sends more traffic to the lighter pool.</p>
-<p>A burst leaves pool A with 100 milliseconds more work than pool B. The router responds. Over the next three decisions, the difference goes from 100 to −20 to 4 to −0.8 milliseconds. Within a few updates the pools are effectively balanced.</p>
-<p>Now change one thing. Deliver the queue measurements one routing interval late.</p>
-<p>The same initial difference goes from 100 to 100 to −20 to −140 milliseconds. By the sixth update it reaches 191 milliseconds back on pool A. The router keeps making a reasonable decision about a queue that no longer exists in the state it observed.</p>
-<p>I’ve used a simple mathematical model here so we can account for every step. The interesting failure is in the interaction between the router and the timing of its observations. You could test each component independently and miss it.</p>
+<p>Imagine a team scaling its inference gateway from one replica to four. The extra replicas give the service more headroom during a rollout. The model, GPU fleet and incoming traffic stay the same. Yet some requests now wait much longer for their first token.</p>
+<p>The on-call engineer pulls up the dashboard. Both GPU pools look equally busy over the last minute. She zooms in. For a few seconds, nearly every new request went to one pool. Then traffic swung to the other.</p>
+<p>I’d start with the routing logs. Did all four replicas see the same queue snapshot? Could any of them see the work the others had just sent?</p>
+<p>You can reproduce this behavior with a short burst of requests. The example below uses illustrative counts so you can follow each routing decision.</p>
 <h2>Feedback paths in the inference stack</h2>
 <p>Most AI architecture diagrams I see end at the response. They’re useful for understanding which services have to be available for a request to succeed. I use a second diagram when I need to understand what the system will do over time.</p>
 <p>I start with the state that survives a request. For an inference service, that includes queued work, active sequences, resident key-value cache blocks, outstanding tool calls and the remaining budgets of running agents. Then I draw every decision that changes that state. Finally, I draw the path by which each decision maker finds out what happened.</p>
@@ -55,69 +51,54 @@
 </svg>
 <figcaption>Two controllers share one resource. The router changes the split between pools. The agent can change total demand by generating more work.</figcaption></figure>
 <p>I’d put a timestamp and an owner on every feedback path. When did the underlying event occur? When did the controller observe it? When did its action take effect? Those three times tell me more about the stability of a routing policy than the frequency with which its code runs.</p>
-<h2>The stability limit of delayed routing</h2>
-<p>Let x be the difference between the work waiting at A and B, measured in milliseconds of service at a reference rate. A positive value means A has more work. We’re going to look at one routing interval at a time.</p>
-<p>Assume both pools stay busy, drain work at the same constant rate and would receive equal amounts of incoming work under an even split. Ignore further shocks for now. The service terms cancel when we subtract one queue from the other.</p>
-<p>Suppose the router shifts 60 milliseconds of the next batch from A to B. A gets 60 less. B gets 60 more. The difference falls by 120 milliseconds. That factor of two matters when you turn a routing weight into a control law.</p>
-<p>For a measured gap of 100 milliseconds, this policy corrects 120% of the gap in one step. Call that fraction the gain, K. Let d be the age of the measurement in whole routing intervals. The update is</p>
-<div class="formula" aria-label="x at t plus one equals x at t minus K times x at t minus d">x<sub>t+1</sub> = x<sub>t</sub> − K x<sub>t−d</sub></div>
-<p>With fresh measurements, the next gap is simply the current gap multiplied by 1 − K. For the gap to shrink, the magnitude of that multiplier must be less than one. Any gain strictly between zero and two works under our assumptions.</p>
-<p>With a one-interval delay, the router responds to the previous gap. To see whether a disturbance decays, try a solution that multiplies by the same factor z at every step. Substituting it into the update gives z² − z + K = 0.</p>
-<p>At K = 1.2, the two roots are complex conjugates. Their product is 1.2, so each has magnitude √1.2, about 1.095. The oscillation’s envelope grows roughly 9.5% per update. A chart of just the first two or three samples can make the controller look successful.</p>
-<figure class="model" aria-label="Interactive two-pool routing model">
-<strong>How much correction is too much?</strong>
-<label for="gain">Routing gain K <b id="gainval">1.20</b></label>
-<input id="gain" type="range" min="5" max="200" value="120" step="5">
-<label for="delay">Measurement delay <b id="delayval">1 interval</b></label>
-<input id="delay" type="range" min="0" max="2" value="1" step="1">
-<svg viewBox="0 0 400 220" role="img" aria-label="Queue difference across twenty updates. See the numerical trace below." style="display:block;width:100%;font:13px system-ui;fill:#395e50">
-<path d="M12 25H388M12 180H388" stroke="#bdccc2" stroke-dasharray="3 4"/>
-<path d="M12 102.5H388" stroke="#658576"/>
-<text id="high" x="12" y="16"></text><text id="low" x="12" y="199"></text>
-<text x="388" y="199" text-anchor="end">20 updates</text>
-<polyline id="trace" fill="none" stroke="#af4622" stroke-width="2.6" stroke-linejoin="round"/>
-</svg>
-<output id="status" aria-live="polite" for="gain delay"></output>
-<figcaption>Start with a 100 ms gap at update zero and zero earlier gaps. Positive means more work at A. The vertical scale adjusts to fit the trace. The model has no saturation limit.</figcaption>
-<details><summary>Inspect all 21 samples</summary><div id="samples"></div></details>
-<noscript>The cover plots the default settings. At K = 1.2, fresh feedback is stable and a one-step delay produces growing oscillations.</noscript>
+<h2>Four routers, one stale view</h2>
+<p>Pool A has twelve requests waiting. Pool B has four. Another 32 requests arrive before the next queue update. For this replay, give each request roughly the same cost and pause the workers until every request has a destination.</p>
+<p>Each gateway replica gets eight requests. It sends each one to the shorter queue and updates its own count immediately. It has no way to see the assignments made by the other replicas.</p>
+<p>Look at the first replica’s log. It sent eight requests to B, bringing B up to twelve. As far as that replica knows, the pools are perfectly balanced. The other three replicas have logs showing exactly the same thing.</p>
+<p><strong>The scheduler sees twelve requests at A and thirty-six at B.</strong> Every replica tried to close the same eight-request gap.</p>
+<figure class="model">
+<strong>Replay the same 32 requests</strong>
+<label for="replicas">Gateway replicas
+<select id="replicas"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<div class="queue">Pool A <b id="a">12 waiting</b></div><div class="rail"><div id="poolA" style="width:25%"></div></div>
+<div class="queue">Pool B <b id="b">36 waiting</b></div><div class="rail"><div id="poolB" style="width:75%"></div></div>
+<output id="result" for="replicas" aria-live="polite">Each replica sends 8 requests to B and 0 to A.</output>
+<figcaption>Illustrative replay. Every replica starts with the same counts, updates its own copy after each assignment and chooses A on a tie. The bars show each pool’s share of all 48 waiting requests.</figcaption>
 </figure>
 <script>
-(()=>{
-function trace(k,d){
-const v=[100]
-for(let i=0;i<20;i++)v.push(v[i]-k*(v[i-d]??0))
-return v
+const replicas=document.getElementById('replicas');
+function replayBurst(){
+  const n=Number(replicas.value);
+  let a=12,b=4;
+  for(let i=0;i<32/n;i++){
+    if(a<=b) a++;
+    else b++;
+  }
+  const totalA=12+n*(a-12),totalB=4+n*(b-4);
+  for(const [id,count] of [['A',totalA],['B',totalB]]){
+    document.getElementById(id.toLowerCase()).textContent=count+' waiting';
+    document.getElementById('pool'+id).style.width=count/48*100+'%';
+  }
+  document.getElementById('result').textContent=(n===1?'The replica':'Each replica')+' sends '+(b-4)+' requests to B and '+(a-12)+' to A.';
 }
-const el=id=>document.getElementById(id);
-function draw(){
- const k=Number(el('gain').value)/100,d=Number(el('delay').value),v=trace(k,d);
- const limit=2*Math.sin(Math.PI/(4*d+2)),amp=Math.ceil(Math.max(...v.map(Math.abs))/10)*10;
- el('gainval').textContent=k.toFixed(2);
- el('gain').setAttribute('aria-valuetext',k.toFixed(2));
- el('delayval').textContent=d+(d===1?' interval':' intervals');
- el('trace').setAttribute('points',v.map((x,i)=>[12+i*18.8,102.5-77.5*x/amp].join(',')).join(' '));
- el('high').textContent='+'+amp+' ms';
- el('low').textContent='−'+amp+' ms';
- el('status').textContent=(Math.abs(k-limit)<1e-10?'At the stability boundary.':k<limit?'Decays toward balance.':'Unstable. The envelope grows.')+' Critical gain '+limit.toFixed(3)+'. Peak absolute gap '+Math.max(...v.map(Math.abs)).toFixed(1)+' ms.';
- el('samples').textContent=v.map((x,i)=>i+' → '+x.toFixed(2)+' ms').join('  ·  ');
-}
-for(const id of ['gain','delay'])el(id).addEventListener('input',draw);
-draw()
-})();
+replicas.addEventListener('change',replayBurst);
+replayBurst();
 </script>
-<p>Set the gain to one and leave the delay at one interval. The disturbance repeats. Now reduce the gain to 0.6. It decays. Add a second interval of delay and notice how slowly it settles.</p>
-<p>The upper stability boundary for this recurrence occurs at K = 2 sin(π/(4d + 2)). You can find it by setting z on the unit circle in the characteristic equation. At two intervals of delay, the critical gain falls to about 0.618. That leaves very little margin.</p>
-<p>This is a local model. It assumes the next batch contains enough work to make the requested shift. A real router eventually saturates, a queue drains, or the service rate changes. I’d use the calculation to choose the conditions for a load test. I wouldn’t use it to set a production routing weight.</p>
+<p>With one replica, the first eight requests close the gap. The remaining 24 split evenly. That’s why a routing test that passes on a developer’s laptop can miss the problem altogether.</p>
+<p>To check whether this explains a production slowdown, I’d capture the replica ID, the snapshot version it read, its local estimate and the destination it chose. At the worker, record when each request entered the queue and when execution began. Join those events by request ID. Look for several replicas acting on the same apparent spare capacity before the next update.</p>
+<p>If that pattern shows up, I’d try two changes under the same traffic trace. First, let each replica send only a small share of its batch to the apparently lighter pool before falling back to an even split. Then try a dispatcher that reserves capacity as it assigns work. A reservation has to expire if the worker never accepts the request.</p>
+<p>I’d run the same burst again with the workers active. Record the actual queue refresh times. Pin the model version, replay the same prompts in the same order and warm both caches before each run. If the imbalance disappears as soon as the workers start draining the queues, we’ve learned something useful. The timing of the burst matters. I’d compare its duration with the actual gap between queue updates before investing in a new routing service. A clean reproduction in a paused test tells us where to investigate.</p>
+<p>The dispatcher gives us a more current view, but every assignment now depends on it. I’d measure the extra dispatch latency and deliberately take it offline during the test. If the simpler policy keeps the slowest requests within their deadline, I’d keep it.</p>
+<p>For the rollout, I’d compare the 99th percentile of time to first token by prompt length, the age of the oldest queued request and the share of requests that timed out. Include the timeouts. Otherwise the slowest requests can disappear from the very chart we’re using to judge the fix.</p>
 <h2>A perfectly balanced system can still be overloaded</h2>
-<p>We’ve spent time analyzing the difference between the queues. Now add them together.</p>
-<p>Every millisecond shifted from one pool to the other disappears from that calculation. If the two pools collectively receive 2.2 seconds of work each second and can retire only two, the backlog grows by twelve seconds of work every minute. A perfect router can keep the difference at zero throughout the incident.</p>
-<p>This is the distinction between the <strong>differential mode</strong> and the <strong>common mode</strong> of the system. The router controls one. In this model it has no authority over the other.</p>
+<p>Both routing policies leave us with 48 requests. Neither tells us whether the fleet can keep up.</p>
+<p>Suppose each pool finishes ten requests a second and 22 arrive every second. With traffic split evenly, another 120 requests will be waiting after a minute. Changing the routing weights just moves the wait from one pool to the other.</p>
+<p>On call, I’d check whether one queue is growing or both are. If both keep growing while the workers are busy, I’d look at how much work we’re admitting and how quickly the workers can finish it.</p>
 <p>I’d give the gateway a separate admission policy. Reserve capacity for work already in progress. Bound the amount of new work each tenant can introduce. Put an expiry time on a queued request so the system can stop spending compute on an answer the caller can no longer use.</p>
 <p>There’s a subtle consequence for agent workloads. Once an agent has started a task, its next model call looks like a new request to the gateway. If admission control can’t recognize the continuation, the service can fill up with half-finished tasks while admitting fresh ones. Throughput measured in requests per second can look excellent.</p>
 <p>Carry the task identity and its remaining budget across calls. Measure how many accepted tasks reach a verified terminal state before their deadline. Then track how much capacity is tied up in tasks that never finish.</p>
-<h2>What does a millisecond of inference work mean?</h2>
-<p>The weakest assumption in my routing model is that we can estimate service demand well enough to compare two queues.</p>
+<h2>Why queue length can mislead the router</h2>
+<p>So far we’ve treated every request as equally expensive. For an inference service, that assumption breaks down quickly.</p>
 <p>Consider a request with a long prompt that shares a cached prefix with other requests on A. Pool B has fewer waiting requests and none of that prefix. Sending the request to B means recomputing the prefix. Our decision about where to put the work has changed how much work exists.</p>
 <p>It gets more complicated during generation. Prefill processes prompt tokens in parallel and can be compute intensive. Decode repeatedly reads model weights and cached state to generate subsequent tokens. At small batch sizes, memory bandwidth often limits decode throughput. The mix changes with the model, hardware, context length and batch composition.</p>
 <p>I’d estimate the memory commitment explicitly. For a conventional transformer with grouped-query attention, the raw key-value storage per token is twice the number of layers times the number of key-value heads times the head dimension times the bytes per element.</p>
