@@ -5,25 +5,19 @@
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
 <meta property="og:type" content="article"><meta property="og:title" content="Systems Thinking for AI Engineering">
 <meta property="og:description" content="An AI system can overload itself even when user demand stays flat."><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
-<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="The same 32 incoming requests leave 24 waiting at each pool with one router, but 12 at A and 36 at B with four independent routers.">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="Six leverage points for AI engineering, from batch size and queue limits to telemetry age, retry behavior, compute budgets and verified outcomes.">
 <meta property="article:published_time" content="2026-12-01"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
 <style>.super-article .super-cover img{display:block;border:0;border-radius:8px}
 .super-article .post-body{color:#24312e}
 .super-article .post-body h2{color:#183d35}
 .super-article .post-body .lead{padding:0 0 0 1.1em;border-left:3px solid #b94d27}
-.model,.cycle{margin:2.1rem 0;background:#f4f3ec;border:1px solid #dde1d7;border-radius:12px;padding:clamp(15px,4vw,30px);font:16px/1.5 system-ui,sans-serif;color:#1a3931}
-.model label{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
-.model select{padding:.4em 1em;font:inherit;border-radius:5px;background:white;color:inherit}.queue,.model label{display:flex;justify-content:space-between;margin:1em 0 .4em;align-items:center}.rail{background:#dfdfd6;height:16px;border-radius:4px;overflow:hidden}.rail div{height:100%;background:#18674e}#poolB{background:#b74b1a}.model output{display:block;font-weight:650;margin:1.2em 0 .5em;padding-top:.75em;border-top:1px solid #c6d1c5}
-.model figcaption,.cycle figcaption{color:#486057;font:14px/1.55 system-ui,sans-serif}
-.cycle svg{display:block;width:100%;max-width:540px;margin:0 auto 14px}
-.model b{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:500px){.super-article .post-body p{font-size:17px;line-height:1.75}.model{font-size:15px}.super-article .deck{line-height:1.4}}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
+.model,.cycle{margin:2.1rem 0}.model img,.cycle img{display:block;width:100%;height:auto;border-radius:8px}.super-article figure figcaption{margin-top:.7rem;color:#475a54;font:14px/1.55 system-ui,sans-serif}.super-article .png{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}@media(max-width:500px){.super-article .post-body p{font-size:17px;line-height:1.75}.super-article .deck{line-height:1.4}}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
 <main id="main" class="super-article"><article><a class="back-link" href="/blog/">All writing</a>
 
 <p class="post-meta"><time datetime="2026-12-01">December 1, 2026</time> · 12 min read · Updated <time datetime="2026-12-31">December 31, 2026</time></p>
 <h1>Systems Thinking for AI Engineering</h1><p class="deck">An AI system can overload itself even when user demand stays flat.</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
-<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="The same 32 incoming requests leave 24 waiting at each pool with one router, but 12 at A and 36 at B with four independent routers."></figure>
+<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1536" height="1024" fetchpriority="high" alt="Six leverage points for AI engineering, from batch size and queue limits to telemetry age, retry behavior, compute budgets and verified outcomes."><figcaption>Six places to intervene in an AI system, adapted from <a href="https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/">Donella Meadows’ work on leverage points</a>. <a class="png" href="/assets/systems-thinking-for-ai-engineering/cover.png" download="systems-thinking-cover.png" aria-label="Download cover PNG">Download PNG</a></figcaption></figure>
 <div class="post-body">
 <p class="lead"><strong>TL;DR</strong> An agent that tries four solutions to a problem can keep four sandboxes busy. If the first solution works, how quickly do the other three stop? That detail belongs in the capacity plan. It also belongs in the evaluation of whether giving the agent more time to reason actually helped.</p>
 <p>When I review an AI architecture, I like to hold incoming traffic constant and change one decision inside the system. It’s a useful way to isolate the work our own software creates.</p>
@@ -36,54 +30,14 @@
 <p>I start with the state that survives a request. For an inference service, that includes queued work, active sequences, resident key-value cache blocks, outstanding tool calls and the remaining budgets of running agents. Then I draw every decision that changes that state. Finally, I draw the path by which each decision maker finds out what happened.</p>
 <p>That last step is where a surprising number of architectural decisions become visible.</p>
 <p>An inference scheduler can see which sequences are active on a device. The gateway may see a periodically refreshed estimate of queue depth. An application deciding whether to launch another reasoning branch may see only the time since the last token arrived. All three can respond to the same slowdown. Each has a different view of its cause.</p>
-<figure class="cycle">
-<svg viewBox="0 0 410 344" role="img" aria-label="The agent submits work to a router and two GPU pools. The pools report delayed queue state to the router and send tokens back to the agent. Both loops affect the next batch." font-family="system-ui,sans-serif" font-size="15" text-anchor="middle" fill="#173f34">
-<defs><marker id="end" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#26765d"/></marker></defs>
-<g fill="none" stroke="#26765d" stroke-width="2.6" marker-end="url(#end)">
-<path d="M174 55V113"/><path d="M174 162V202H83V241"/><path d="M174 202H268V241"/><path d="M84 287V312H383V30H248"/><path d="M268 287V312H351V137H246"/></g>
-<rect x="102" y="8" width="144" height="46" rx="9" fill="#154939"/><text x="174" y="36" fill="white">Agent policy</text>
-<rect x="102" y="114" width="144" height="48" rx="9" fill="#154939"/><text x="174" y="143" fill="white">Router</text>
-<g fill="#d4e7dc"><rect x="13" y="242" width="140" height="45" rx="9"/><rect x="198" y="242" width="140" height="45" rx="9"/></g>
-<text x="83" y="270">GPU pool A</text><text x="268" y="270">GPU pool B</text>
-<text x="105" y="87">New requests</text><text x="102" y="192">Traffic split</text>
-<text x="304" y="96" fill="#993e1c">Delayed<tspan x="304" dy="19">queue data</tspan></text>
-<text transform="translate(404 175) rotate(-90)">Generated tokens</text>
-</svg>
-<figcaption>Two controllers share one resource. The router changes the split between pools. The agent can change total demand by generating more work.</figcaption></figure>
+<figure class="cycle"><img src="/assets/systems-thinking-for-ai-engineering/feedback-loops.png" width="1800" height="1440" loading="lazy" alt="The agent sends requests through a router to two GPU pools. Generated tokens feed back to the agent and delayed queue data feeds back to the router."><figcaption>The router changes how the pools share work. The agent can change how much work they receive. <a class="png" href="/assets/systems-thinking-for-ai-engineering/feedback-loops.png" download="systems-thinking-feedback-loops.png" aria-label="Download feedback loops PNG">Download PNG</a></figcaption></figure>
 <p>I’d put a timestamp and an owner on every feedback path. When did the underlying event occur? When did the controller observe it? When did its action take effect? Those three times tell me more about the stability of a routing policy than the frequency with which its code runs.</p>
 <h2>Four routers, one stale view</h2>
 <p>Pool A has twelve requests waiting. Pool B has four. Another 32 requests arrive before the next queue update. For this replay, give each request roughly the same cost and pause the workers until every request has a destination.</p>
 <p>Each gateway replica gets eight requests. It sends each one to the shorter queue and updates its own count immediately. It has no way to see the assignments made by the other replicas.</p>
 <p>Look at the first replica’s log. It sent eight requests to B, bringing B up to twelve. As far as that replica knows, the pools are perfectly balanced. The other three replicas have logs showing exactly the same thing.</p>
 <p><strong>The scheduler sees twelve requests at A and thirty-six at B.</strong> Every replica tried to close the same eight-request gap.</p>
-<figure class="model">
-<strong>Replay the same 32 requests</strong>
-<label for="replicas">Gateway replicas
-<select id="replicas"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
-<div class="queue">Pool A <b id="a">12 waiting</b></div><div class="rail"><div id="poolA" style="width:25%"></div></div>
-<div class="queue">Pool B <b id="b">36 waiting</b></div><div class="rail"><div id="poolB" style="width:75%"></div></div>
-<output id="result" for="replicas" aria-live="polite">Each replica sends 8 requests to B and 0 to A.</output>
-<figcaption>Illustrative replay. Every replica starts with the same counts, updates its own copy after each assignment and chooses A on a tie. The bars show each pool’s share of all 48 waiting requests.</figcaption>
-</figure>
-<script>
-const replicas=document.getElementById('replicas');
-function replayBurst(){
-  const n=Number(replicas.value);
-  let a=12,b=4;
-  for(let i=0;i<32/n;i++){
-    if(a<=b) a++;
-    else b++;
-  }
-  const totalA=12+n*(a-12),totalB=4+n*(b-4);
-  for(const [id,count] of [['A',totalA],['B',totalB]]){
-    document.getElementById(id.toLowerCase()).textContent=count+' waiting';
-    document.getElementById('pool'+id).style.width=count/48*100+'%';
-  }
-  document.getElementById('result').textContent=(n===1?'The replica':'Each replica')+' sends '+(b-4)+' requests to B and '+(a-12)+' to A.';
-}
-replicas.addEventListener('change',replayBurst);
-replayBurst();
-</script>
+<figure class="model"><img src="/assets/systems-thinking-for-ai-engineering/queue-splits.png" width="1800" height="1440" loading="lazy" alt="Of 48 requests, one replica leaves 24 at each pool, two leave 20 at A and 28 at B, and four or eight leave 12 at A and 36 at B."><figcaption>Illustrative replay. Each replica gets an equal share of the burst, starts from the same queue snapshot and chooses A on a tie. <a class="png" href="/assets/systems-thinking-for-ai-engineering/queue-splits.png" download="systems-thinking-queue-splits.png" aria-label="Download queue splits PNG">Download PNG</a></figcaption></figure>
 <p>With one replica, the first eight requests close the gap. The remaining 24 split evenly. That’s why a routing test that passes on a developer’s laptop can miss the problem altogether.</p>
 <p>To check whether this explains a production slowdown, I’d capture the replica ID, the snapshot version it read, its local estimate and the destination it chose. At the worker, record when each request entered the queue and when execution began. Join those events by request ID. Look for several replicas acting on the same apparent spare capacity before the next update.</p>
 <p>If that pattern shows up, I’d try two changes under the same traffic trace. First, let each replica send only a small share of its batch to the apparently lighter pool before falling back to an even split. Then try a dispatcher that reserves capacity as it assigns work. A reservation has to expire if the worker never accepts the request.</p>
