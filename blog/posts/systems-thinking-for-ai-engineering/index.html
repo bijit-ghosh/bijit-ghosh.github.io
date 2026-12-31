@@ -1,26 +1,22 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Systems Thinking for AI Engineering | Bijit Ghosh</title>
-<meta name="description" content="An AI assistant closes 150 more cases a day. Why does the backlog keep growing?"><meta name="author" content="Bijit Ghosh">
+<meta name="description" content="One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?"><meta name="author" content="Bijit Ghosh">
 <link rel="canonical" href="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
 <meta property="og:type" content="article"><meta property="og:title" content="Systems Thinking for AI Engineering">
-<meta property="og:description" content="An AI assistant closes 150 more cases a day. Why does the backlog keep growing?"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
-<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="Of 150 newly automated cases, 120 stay closed and 30 loop back to support in this illustrative example.">
-<meta property="article:published_time" content="2026-12-01"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?"><meta property="og:url" content="https://bijit-ghosh.github.io/blog/posts/systems-thinking-for-ai-engineering/">
+<meta property="og:image" content="https://bijit-ghosh.github.io/assets/systems-thinking-for-ai-engineering/cover.png"><meta property="og:image:alt" content="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay.">
+<meta property="article:published_time" content="2026-12-01"><meta property="article:modified_time" content="2026-12-31"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/blog.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/superintelligence-authority.css?v=blue-1">
 <style>.super-article .super-cover img{display:block;border:0;border-radius:8px}
 .super-article .post-body{color:#24312e}
 .super-article .post-body h2{color:#183d35}
 .super-article .post-body .lead{padding:0 0 0 1.1em;border-left:3px solid #b94d27}
 .model,.cycle{margin:2.1rem 0;background:#f4f3ec;border:1px solid #dde1d7;border-radius:12px;padding:clamp(15px,4vw,30px);font:16px/1.5 system-ui,sans-serif;color:#1a3931}
-.model label,.model .bar-label{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+.model label{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
 .model input{display:block;accent-color:#17644e;width:100%;margin:8px 0 2px;height:32px;cursor:pointer}
 .model input:focus-visible{outline:2px solid #17644e;outline-offset:3px}
-.model .ends{display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px}
-.model .track{background:#dfe4db;height:13px;border-radius:4px;margin:5px 0 12px;overflow:hidden}
-.model .track span{display:block;height:100%;background:#216953}
-.model .track .cap{background:repeating-linear-gradient(125deg,#40524a 0 3px,#73837a 3px 5px)}
-.model #load{background:#b74924}
+.model label{margin-top:1.2em}.model summary{cursor:pointer;margin-top:1em}.model #samples{margin-top:.8em;font-size:.9rem;line-height:1.9}.formula{display:block;text-align:center;padding:1em 0;background:#f4f3ec;border-radius:8px;font:italic clamp(21px,4vw,30px) Georgia,serif}.formula sub{font-size:.62em}
 .model output{display:block;font-weight:650;margin:1.2em 0 .5em;padding-top:.75em;border-top:1px solid #c6d1c5}
 .model figcaption,.cycle figcaption{color:#486057;font:14px/1.55 system-ui,sans-serif}
 .cycle svg{display:block;width:100%;max-width:540px;margin:0 auto 14px}
@@ -28,113 +24,133 @@
 @media(max-width:500px){.super-article .post-body p{font-size:17px;line-height:1.75}.model{font-size:15px}.super-article .deck{line-height:1.4}}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="home-header"><a class="name-link" href="/" aria-label="Bijit Ghosh home">Bijit Ghosh<span class="name-mark" aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/#projects">Projects</a><a href="/products-services/">Products &amp; Services</a><a href="/about/">About</a><a class="github-link" href="https://github.com/bijit-ghosh">GitHub</a></nav></header>
 <main id="main" class="super-article"><article><a class="back-link" href="/blog/">All writing</a>
 
-<p class="post-meta"><time datetime="2026-12-01">December 1, 2026</time> · 12 min read</p>
-<h1>Systems Thinking for AI Engineering</h1><p class="deck">An AI assistant closes 150 more cases a day. Why does the backlog keep growing?</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
-<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="Of 150 newly automated cases, 120 stay closed and 30 loop back to support in this illustrative example."></figure>
+<p class="post-meta"><time datetime="2026-12-01">December 1, 2026</time> · 12 min read · Updated <time datetime="2026-12-31">December 31, 2026</time></p>
+<h1>Systems Thinking for AI Engineering</h1><p class="deck">One interval of telemetry delay can turn a stable inference router into an oscillator. What happens when the agents it serves also control their own compute budgets?</p><p class="byline">By <a href="/about/">Bijit Ghosh</a></p>
+<figure class="super-cover"><img src="/assets/systems-thinking-for-ai-engineering/cover.png" width="1600" height="900" fetchpriority="high" alt="A simulated 100 ms queue imbalance decays under fresh feedback and oscillates with increasing amplitude under a one-step delay."></figure>
 <div class="post-body">
-<p class="lead"><strong>TL;DR</strong> I judge an AI system by what happens to the work after the model responds. Follow the original request through the queues, decisions and corrections it creates. Count the work that comes back. Then ask how those outcomes will change what the system learns next.</p>
-<p>Suppose you run customer support for a subscription business. Your AI assistant handles 60% of incoming requests on its own. The engineering team improves retrieval, gives the assistant access to billing history and raises that number to 75%.</p>
-<p>Two weeks later, your best support engineers are working through a growing backlog.</p>
-<p>I’d expect someone to ask whether the model got worse. I’d start with a different question. <strong>Which three minutes did we save, and whose twenty minutes did we spend?</strong></p>
-<p>That’s how I approach systems thinking in AI engineering. I want to understand how a decision changes the work available to everyone else, how long it takes for the consequences to show up and how those consequences influence the next decision.</p>
-<p>You can get every component dashboard to look healthy and still make the service worse. Let me show you how.</p>
-<h2>Where does the work actually end?</h2>
-<p>Take a customer who cancelled a subscription and then received another charge. The assistant retrieves the cancellation policy, checks the account and replies that the subscription is inactive. Every statement in its response is accurate. The customer gives up on the chat.</p>
-<p>Did we resolve the issue?</p>
-<p>The subscription service knows when cancellation took effect. The billing system knows when it generated the invoice. The payment processor knows when the charge settled. The customer wants to know whether they owe the money. Answering that question requires putting those events in the right order.</p>
-<p>If I draw the system boundary around the assistant, I’ll measure retrieval relevance, factual accuracy, response time and cost per conversation. All four are useful. None tells me whether the customer had to call the bank.</p>
-<p>I’d draw the boundary around the disputed charge. That gives me a unit of work I can follow across a chat, a phone call, a billing adjustment and a later dispute. A customer can have several conversations about one charge. They can also dispute two charges in a single conversation. The session ID makes a poor substitute for the thing we’re trying to resolve.</p>
-<p>This is the first architecture decision I’d make. Pick an identifier that survives the handoffs. Agree with operations on what counts as a resolved dispute, what evidence supports that conclusion and when the team should reopen it.</p>
-<h2>The arithmetic behind a growing queue</h2>
-<p>Here’s a deliberately simplified example. The numbers are illustrative. You can replace them with your own.</p>
-<p>Each day, 1,000 new issues arrive. The assistant handles 600. Of the 400 that reach people, 200 take three minutes each and 200 take twelve. That’s 3,000 minutes, or 50 hours of human work. The team has 51 productive hours available each day.</p>
-<p>Now let the assistant take over 150 of the three-minute cases. That saves seven and a half hours. The team has 42.5 hours of work left, and the dashboard shows 75% automation.</p>
-<p>Two days later, 30 of those 150 customers come back. By then, some have opened a second ticket. Others have contacted their bank. A specialist needs to reconstruct the original conversation, reconcile the charge and explain the correction. Assume each return takes twenty minutes.</p>
-<p>Those 30 returns add ten hours. Once returns from earlier days arrive regularly, the team receives <strong>52.5 hours of work every day and can finish 51</strong>. The queue grows by an hour and a half a day. We automated more work and created a capacity problem.</p>
-<figure class="model" aria-label="Daily support workload calculator">
-<label for="returns"><strong>Extra returns per 150 cases</strong><b id="count">30</b></label>
-<input id="returns" type="range" min="0" max="150" step="1" value="30" aria-describedby="assumptions">
-<div class="ends" aria-hidden="true"><span>0</span><span>150</span></div>
-<div class="bar-label">Before the change <b>50 h</b></div><div class="track"><span id="before" style="width:90.09%"></span></div>
-<div class="bar-label">Staff capacity <b>51 h</b></div><div class="track"><span id="capacity" class="cap" style="width:91.89%"></span></div>
-<div class="bar-label">After the change <b id="hours">52 h 30 min</b></div><div class="track"><span id="load" style="width:94.59%"></span></div>
-<output for="returns" id="result" aria-live="polite">150 more minutes of work per day. Demand exceeds capacity by 90 minutes.</output>
-<figcaption id="assumptions">Illustrative daily averages once returns start arriving. Each extra return adds 20 minutes to the remaining 2,550 minutes. The bars share a scale that expands with demand.</figcaption>
+<p class="lead"><strong>TL;DR</strong> A model changes the workload it runs on. A router changes the queues it measures. A learning policy changes the evidence available to its successor. I design around those feedback loops. For each one, I want to know what state we can observe, how old that observation is, how much authority the controller has and which failures it can amplify.</p>
+<p>Give me two identical GPU pools serving the same model. Both have a backlog. A request router measures the difference in queued work and directs more traffic to the lighter pool.</p>
+<p>A burst leaves pool A with 100 milliseconds more work than pool B. The router responds. Over the next three decisions, the difference goes from 100 to −20 to 4 to −0.8 milliseconds. Within a few updates the pools are effectively balanced.</p>
+<p>Now change one thing. Deliver the queue measurements one routing interval late.</p>
+<p>The same initial difference goes from 100 to 100 to −20 to −140 milliseconds. By the sixth update it reaches 191 milliseconds back on pool A. The router keeps making a reasonable decision about a queue that no longer exists in the state it observed.</p>
+<p>These numbers come from a small model I’ll derive below. What interests me about this failure is how little you have to change to produce it. The GPU kernels are identical. The weights haven’t moved. Every inference request can return a correct answer.</p>
+<p><strong>Where would you file the bug?</strong></p>
+<h2>The architecture diagram I want to see</h2>
+<p>Most AI architecture diagrams I see end at the response. They’re useful for understanding which services have to be available for a request to succeed. I use a second diagram when I need to understand what the system will do over time.</p>
+<p>I start with the state that survives a request. For an inference service, that includes queued work, active sequences, resident key-value cache blocks, outstanding tool calls and the remaining budgets of running agents. Then I draw every decision that changes that state. Finally, I draw the path by which each decision maker finds out what happened.</p>
+<p>That last step is where a surprising number of architectural decisions become visible.</p>
+<p>An inference scheduler can see which sequences are active on a device. The gateway may see a periodically refreshed estimate of queue depth. An application deciding whether to launch another reasoning branch may see only the time since the last token arrived. All three can respond to the same slowdown. Each has a different view of its cause.</p>
+<figure class="cycle">
+<svg viewBox="0 0 410 344" role="img" aria-label="The agent submits work to a router and two GPU pools. The pools report delayed queue state to the router and send tokens back to the agent. Both loops affect the next batch." font-family="system-ui,sans-serif" font-size="15" text-anchor="middle" fill="#173f34">
+<defs><marker id="end" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#26765d"/></marker></defs>
+<g fill="none" stroke="#26765d" stroke-width="2.6" marker-end="url(#end)">
+<path d="M174 55V113"/><path d="M174 162V202H83V241"/><path d="M174 202H268V241"/><path d="M84 287V312H383V30H248"/><path d="M268 287V312H351V137H246"/></g>
+<rect x="102" y="8" width="144" height="46" rx="9" fill="#154939"/><text x="174" y="36" fill="white">Agent policy</text>
+<rect x="102" y="114" width="144" height="48" rx="9" fill="#154939"/><text x="174" y="143" fill="white">Router</text>
+<g fill="#d4e7dc"><rect x="13" y="242" width="140" height="45" rx="9"/><rect x="198" y="242" width="140" height="45" rx="9"/></g>
+<text x="83" y="270">GPU pool A</text><text x="268" y="270">GPU pool B</text>
+<text x="105" y="87">New requests</text><text x="102" y="192">Traffic split</text>
+<text x="304" y="96" fill="#993e1c">Delayed<tspan x="304" dy="19">queue data</tspan></text>
+<text transform="translate(404 175) rotate(-90)">Generated tokens</text>
+</svg>
+<figcaption>Two controllers share one resource. The router changes the split between pools. The agent can change total demand by generating more work.</figcaption></figure>
+<p>I’d put a timestamp and an owner on every feedback path. When did the underlying event occur? When did the controller observe it? When did its action take effect? Those three times tell me more about the stability of a routing policy than the frequency with which its code runs.</p>
+<h2>A stability limit you can calculate</h2>
+<p>Let x be the difference between the work waiting at A and B, measured in milliseconds of service at a reference rate. A positive value means A has more work. We’re going to look at one routing interval at a time.</p>
+<p>Assume both pools stay busy, drain work at the same constant rate and would receive equal amounts of incoming work under an even split. Ignore further shocks for now. The service terms cancel when we subtract one queue from the other.</p>
+<p>Suppose the router shifts 60 milliseconds of the next batch from A to B. A gets 60 less. B gets 60 more. The difference falls by 120 milliseconds. That factor of two matters when you turn a routing weight into a control law.</p>
+<p>For a measured gap of 100 milliseconds, this policy corrects 120% of the gap in one step. Call that fraction the gain, K. Let d be the age of the measurement in whole routing intervals. The update is</p>
+<div class="formula" aria-label="x at t plus one equals x at t minus K times x at t minus d">x<sub>t+1</sub> = x<sub>t</sub> − K x<sub>t−d</sub></div>
+<p>With fresh measurements, the next gap is simply the current gap multiplied by 1 − K. For the gap to shrink, the magnitude of that multiplier must be less than one. Any gain strictly between zero and two works under our assumptions.</p>
+<p>With a one-interval delay, the router responds to the previous gap. To see whether a disturbance decays, try a solution that multiplies by the same factor z at every step. Substituting it into the update gives z² − z + K = 0.</p>
+<p>At K = 1.2, the two roots are complex conjugates. Their product is 1.2, so each has magnitude √1.2, about 1.095. The oscillation’s envelope grows roughly 9.5% per update. A chart of just the first two or three samples can make the controller look successful.</p>
+<figure class="model" aria-label="Interactive two-pool routing model">
+<strong>How much correction is too much?</strong>
+<label for="gain">Routing gain K <b id="gainval">1.20</b></label>
+<input id="gain" type="range" min="5" max="200" value="120" step="5">
+<label for="delay">Measurement delay <b id="delayval">1 interval</b></label>
+<input id="delay" type="range" min="0" max="2" value="1" step="1">
+<svg viewBox="0 0 400 220" role="img" aria-label="Queue difference across twenty updates. See the numerical trace below." style="display:block;width:100%;font:13px system-ui;fill:#395e50">
+<path d="M12 25H388M12 180H388" stroke="#bdccc2" stroke-dasharray="3 4"/>
+<path d="M12 102.5H388" stroke="#658576"/>
+<text id="high" x="12" y="16"></text><text id="low" x="12" y="199"></text>
+<text x="388" y="199" text-anchor="end">20 updates</text>
+<polyline id="trace" fill="none" stroke="#af4622" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>
+<output id="status" aria-live="polite" for="gain delay"></output>
+<figcaption>Start with a 100 ms gap at update zero and zero earlier gaps. Positive means more work at A. The vertical scale adjusts to fit the trace. The model has no saturation limit.</figcaption>
+<details><summary>Inspect all 21 samples</summary><div id="samples"></div></details>
+<noscript>The cover plots the default settings. At K = 1.2, fresh feedback is stable and a one-step delay produces growing oscillations.</noscript>
 </figure>
 <script>
 (()=>{
- const byId=id=>document.getElementById(id);
- const slider=byId('returns');
- function update(){
-   const n=Number(slider.value), minutes=2550+20*n, delta=minutes-3000, extra=minutes-3060;
-   byId('count').textContent=n;
-   byId('hours').textContent=Math.floor(minutes/60)+' h'+(minutes%60?' '+minutes%60+' min':'');
-   for(const [id,time] of [['before',3000],['capacity',3060],['load',minutes]]){
-     byId(id).style.width=100*time/Math.max(3330,minutes)+'%';
-   }
-   byId('load').style.background=extra>0?'#b74924':'#216953';
-   byId('result').textContent=Math.abs(delta)+(delta>0?' more':' fewer')+' minutes of work per day. '+(extra>0?'Demand exceeds capacity by '+extra+' minutes.':'The team has '+(-extra)+' minutes of spare capacity.');
- }
- slider.addEventListener('input',update);
- update();
+function trace(k,d){
+const v=[100]
+for(let i=0;i<20;i++)v.push(v[i]-k*(v[i-d]??0))
+return v
+}
+const el=id=>document.getElementById(id);
+function draw(){
+ const k=Number(el('gain').value)/100,d=Number(el('delay').value),v=trace(k,d);
+ const limit=2*Math.sin(Math.PI/(4*d+2)),amp=Math.ceil(Math.max(...v.map(Math.abs))/10)*10;
+ el('gainval').textContent=k.toFixed(2);
+ el('gain').setAttribute('aria-valuetext',k.toFixed(2));
+ el('delayval').textContent=d+(d===1?' interval':' intervals');
+ el('trace').setAttribute('points',v.map((x,i)=>[12+i*18.8,102.5-77.5*x/amp].join(',')).join(' '));
+ el('high').textContent='+'+amp+' ms';
+ el('low').textContent='−'+amp+' ms';
+ el('status').textContent=(Math.abs(k-limit)<1e-10?'At the stability boundary.':k<limit?'Decays toward balance.':'Unstable. The envelope grows.')+' Critical gain '+limit.toFixed(3)+'. Peak absolute gap '+Math.max(...v.map(Math.abs)).toFixed(1)+' ms.';
+ el('samples').textContent=v.map((x,i)=>i+' → '+x.toFixed(2)+' ms').join('  ·  ');
+}
+for(const id of ['gain','delay'])el(id).addEventListener('input',draw);
+draw()
 })();
 </script>
-<p>There are two thresholds here. The 23rd return wipes out the labor savings. The 26th pushes demand beyond available capacity. Between those points the queue can still look manageable even though the company is already spending more staff time per issue.</p>
-<p>I’ve held the original workload constant, assumed one return per affected issue and counted only the extra returns caused by the change. In production, some of those customers would have called back anyway. We need a comparison group to estimate that difference. Counting every follow-up against the assistant would overstate its impact.</p>
-<h2>What the average hides</h2>
-<p>Look at the cases that still reach the team on the first pass. Before the change, the average handling time was seven and a half minutes. Afterward, it’s 10.2 minutes. Nobody got slower. We removed most of the easy work.</p>
-<p>Imagine giving the support manager a target to bring that average back down. The quickest way to meet it might be to send easy cases back to people. You’ve just given two teams incentives to undo each other’s work.</p>
-<p>There’s a second problem with my example. I treated every staff hour as interchangeable. In practice, the person who can explain a cancellation policy may have no authority to reverse a settled payment. You can have spare capacity in general support while the three people qualified to reconcile disputes are overwhelmed.</p>
-<p>This is why I ask for the age of the oldest unresolved cases by skill and risk category. I want to see incoming work, completed work and available capacity for each constrained team. A single utilization number for the department tells me very little about where a customer is waiting.</p>
-<h2>Feedback changes the workload</h2>
-<p>In systems thinking, the unresolved work is a <em>stock</em>. New disputes and reopened cases add to it. Verified resolutions reduce it. Moving a ticket to another team changes the local queue and leaves the customer’s problem intact.</p>
-<p>The interesting part is what happens when the stock itself starts changing the arrival rate.</p>
-<p>A customer waits two days for a reply and contacts support again. A second agent opens a parallel investigation. Two people now need the same payment history. The investigation takes longer, which increases the chance of another contact. That’s a reinforcing feedback loop.</p>
-<figure class="cycle">
-<svg viewBox="0 0 420 280" role="img" aria-label="Longer waits trigger repeat contacts. Parallel investigations add work and lengthen the wait again." xmlns="http://www.w3.org/2000/svg">
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ae4924"/></marker></defs>
-<g fill="none" stroke="#ae4924" stroke-width="3" marker-end="url(#arrow)">
-<path d="M282 30Q355 34 355 99"/><path d="M355 177Q355 249 316 249"/><path d="M104 249Q65 249 65 177"/><path d="M65 99Q65 30 138 30"/></g>
-<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="#1a3931"><text x="210" y="36">Longer waits</text><text x="354" y="133">Repeat<tspan x="354" dy="22">contacts</tspan></text><text x="210" y="243">Parallel<tspan x="210" dy="22">investigations</tspan></text><text x="66" y="133">More work<tspan x="66" dy="22">in the queue</tspan></text>
-<circle cx="210" cy="140" r="59" fill="#1a493e"/><text x="210" y="134" fill="#fff" font-size="15">Reinforcing<tspan x="210" dy="21">loop</tspan></text></g></svg>
-<figcaption>Two places to intervene. Send a reliable status update before the next contact, and link a repeat contact to the existing investigation.</figcaption></figure>
-<p>A common response is to give the model a longer reasoning budget. Sometimes that helps. If the relevant timestamps are present and the assistant is getting the sequence wrong, additional inference may improve the decision. If the processor hasn’t posted the settlement event yet, another thousand tokens won’t make it arrive.</p>
-<p>I’d rather have the application register for that event, tell the customer when to expect an update and resume the same case when the evidence arrives. The assistant can explain what’s pending. The workflow owns the promise to follow up.</p>
-<p>That design changes the customer’s reason to contact us again. It also introduces an obligation. Someone has to detect a missing event, reconcile it against the processor and pick up overdue cases. Otherwise we’ve created a quieter queue that nobody watches.</p>
-<h2>Give the model a way to say “pending”</h2>
-<p>Most teams can draw their inference path in considerable detail. I’m more interested in the state transitions they allow after inference.</p>
-<p>For the billing example, I’d keep the case in a durable record. It holds the disputed transaction, the effective cancellation date, the invoice period, the current settlement status and the evidence behind each field. I’d store when an event happened separately from when our system learned about it.</p>
-<p>That distinction matters. A charge can settle on Monday and appear in our data on Wednesday. If we replay Tuesday’s decision using Wednesday’s database, the model gets information it couldn’t possibly have had. We’ll spend time fixing a reasoning error that was actually a data delay.</p>
-<p>The model can propose a disposition and point to supporting records. A small piece of application logic checks whether those records belong to the right account, cover the disputed period and satisfy the conditions for that disposition. Missing settlement evidence keeps the case pending. A disagreement between two authoritative records sends it to a specialist.</p>
-<p>When settlement arrives, a worker reloads the case and checks its version. A human may already have resolved it. If the version has changed, the worker has to reconsider the proposal against the new state. Before any financial action, the destination checks current authority and uses a stable operation ID to prevent duplicate effects.</p>
-<p>I’d make one more distinction in the data model. A message sent to the customer and a financial correction confirmed by the processor are separate events. They can happen hours apart. Recording both gives operations a straightforward way to find every customer we told to expect a correction that never arrived.</p>
-<h2>When the system starts grading itself</h2>
-<p>Now suppose the model team wants to improve the assistant using last quarter’s successful resolutions. Where do those labels come from?</p>
-<p>If the training pipeline treats a closed conversation with no immediate follow-up as a positive example, our cancellation response is a success. The customer may have disputed the transaction directly with their bank. The evidence exists in another system, under a different identifier, several weeks later.</p>
-<p>Training on those labels teaches the next model to repeat a response that made the customer leave. As that response becomes more frequent, the pipeline collects more apparent successes. The system is producing its own training distribution.</p>
-<p>There’s a related issue called <em>selective labels</em>. Specialists investigate the cases we route to them. We get detailed judgments on those cases and considerably less information about the ones the assistant closed. A better score on reviewed cases could simply mean we changed which cases qualified for review.</p>
-<p>I’d reserve a small, random sample of automatically closed cases for independent review. I’d sample high-impact categories more heavily, record each case’s selection probability and account for that sampling when estimating the overall error rate. If half the audit comes from a category that represents 2% of traffic, the raw audit average is misleading.</p>
-<p>Keep the judgment tied to the policy and evidence available at decision time. Record the eventual customer outcome separately. A defensible decision can still lead to a bad outcome. A lucky outcome can conceal an unsafe decision. I want the learning system to preserve both facts.</p>
-<h2>How I’d test whether the change helped</h2>
-<p>Start with a narrow question. Does giving the assistant access to billing history reduce total human effort per eligible dispute without increasing incorrect financial decisions?</p>
-<p>I’d define eligibility before routing and assign customers consistently to the existing or proposed workflow. Repeat contacts stay with the original assignment. If the new workflow fails to retrieve a record and falls back to a person, that work still counts against the new workflow.</p>
-<p>For each group, add the human minutes spent on first contact, follow-ups, corrections and escalations. Divide by all eligible disputes assigned to that group. Alongside that measure, report the share correctly resolved within the agreed window, the age of unresolved cases and the number of incorrect financial actions. Keep customers who disappear without a verified outcome visible.</p>
-<p>Choose the observation window from actual return delays. If a material share of disputes surfaces after two billing cycles, a seven-day experiment can tell you something about early workload. It can’t settle the question of long-term harm.</p>
-<p>One number I’d put on the same page as model spend is cost per verified resolution. Include inference, retrieval, human review and the work required to correct mistakes. Count each resolved dispute once. Publish the unresolved count beside it. Otherwise a team can improve the ratio by quietly dropping the most expensive customers from the workflow. For a fair comparison, price both policies against the same mix of cases and the same observation window for each customer cohort.</p>
-<p>There’s a complication even with random assignment. Both groups may share the same specialist queue. If the new workflow floods it, customers in the control group wait longer too. The experiment can understate the damage of rolling the change out to everyone.</p>
-<p>Where staffing allows, I’d compare independently staffed queues. Another option is to alternate policies across time blocks, allowing for the backlog that carries over between them. Neither design is free. A handful of teams gives you fewer independent observations than thousands of tickets suggest. Report uncertainty at the level you randomized, and show the range of effects still consistent with the data.</p>
-<h2>What should the system do under load?</h2>
-<p>A team usually has several ways to handle a request. It can answer immediately, fetch another record, spend more compute on reasoning, wait for evidence or ask a person. Each choice consumes a different resource.</p>
-<p>The routing policy has to account for the state of those resources. A second model call might be cheap at noon and push the service past its latency target during a billing run. Asking a specialist might take five minutes on Tuesday and two days at month end.</p>
-<p>I’d separate the rules that protect customers from the choices we can tune. The amount of traffic in a queue should never determine whether a financial adjustment requires approval. It can determine whether we start a low-priority investigation now, schedule it for later or give the customer a realistic response time.</p>
-<p>A practical control is to slow admissions to an expensive workflow when its queue crosses a high threshold and resume normal routing only after it drops below a lower one. Engineers call this <em>hysteresis</em>. The gap keeps the service from switching back and forth every time a few cases arrive or finish.</p>
-<p>Set those thresholds using the time it takes the team to recover. If a policy change takes two hours to affect incoming work, waiting until the queue is full guarantees an overshoot. Replay a month-end surge with delayed settlement events and a specialist unavailable. Watch how long the oldest case waits after traffic returns to normal.</p>
-<h2>The design review I’d run</h2>
-<p>I’d bring one disputed charge to the review and ask the team to reconstruct it twice. First, show me what the assistant could see when it answered. Then show me what the business eventually learned.</p>
-<p>Between those two views, I want to see who waited, who did additional work, which decision changed and what the next training run will take away from the case.</p>
-<p>Then I’d change one fact. Let the settlement event arrive after the customer has opened a second conversation. Can the system connect both conversations to the same obligation? Can the specialist see the original evidence? Will the evaluation count one resolved dispute or two successful chats?</p>
-<p>You can run the same exercise with a coding agent. Follow a proposed change past the pull request into review, deployment, rollback and the next maintenance task. If the agent saves an hour writing code but adds two hours to every future change, the cost belongs in the engineering decision. You’ll never see it in tokens per patch.</p>
-<p>For me, the most valuable outcome of that review is usually a change in what the team decides to build next. In our example, I’d fund the link between disputes and settlement events before I funded another round of fine-tuning. That one integration gives the assistant better evidence, gives operations a way to recover missed work and gives the evaluation team a more reliable outcome.</p>
-<p>I’d revisit that decision once the data tells us where the remaining errors come from. If the right evidence consistently arrives on time and the model still misreads the billing period, we finally have a well-defined model problem.</p>
-<p><strong>When your AI system says the work is done, who can tell you whether it came back?</strong></p>
+<p>Set the gain to one and leave the delay at one interval. The disturbance repeats. Now reduce the gain to 0.6. It decays. Add a second interval of delay and notice how slowly it settles.</p>
+<p>The upper stability boundary for this recurrence occurs at K = 2 sin(π/(4d + 2)). You can find it by setting z on the unit circle in the characteristic equation. At two intervals of delay, the critical gain falls to about 0.618. That leaves very little margin.</p>
+<p>This is a local model. It assumes the next batch contains enough work to make the requested shift. A real router eventually saturates, a queue drains, or the service rate changes. I’d use the calculation to choose the conditions for a load test. I wouldn’t use it to set a production routing weight.</p>
+<h2>A perfectly balanced system can still be overloaded</h2>
+<p>We’ve spent time analyzing the difference between the queues. Now add them together.</p>
+<p>Every millisecond shifted from one pool to the other disappears from that calculation. If the two pools collectively receive 2.2 seconds of work each second and can retire only two, the backlog grows by twelve seconds of work every minute. A perfect router can keep the difference at zero throughout the incident.</p>
+<p>This is the distinction between the <strong>differential mode</strong> and the <strong>common mode</strong> of the system. The router controls one. In this model it has no authority over the other.</p>
+<p>I’d give the gateway a separate admission policy. Reserve capacity for work already in progress. Bound the amount of new work each tenant can introduce. Put an expiry time on a queued request so the system can stop spending compute on an answer the caller can no longer use.</p>
+<p>There’s a subtle consequence for agent workloads. Once an agent has started a task, its next model call looks like a new request to the gateway. If admission control can’t recognize the continuation, the service can fill up with half-finished tasks while admitting fresh ones. Throughput measured in requests per second can look excellent.</p>
+<p>Carry the task identity and its remaining budget across calls. Measure how many accepted tasks reach a verified terminal state before their deadline. Then track how much capacity is tied up in tasks that never finish.</p>
+<h2>What does a millisecond of inference work mean?</h2>
+<p>The weakest assumption in my routing model is that we can estimate service demand well enough to compare two queues.</p>
+<p>Consider a request with a long prompt that shares a cached prefix with other requests on A. Pool B has fewer waiting requests and none of that prefix. Sending the request to B means recomputing the prefix. Our decision about where to put the work has changed how much work exists.</p>
+<p>It gets more complicated during generation. Prefill processes prompt tokens in parallel and can be compute intensive. Decode repeatedly reads model weights and cached state to generate subsequent tokens. At small batch sizes, memory bandwidth often limits decode throughput. The mix changes with the model, hardware, context length and batch composition.</p>
+<p>I’d estimate the memory commitment explicitly. For a conventional transformer with grouped-query attention, the raw key-value storage per token is twice the number of layers times the number of key-value heads times the head dimension times the bytes per element.</p>
+<p>Take 32 layers, eight key-value heads, a head dimension of 128 and two bytes per element. That’s 128 KiB per token. At 32,768 tokens, one sequence holds 4 GiB of key-value state across the model. Sixteen independent sequences at that length need 64 GiB before weights, temporary buffers and allocator overhead. Shared prefixes, quantization, sliding windows and sharding change the physical allocation.</p>
+<p>The work on <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a> explains how block allocation and sharing affect usable memory. <a href="https://arxiv.org/abs/2308.16369">SARATHI</a> shows how splitting prefill into chunks changes the interference between prefill and decode. Both are relevant to a decision the application team may think it owns entirely. How much context should the agent retrieve?</p>
+<p>I’d instrument uncached prompt tokens, active decode sequences, free cache blocks, eviction rates, time to first token and the gaps between tokens. A single latency percentile mixes several different failure mechanisms. I need to know which resource the next request will consume and which running requests will have to wait.</p>
+<h2>When more reasoning reduces completion</h2>
+<p>Suppose a coding agent generates four candidate patches and asks a verifier to run the same acceptance suite against each one. In isolation, that policy might find a correct patch more often than a single attempt.</p>
+<p>At ten tasks per minute, four candidates per task generate forty verification jobs per minute. If the sandbox fleet can complete thirty, ten more jobs accumulate every minute. More inference capacity lets the system produce unverified work faster.</p>
+<p>I’d ask the model team for a curve showing the probability of a verified solution by the deadline as we increase the number of candidates. I’d ask the platform team to reproduce that curve at several levels of concurrent demand. The point at which another candidate stops helping will move.</p>
+<p>Candidate quality matters too. Four patches generated from the same mistaken interpretation of a requirement can fail the same hidden test. Estimating the chance of success from four independent draws will overstate the value of parallel search when failures are positively correlated.</p>
+<p>One policy I’d test starts with a single candidate and uses the first failing check to decide whether a second attempt is worthwhile. A missing dependency calls for a different response from a failed behavioral assertion. Repeated failures on the same assertion might justify revisiting the specification. An unavailable sandbox calls for backpressure.</p>
+<p>The verifier now serves two purposes. It checks the proposed change and provides information that controls future compute allocation. If we only record pass or fail, we throw away much of the information needed for that second job.</p>
+<h2>The slowest feedback loop changes the training data</h2>
+<p>A month later, the team trains a router to predict which tasks deserve an additional attempt. They have a large collection of execution traces. Which ones can answer that question?</p>
+<p>For tasks stopped after one attempt, we never observed what a second attempt would have produced. For tasks given a second attempt, the first failure influenced the decision to continue. Comparing those groups directly confounds the value of an extra attempt with the difficulty of the task.</p>
+<p>This is a concrete version of a problem studied in <a href="https://arxiv.org/abs/2002.06673">performative prediction</a>. Deploying a decision rule can change the distribution on which we subsequently evaluate it. Here the rule also determines which outcomes we get to observe.</p>
+<p>I’d define a narrow population where either strategy is acceptable. For example, use isolated repositories, a fixed verification budget and tasks with enough time left for a second attempt. Randomly assign some eligible failures to stop and others to continue. Log the assignment probability, the evidence available at assignment and the final verified outcome. Keep the failures and timeouts.</p>
+<p>That gives us a way to estimate the incremental value of continuing in that population. It says little about tasks we excluded. If the old policy never allowed an action in a particular state, reweighting the existing logs cannot recover the missing evidence. Even a <a href="https://arxiv.org/abs/1103.4601">doubly robust estimator</a> needs support for the actions the proposed policy would take.</p>
+<p>There’s another complication. Both experiment arms may share a verifier queue. Extra attempts in one arm can delay the other. A task-level experiment estimates behavior under that particular traffic mix. To estimate a fleet-wide rollout, I’d also run a capacity-isolated comparison or alternate policies over time blocks long enough to account for backlog carryover.</p>
+<h2>Replay the decision, then let the system respond</h2>
+<p>I use two kinds of replay because they answer different engineering questions.</p>
+<p>In the first, I freeze everything the decision maker could observe. I want the exact prompt, model revision, retrieved document versions, tool results, queue snapshot, policy version and remaining budget. Could the proposed policy have made a better choice with the evidence available at that instant?</p>
+<p>A trace is only useful here if it distinguishes event time from observation time. A sandbox may finish a test at 10:02 and deliver the result at 10:04. A replay that gives the 10:03 decision access to that result has quietly introduced future information.</p>
+<p>In the second replay, I keep the external task arrivals fixed and let the system generate its own internal traffic. When a policy cancels a branch, its tool calls disappear. When it retries, the new work occupies a sandbox. A different routing decision changes the next cache hit. Every subsequent queue measurement must reflect those changes.</p>
+<p>Replaying a recorded sequence of internal requests against a new agent policy freezes the very behavior I’m trying to measure.</p>
+<p>Before trusting a simulator, I’d ask it to reproduce a known incident under the original policy. Compare queue growth, cache evictions, deadline misses and recovery time. Then test its predictions against a small controlled deployment. A simulator that gets average throughput right and recovery wrong is a poor basis for setting admission limits.</p>
+<h2>The experiment I’d run before adding another GPU</h2>
+<p>Start with a sustained workload the service can handle. Introduce a short burst of long prompts. Keep the arrival pattern identical across runs. In one run, delay routing telemetry by a single update. In another, slow the verifier while leaving inference capacity alone.</p>
+<p>Then remove the disturbance. Keep measuring.</p>
+<p>How long does the system take to return to its usual completion rate? How much work remains queued after the external load has recovered? How many GPU seconds went to branches whose results arrived after the task deadline? Did any tenant lose its ability to finish work it had already started?</p>
+<p>I’d plot verified completions against offered load as traffic rises and again as it falls. If the two curves separate, the same arrival rate is producing different outcomes depending on the system’s recent history. That’s a reason to inspect the state we carried through the peak. It could be a backlog, cache displacement, retry timers or a pool of workers still holding leases.</p>
+<p>That plot would influence where I put the next engineering dollar. I might buy inference capacity. I might shorten the telemetry path, reserve sandbox slots for continuations or remove a retry that keeps generating work after the caller has gone away.</p>
+<p>What I find most interesting about AI engineering is that we can now give software considerable freedom to decide how much computation to perform, what information to acquire and when to stop. Each of those choices changes the environment in which the next decision gets made.</p>
+<p><strong>If I give your agent twice the reasoning budget tomorrow, can you tell me which part of the system will run out of capacity first, and how you’ll know whether the extra reasoning was worth it?</strong></p>
 </div></article></main></body></html>
